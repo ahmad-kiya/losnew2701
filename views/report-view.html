@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="rep.viewTitle">Report · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<!-- data-active-menu is set from the report (?r=) by js/pages/report-view-page.js -->
+<body data-active-menu="reports.all">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <!-- Report Viewer (BRD §21.11, SF-11…15): one screen for every report in LOS_REPORT.REPORTS -->
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card">
+          <div>
+            <div class="page-header__crumbs">
+              <a href="reports.html" class="page-header__back" data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+                  <li class="breadcrumb-item"><a href="reports.html" data-i18n="nav.reports">Reports</a></li>
+                  <li class="breadcrumb-item" data-i18n="nav.reports.mis">MIS Reports</li>
+                  <li class="breadcrumb-item active" aria-current="page" id="repCrumb" data-i18n="nav.reports.all">All Reports</li>
+                </ol>
+              </nav>
+            </div>
+            <h1 class="page-header__title" id="repTitle" data-i18n="nav.reports.all">All Reports</h1>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <p class="rep-intro" id="repDesc"></p>
+
+        <!-- Unknown ?r= -->
+        <div class="los-alert los-alert--warning" id="repUnknown" role="alert" hidden>
+          <div class="los-alert__body"><span data-i18n="rep.unknown">This report does not exist.</span>
+            <a href="reports.html" data-i18n="nav.reports.all">All Reports</a></div>
+        </div>
+
+        <div id="repBody" hidden>
+
+          <!-- COMPONENT: Report criteria (period + filters) -->
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="repCriteriaTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="repCriteriaTitle" data-i18n="rep.criteria">Report Criteria</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#repCriteriaBody" aria-expanded="true" aria-controls="repCriteriaBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="repCriteriaBody">
+              <div class="los-panel__body">
+                <form id="repForm" novalidate>
+                  <div class="row gx-4">
+                    <div class="col-sm-6 col-xl-3">
+                      <div class="los-field">
+                        <label class="los-field__label" for="repPeriod"><span data-i18n="rep.period">Period</span><span class="los-field__req">*</span></label>
+                        <select class="los-field__control" id="repPeriod" name="period" required>
+                          <option value="adhoc" data-i18n="rep.period.adhoc">Ad hoc (date range)</option>
+                          <option value="daily" data-i18n="rep.period.daily">Daily</option>
+                          <option value="monthly" data-i18n="rep.period.monthly">Monthly</option>
+                          <option value="quarterly" data-i18n="rep.period.quarterly">Quarterly</option>
+                          <option value="yearly" data-i18n="rep.period.yearly">Yearly</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" id="repRefCol">
+                      <div class="los-field">
+                        <label class="los-field__label" for="repRef"><span data-i18n="rep.refDate">Report Date</span><span class="los-field__req">*</span></label>
+                        <input type="date" class="los-field__control" id="repRef" name="ref" required>
+                        <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" data-rep-adhoc hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repFrom"><span data-i18n="rep.from">From Date</span><span class="los-field__req">*</span></label>
+                        <input type="date" class="los-field__control" id="repFrom" name="from" required disabled>
+                        <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" data-rep-adhoc hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repTo"><span data-i18n="rep.to">To Date</span><span class="los-field__req">*</span></label>
+                        <input type="date" class="los-field__control" id="repTo" name="to" required disabled>
+                        <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                      </div>
+                    </div>
+                    <!-- Filters: shown per report (definition.filters) -->
+                    <div class="col-sm-6 col-xl-3" data-rep-filter="branch" hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repBranch" data-i18n="lead.branch">Branch</label>
+                        <select class="los-field__control" id="repBranch" name="branch" data-los-select-search disabled></select>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" data-rep-filter="product" hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repProduct" data-i18n="lead.product">Product</label>
+                        <select class="los-field__control" id="repProduct" name="product" disabled></select>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" data-rep-filter="segment" hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repSegment" data-i18n="pd.segment">Segment</label>
+                        <select class="los-field__control" id="repSegment" name="segment" disabled>
+                          <option value="" data-i18n="pm.all">All</option>
+                          <option value="retail" data-i18n="pd.segment.retail">Retail</option>
+                          <option value="corporate" data-i18n="pd.segment.corporate">Corporate</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" data-rep-filter="user" hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repUser" data-i18n="rep.col.user">User</label>
+                        <select class="los-field__control" id="repUser" name="user" data-los-select-search disabled></select>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" data-rep-filter="action" hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repAction" data-i18n="rep.col.action">Action</label>
+                        <select class="los-field__control" id="repAction" name="action" disabled></select>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3" data-rep-filter="entityId" hidden>
+                      <div class="los-field">
+                        <label class="los-field__label" for="repEntityId" data-i18n="rep.col.entityId">Record ID</label>
+                        <input type="text" class="los-field__control" id="repEntityId" name="entityId" maxlength="20" autocomplete="off" disabled>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="los-btn-group los-btn-group--end mb-2">
+                    <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="repReset" data-i18n="rep.reset">Reset</button>
+                    <button type="submit" class="los-btn los-btn--primary los-btn--sm" data-i18n="rep.generate">Generate</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- COMPONENT: Exception rules (user-defined criteria, SF-14) -->
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="repRulesTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="repRulesTitle"><span data-i18n="rep.exc.title">Exception Rules</span>
+                <span class="los-count" id="repRuleCount" hidden></span></h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#repRulesBody" aria-expanded="true" aria-controls="repRulesBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="repRulesBody">
+              <div class="los-panel__body">
+                <p class="rep-help" data-i18n="rep.exc.help">Rows that meet all the rules are flagged as exceptions.</p>
+                <div class="row gx-4">
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="repRuleSet" data-i18n="rep.exc.saved">Saved Rule Sets</label>
+                      <div class="rep-inline">
+                        <select class="los-field__control" id="repRuleSet"></select>
+                        <button type="button" class="los-btn los-btn--tertiary los-btn--icon" id="repRuleSetDelete" disabled
+                                data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:rep.exc.delete;aria-label:rep.exc.delete" data-bs-title="Delete rule set" aria-label="Delete rule set">
+                          <span class="los-icon los-icon--xs" data-icon="delete" aria-hidden="true"></span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Rule rows (rendered by the page script) -->
+                <div id="repRules"></div>
+                <div class="rep-rule-actions">
+                  <button type="button" class="los-btn los-btn--tertiary los-btn--sm" id="repRuleAdd">
+                    <span class="los-icon los-btn__icon" data-icon="add" aria-hidden="true"></span><span data-i18n="rep.exc.add">Add Rule</span></button>
+                  <div class="los-btn-group">
+                    <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="repRuleClear" data-i18n="rep.exc.clear">Clear</button>
+                    <button type="button" class="los-btn los-btn--primary los-btn--sm" id="repRuleApply" data-i18n="rep.exc.apply">Apply Rules</button>
+                  </div>
+                </div>
+                <form class="rep-rule-save" id="repRuleSaveForm" novalidate>
+                  <div class="los-field">
+                    <label class="los-field__label" for="repRuleName"><span data-i18n="rep.exc.saveName">Rule Set Name</span><span class="los-field__req">*</span></label>
+                    <input type="text" class="los-field__control" id="repRuleName" maxlength="40" required autocomplete="off">
+                    <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                  </div>
+                  <button type="submit" class="los-btn los-btn--secondary los-btn--sm" data-i18n="rep.exc.save">Save Rule Set</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- Result -->
+          <p class="rep-meta" id="repMeta" aria-live="polite"></p>
+
+          <h2 class="visually-hidden" data-i18n="rep.summary">Summary</h2>
+          <div class="rep-grid rep-grid--tiles mb-2" id="repTiles"></div>
+
+          <!-- COMPONENT: ChartCard (js/components/charts.js) + Image (PNG) export -->
+          <article class="los-chart-card mb-2">
+            <div class="rep-chart-head">
+              <h2 class="los-chart-card__title" id="repChartTitle"></h2>
+              <button type="button" class="los-btn los-btn--tertiary los-btn--icon" id="repChartPng" data-bs-toggle="tooltip"
+                      data-i18n-attr="data-bs-title:rep.downloadPng;aria-label:rep.downloadPng" data-bs-title="Download chart as image (PNG)" aria-label="Download chart as image (PNG)">
+                <img src="../assets/images/svg/Png.svg" alt="" width="22" height="22">
+              </button>
+            </div>
+            <div class="los-chart-card__canvas"><canvas id="repChart"></canvas>
+              <p class="rep-chart-empty" id="repChartEmpty" hidden data-i18n="rep.noChartData">No data for this period.</p></div>
+            <div class="los-chart-legend" data-legend-for="repChart"></div>
+          </article>
+
+          <!-- COMPONENT: Datatable (js/components/datatable.js) — exports PDF / Excel / CSV / Text / XML -->
+          <h2 class="visually-hidden" data-i18n="rep.details">Details</h2>
+          <div id="repTable"></div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/select-search.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/charts.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/pages/report-logic.js"></script>
+  <script src="../js/pages/report-data.js"></script>
+  <script src="../js/pages/report-view-page.js"></script>
+</body>
+</html>

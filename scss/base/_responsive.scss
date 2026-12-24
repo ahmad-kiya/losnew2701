@@ -1,0 +1,444 @@
+/* =============================================================================
+   RESPONSIVE LAYER: rules that cut across components, by screen width.
+     phone            up to 575.98px   (portrait)
+     tablet / phone landscape   576px to 991.98px
+     small laptop / tablet landscape   992px to 1199.98px
+     laptop and up    from 1200px      (component files)
+     extra large      from 1600px
+   Loaded after the components and pages, before the skins. Written as plain CSS:
+   css/styles.css holds the same block. Check with
+   node tests/screens.mjs tests/scenarios/sweep.mjs --devices
+   ========================================================================== */
+
+/* --- Tiles: no card left alone on the last row (a hidden <h2> is not a tile) --- */
+@media (min-width: 576px) and (max-width: 1199.98px) {
+  .dash-stats:has(> :nth-child(4 of :not(h2)):nth-last-child(1 of :not(h2))),
+  .dash-summary:has(> :nth-child(4 of :not(h2)):nth-last-child(1 of :not(h2))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-summary:has(> :nth-child(5 of :not(h2)):nth-last-child(1 of :not(h2))) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .dash-summary:has(> :nth-child(5 of :not(h2)):nth-last-child(1 of :not(h2))) > * {
+    grid-column: span 2;
+  }
+  .dash-summary:has(> :nth-child(5 of :not(h2)):nth-last-child(1 of :not(h2))) > :nth-child(n + 4 of :not(h2)) {
+    grid-column: span 3;
+  }
+  .app-status:has(> :nth-child(5 of :not(h2)):nth-last-child(1 of :not(h2))) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .app-status:has(> :nth-child(5 of :not(h2)):nth-last-child(1 of :not(h2))) > * {
+    grid-column: span 2;
+  }
+  .app-status:has(> :nth-child(5 of :not(h2)):nth-last-child(1 of :not(h2))) > :nth-child(n + 4 of :not(h2)) {
+    grid-column: span 3;
+  }
+  /* Charts two by two; an odd last one takes the row */
+  .los-chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .los-chart-grid > .los-chart-card {
+    grid-column: auto;
+  }
+  .los-chart-grid > .los-chart-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .dash-charts > .los-chart-card {
+    flex-basis: calc(50% - 0.75rem);
+  }
+}
+
+/* Four slim tiles fit on one row again on a tablet held sideways */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .dash-stats:has(> :nth-child(4 of :not(h2)):nth-last-child(1 of :not(h2))),
+  .dash-summary:has(> .dash-kpi:nth-child(4 of :not(h2)):nth-last-child(1 of :not(h2))) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .dash-summary:has(> .dash-kpi) {
+    gap: 0.5rem;
+  }
+  .dash-stat {
+    gap: 0.6rem;
+    padding-inline: 0.65rem;
+  }
+  .dash-stat__meta {
+    max-width: 5.25rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .dash-summary:has(> :nth-child(5 of :not(h2)):nth-last-child(1 of :not(h2))) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Dashboard: the side sections sit two by two under the charts */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .dash-blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-blocks > * {
+    grid-column: 1 / -1;
+  }
+  .dash-blocks > .dash-block--side {
+    grid-column: auto;
+  }
+}
+
+/* Extra large: two by two fills the height beside the side sections (dashboard.html) */
+@media (min-width: 1600px) {
+  body:not(.dash-split) .dash-charts > .los-chart-card {
+    flex-basis: calc(50% - 0.75rem);
+  }
+}
+
+/* Charts shrink a moment after their cards: what is still too wide must not widen the page */
+[data-page="dashboard"] .app-content {
+  overflow-x: clip;
+}
+
+/* --- Dashboard title row: greeting and quick launch, page actions under them - */
+@media (max-width: 1199.98px) {
+  .dash-greeting > .dash-toolbar {
+    order: 4;
+    flex: 1 0 100%;
+  }
+  /* Collapse All and the actions wrap as one list */
+  .dash-toolbar {
+    gap: 0.25rem 1.25rem;
+  }
+  .dash-toolbar__actions {
+    display: contents;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .dash-toolbar {
+    gap: 0.25rem 0.9rem;
+  }
+  .dash-toolbar .dash-link {
+    gap: 0.3rem;
+    font-size: 0.72rem;
+  }
+}
+
+/* Phones: the actions and quick launch are the icon buttons beside the greeting (.dash-mbar) */
+@media (max-width: 575.98px) {
+  .dash-greeting > .dash-toolbar,
+  .dash-greeting > .dash-quick {
+    display: none;
+  }
+}
+
+/* --- Dashboard Work Queue tiles and Inbox summary cards on phones: two a row --- */
+@media (max-width: 575.98px) {
+  .dash-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .dash-stat {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0.4rem 0.5rem;
+    padding: 0.6rem 0.65rem;
+  }
+  .dash-stat .dash-ico--round {
+    width: 32px;
+    height: 32px;
+  }
+  .dash-stat .dash-ico--round .los-icon {
+    font-size: var(--los-icon-xs);
+  }
+  .dash-stat__value {
+    font-size: 1.2rem;
+  }
+  .dash-stat__label {
+    font-size: 0.7rem;
+  }
+  .dash-stat__meta {
+    flex-basis: 100%;
+    max-width: none;
+    font-size: 0.64rem;
+    text-align: start;
+  }
+  /* Inbox summary cards: two a row too; the figure goes under the label and trend */
+  .dash-summary:has(> .dash-kpi) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dash-kpi {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.45rem;
+    padding: 0.6rem 0.65rem;
+  }
+  .dash-kpi__value {
+    font-size: 1.25rem;
+  }
+}
+
+/* --- Page header: breadcrumb on its own line, then list actions and help ----- */
+@media (max-width: 767.98px) {
+  .page-header:has(> .page-header__start) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  /* The breadcrumb takes its own line; the controls and Help go under it */
+  .page-header:has(> .page-header__start) > :first-child:not(.page-header__start) {
+    flex: 1 1 100%;
+  }
+  .page-header__start {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-inline-start: 0;
+  }
+  .page-header:has(> .page-header__start) > .page-header__actions {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    max-width: 72%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* Section completion: its own full-width line under the action icons */
+  .page-header__actions > .los-app-progress {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0.15rem 0 0;
+  }
+  .page-header__start ~ .page-header__actions > .los-app-progress {
+    flex: 0 1 84px;
+    width: 84px;
+  }
+}
+
+/* --- Application summary bar: name, then the facts on one line under it ------ */
+@media (max-width: 991.98px) {
+  .los-app-summary__fact--hero {
+    flex: 1 1 100%;
+  }
+}
+
+/* Phones: avatar + name, then the facts and the Progress button in one box
+   (grid layout in scss/components/_application.scss) */
+
+/* --- Tables: search and export on one row, the filter chips under them -------- */
+@media (max-width: 991.98px) {
+  .los-dt__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+  .los-dt__search {
+    flex: 1 1 10rem;
+    max-width: 20rem;
+  }
+  .los-dt__search input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+  .los-dt__tools {
+    margin-inline-start: auto;
+  }
+  .los-dt__stats {
+    flex: 1 0 100%;
+    order: 3;
+    justify-content: flex-start;
+    gap: 0.4rem 0.6rem;
+  }
+}
+
+/* Phone: search, export and page size share one row (the "Export" and "Records"
+   words stay for screen readers only); the filter chips scroll sideways. */
+@media (max-width: 575.98px) {
+  .los-dt__toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.6rem;
+  }
+  .los-dt__search {
+    flex: 1 1 0;
+    min-width: 6rem;
+    max-width: none;
+  }
+  .los-dt__search input {
+    height: 34px;
+  }
+  .los-dt__tools {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .los-dt__export {
+    gap: 0.15rem;
+  }
+  .los-dt__export > span,
+  .los-dt__length > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .los-dt__length select {
+    height: 34px;
+  }
+  .los-dt__stats {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    min-width: 0;
+    padding: 3px 3px 6px;
+    margin-inline: -3px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  .los-dt__stats > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .los-dt__footer {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+
+/* --- Fields: a hint takes its own space at every width (it may wrap to two lines
+ *     in a narrow column, e.g. Compact), so it never touches the next label ---- */
+.los-field:has(.los-field__helper:not(:empty)) {
+  margin-bottom: 0.6rem;
+}
+.los-field:has(.los-field__helper:not(:empty)) > .los-field__meta {
+  position: static;
+}
+
+/* --- Photo beside fields: when the last field row (two fields a row, md–lg) has
+ *     a hint, that row is taller; the photo leaves out the hint so its bottom
+ *     stays on the last field border (hint margin + one meta line) ------------ */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  [class*="col-"]:has(+ [class*="col-"] > .row > :is(:last-child, :nth-last-child(2):nth-child(odd)) .los-field__helper:not(:empty)) > .los-photo--cover {
+    height: calc(100% - 0.55rem - 0.6rem - 0.2rem - 0.6875rem * 1.3);
+  }
+}
+/* Same at xl, where the fields beside the photo run three a row */
+@media (min-width: 1200px) {
+  [class*="col-"]:has(+ [class*="col-"] > .row > :is(:last-child, :nth-last-child(2):not(:nth-child(3n)), :nth-last-child(3):nth-child(3n+1)) .los-field__helper:not(:empty)) > .los-photo--cover {
+    height: calc(100% - 0.55rem - 0.6rem - 0.2rem - 0.6875rem * 1.3);
+  }
+}
+
+/* --- Bottom action bar on phones: equal buttons, two a row -------------------- */
+@media (max-width: 575.98px) {
+  .los-card__footer .los-btn-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem !important;
+  }
+  .los-card__footer .los-btn-group > * {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .los-card__footer .los-btn-group > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A link after a message button moves down whole; on narrow screens each starts on its own line */
+.los-alert a.ms-2 {
+  display: inline-block;
+}
+@media (max-width: 767.98px) {
+  .los-alert .los-btn.ms-2,
+  .los-alert a.ms-2 {
+    display: flex;
+    width: fit-content;
+    margin: 0.5rem 0 0 !important;
+  }
+}
+
+/* --- App header on the narrowest phones --------------------------------------- */
+@media (max-width: 400px) {
+  .app-header {
+    gap: 0.4rem;
+    padding-inline: 0.5rem;
+  }
+  .app-header__brand {
+    gap: 0.4rem;
+  }
+  .app-header__logo img {
+    height: 24px;
+  }
+  .app-header__user {
+    margin-inline-start: 0.25rem;
+  }
+  .app-header__find,
+  .app-header__actions {
+    margin-inline-start: -0.4rem;
+  }
+  .user-chip__avatar {
+    font-size: var(--los-icon-xl);
+  }
+}
+
+/* Below 360px: Home is in the bar on inside pages (§152), so a smaller logo and tighter gaps */
+@media (max-width: 359.98px) {
+  .app-header,
+  .app-header__brand {
+    gap: 0.25rem;
+  }
+  .app-header__logo img {
+    height: 20px;
+  }
+  .app-header__find,
+  .app-header__actions {
+    margin-inline-start: -0.25rem;
+  }
+}
+
+/* Notifications: across the screen on phones (Popper's own position would run off the edge) */
+@media (max-width: 575.98px) {
+  .notif-menu.show {
+    position: fixed !important;
+    inset: calc(var(--los-header-h) + 0.25rem) 0.5rem auto !important;
+    width: auto;
+    transform: none !important;
+  }
+}
+
+/* --- Phone held sideways: height is scarce --------------------------------------- */
+@media (max-height: 500px) and (max-width: 991.98px) {
+  .los-app-nav {
+    position: static;
+  }
+  .los-fab {
+    inset-block-end: 0.75rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .los-fab__toggle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Notched phones held sideways: content clear of the camera side */
+@supports (padding: max(0px)) {
+  @media (max-width: 991.98px) {
+    .app-header {
+      padding-left: max(0.5rem, env(safe-area-inset-left));
+      padding-right: max(0.5rem, env(safe-area-inset-right));
+    }
+    .app-content {
+      padding-left: max(0.8rem, env(safe-area-inset-left));
+      padding-right: max(0.8rem, env(safe-area-inset-right));
+    }
+  }
+}
+

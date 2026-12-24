@@ -1,0 +1,30 @@
+// =============================================================================
+// ABSTRACTS / MIXINS
+// =============================================================================
+@use "variables" as *;
+
+// Desktop = sidebar is docked (rail / expanded). Below = off-canvas drawer.
+@mixin desktop {
+  @media (min-width: $los-sidebar-breakpoint) { @content; }
+}
+
+@mixin mobile {
+  @media (max-width: $los-sidebar-breakpoint - .02px) { @content; }
+}
+
+// Slim, theme-aware scrollbar
+@mixin thin-scrollbar($thumb: rgba(255, 255, 255, .25)) {
+  scrollbar-width: thin;
+  scrollbar-color: $thumb transparent;
+
+  &::-webkit-scrollbar { width: 6px; height: 6px; }
+  &::-webkit-scrollbar-thumb { background: $thumb; border-radius: 3px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+}
+
+// Single-line text truncation
+@mixin truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

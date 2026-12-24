@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<!-- MOCKUP, not a product page. Compact dashboard, option 2: charts 60% / insights 40%.
+     Uses the real dashboard's styles, scripts and demo data; only the <style> block and the two
+     "mockup only" scripts below differ from views/dashboard.html. -->
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mockup 2 · Compact dashboard: charts 60% / insights 40%</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    /* ---- Shared by both options: everything fits the window from 1200px ---- */
+    .mock-switch { display: inline-flex; gap: .25rem; align-items: center; }
+    .mock-switch a { padding: 1px 9px; border-radius: 999px; font-weight: 600; text-decoration: none; color: var(--los-primary); border: 1px solid var(--los-primary); }
+    .mock-switch a[aria-current] { color: #fff; background: var(--los-primary); }
+
+    @media (min-width: 1200px) {
+      /* Page = window height; the sections share what is left. Very low windows scroll instead of squashing. */
+      .app-main { height: 100dvh; min-height: 620px; }
+      .app-content { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: .5rem; padding: .45rem .8rem .5rem; }
+      .app-footer { min-height: 26px; padding-block: .15rem; }
+      .app-footer__powered img { height: 14px; }
+
+      /* Greeting, page actions and quick launch on one row */
+      .dash-greeting { margin: 0; flex-wrap: nowrap; gap: 1rem; }
+      .dash-greeting__text { flex: 1 1 auto; }
+      .dash-greeting__title, .dash-greeting__meta { white-space: nowrap; }
+      .dash-greeting .dash-toolbar__actions { flex-wrap: nowrap; gap: 1rem; margin: 0; }
+      .dash-greeting .dash-link { font-size: .72rem; white-space: nowrap; gap: .3rem; }
+      .dash-quick { flex-wrap: nowrap; gap: .4rem; }
+      .dash-quick__icon { width: 26px; height: 26px; }
+      .dash-quick__icon svg { width: 14px; height: 14px; }
+      #dashTools { display: none; }
+
+      /* Work Queue tiles: one slim line each */
+      .dash-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+      .dash-stat { padding: .35rem .7rem; gap: .65rem; }
+      .dash-stat .dash-ico--round { width: 28px; height: 28px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dash-tone) 13%, transparent); }
+      .dash-stat .dash-ico--round svg { width: 15px; height: 15px; }
+      .dash-stat__body { flex-direction: row; align-items: center; gap: .5rem; }
+      .dash-stat__value { font-size: 1.2rem; }
+      .dash-stat__meta { font-size: .64rem; line-height: 1.2; }
+
+      /* Cards: tighter padding, no collapse chevrons (nothing to fold when all of it fits) */
+      .dash-blocks { flex: 1 1 0; min-height: 0; gap: .6rem; }
+      .dash-block { min-height: 0; }
+      .dash-block > .dash-card { display: flex; flex-direction: column; min-height: 0; padding: .55rem .75rem; }
+      .dash-card__toggle { display: none; }
+      .dash-card__head { flex-wrap: nowrap; }
+      .dash-card__title { font-size: .82rem; white-space: nowrap; }
+      .dash-card__title svg { width: 16px; height: 16px; }
+      .dash-card__body { padding-top: .4rem; }
+      .dash-block--side .dash-card__collapse { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+
+      /* The analytics wrapper and its heading go: the chart cards sit on the page */
+      .dash-block > .dash-card.dash-analytics { padding: 0; background: none; border: 0; }
+      .dash-analytics > .dash-card__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .dash-analytics > .dash-card__collapse.show, .dash-analytics > .dash-card__collapse.show > .dash-card__body { min-height: 0; padding: 0; }
+      .dash-charts { display: grid; gap: .6rem; min-height: 0; }
+      .los-chart-card { min-height: 0; padding: .5rem .7rem; }
+      .los-chart-card__title { margin: 0 0 .3rem; font-size: .82rem; text-align: start; }
+      .dash-charts .los-chart-card__canvas { flex: 1 1 0; height: auto; min-height: 0; max-height: none; }
+      .los-chart-card__center strong { font-size: 1.1rem; }
+      .los-chart-card__center span { font-size: .65rem; }
+      .dash-charts .los-chart-legend { margin-top: .35rem; gap: .15rem .7rem; }
+      .los-chart-legend__item { font-size: .68rem; gap: .3rem; }
+      .los-chart-legend__swatch { width: 10px; height: 10px; }
+
+      /* AI Insights */
+      .dash-ai-card .dash-card__head { align-items: center; }
+      .dash-ai-card__titles { flex-direction: row; align-items: baseline; gap: .5rem; }
+      .dash-ai-card__badge { padding: 0; font-size: .62rem; white-space: nowrap; }
+      .dash-ai-card__logo { width: 22px; height: 22px; }
+      .dash-ai-card__panel { gap: .55rem; }
+      .dash-ai-card__icon { width: 30px; height: 30px; }
+      .dash-ai-card__icon svg { width: 17px; height: 17px; }
+      .dash-ai-card__heading { font-size: .8rem; }
+      .dash-ai-card__focus { font-size: .78rem; margin-bottom: .3rem; }
+      .dash-ai-card__detail { font-size: .7rem; line-height: 1.4; }
+
+      /* Today's Insights */
+      .dash-counters { gap: .3rem; margin-bottom: .3rem; }
+      .dash-counter { padding: .2rem .4rem; }
+      .dash-counter__value { font-size: .9rem; }
+      .dash-counter__top svg { width: 13px; height: 13px; }
+      .dash-counter__label { font-size: .64rem; white-space: nowrap; }
+      .dash-week { margin-bottom: .2rem; }
+      .dash-day { flex-direction: row; justify-content: center; gap: .25rem; padding: .12rem 0; font-size: .62rem; }
+      .dash-day strong { font-size: .74rem; }
+      .dash-agenda__item { gap: .45rem; padding: .16rem 0; }
+      .dash-agenda__item .dash-ico, .dash-agenda__item .dash-icon-btn { display: none; }
+      .dash-agenda__time { font-size: .68rem; min-width: 3.4rem; }
+      .dash-agenda__title { font-size: .72rem; }
+      .dash-agenda__meta { font-size: .64rem; }
+
+      /* Key Alerts, Company Broadcast */
+      .dash-alert { gap: .45rem; padding: .28rem 0; }
+      .dash-alert > svg { width: 15px; height: 15px; }
+      .dash-alert__title { font-size: .72rem; }
+      .dash-alert__meta, .dash-alert__time { font-size: .65rem; }
+      .dash-alert__body { line-height: 1.25; }
+      .dash-broadcast__body { padding: .4rem .6rem; }
+      .dash-broadcast__title { font-size: .76rem; }
+      .dash-broadcast__text { font-size: .68rem; line-height: 1.35; }
+      .dash-broadcast__end { margin-top: .4rem; gap: .3rem .5rem; }
+      .dash-broadcast__date { font-size: .65rem; }
+      .dash-broadcast .los-btn { min-height: 0; padding: .15rem .5rem; font-size: .66rem; }
+      .dash-dot { width: 7px; height: 7px; }
+    }
+
+    /* Large monitors: the info cards use the spare height with bigger text */
+    @media (min-width: 1600px) and (min-height: 850px) {
+      .dash-block--side > .dash-card > * { zoom: 1.25; }
+    }
+
+    /* ---- Option 2: charts 60% (2 x 2) | side panel 40% ---- */
+    @media (min-width: 1200px) {
+      .dash-blocks { grid-template-columns: minmax(0, 6fr) minmax(0, 2fr) minmax(0, 2fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) !important; }
+      .dash-blocks > .dash-block--main { grid-column: 1; grid-row: span 2; }
+      .dash-blocks > .dash-block--side { grid-column: auto; align-self: stretch; }
+      .dash-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      /* Doughnuts: legend beside the ring, so the ring keeps the full height */
+      .los-chart-card[data-widget="task"], .los-chart-card[data-widget="product"] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); column-gap: .6rem; }
+      .los-chart-card[data-widget="task"] > h2, .los-chart-card[data-widget="product"] > h2 { grid-column: 1 / -1; }
+      .los-chart-card[data-widget="task"] .los-chart-legend, .los-chart-card[data-widget="product"] .los-chart-legend { display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: .35rem; margin: 0; }
+      /* Narrow side cards */
+      .dash-block--side .dash-card__tools .dash-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .dash-block--side .dash-card__head { gap: .35rem; }
+      .dash-day { flex-direction: column; gap: 0; padding: .1rem 0; }
+      .dash-agenda__time { min-width: 3.2rem; }
+      .dash-alert__meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+    @media (min-width: 1200px) and (max-width: 1599.98px) { .dash-ai-card__badge { display: none; } }
+  </style>
+  <script>
+    // Mockup only: ignore and never change the user's saved dashboard layout
+    (function () {
+      var P = Storage.prototype, get = P.getItem, set = P.setItem, own = /^los\.dash(Hidden|Order|Blocks)\./;
+      P.getItem = function (k) { return own.test(k) ? null : get.call(this, k); };
+      P.setItem = function (k, v) { if (!own.test(k)) set.call(this, k, v); };
+    })();
+  </script>
+</head>
+
+<body data-page="dashboard">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <!-- Icon sprite for the dashboard sections (inherits currentColor) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="dash-i-up" viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-down" viewBox="0 0 12 12"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-chev" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-users" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7.5" cy="7" r="3"/><path d="M2 16.5c.6-2.8 2.8-4.5 5.5-4.5s4.9 1.7 5.5 4.5"/><path d="M13 4.2a2.8 2.8 0 0 1 0 5.6M15 12.3c1.6.5 2.7 2 3 4.2"/></g></symbol>
+      <symbol id="dash-i-clock" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.2l2.8 1.8"/></g></symbol>
+      <symbol id="dash-i-cal" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.8v3.4M13 2.8v3.4"/></g></symbol>
+      <symbol id="dash-i-inbox" viewBox="0 0 20 20"><path d="M3 11.5l2-6.5h10l2 6.5v4a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5v-4zm0 0h4l1 2h4l1-2h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-return" viewBox="0 0 20 20"><path d="M7.5 4.5L4 8l3.5 3.5M4 8h8a4 4 0 0 1 0 8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-warn" viewBox="0 0 20 20"><path d="M10 3l7.5 13.5h-15L10 3zM10 8.5v3.5M10 14.3v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-info" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></g></symbol>
+      <symbol id="dash-i-chart" viewBox="0 0 20 20"><path d="M3 17h14M5.5 14V9M9 14V5M12.5 14v-3M16 14V7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+      <symbol id="dash-i-flag" viewBox="0 0 20 20"><path d="M4.5 18V3m0 1h10l-2 3.5 2 3.5h-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <!-- Bold icons for the Work Queue stat tiles (white on the tile's gradient circle) -->
+      <symbol id="dash-i-users-b" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="7.5" cy="6.5" r="3.3"/><path d="M1.5 16.6C1.9 13.3 4.4 11 7.5 11s5.6 2.3 6 5.6c.1.5-.3.9-.8.9H2.3c-.5 0-.9-.4-.8-.9z"/><path d="M13 3.3a3.2 3.2 0 0 1 0 6.4 4.6 4.6 0 0 0 0-6.4zM14.7 11.4c2.1.6 3.5 2.6 3.8 5.2.1.5-.3.9-.8.9h-2.4c.1-.3.1-.6.1-.9-.2-2-1-3.8-2.3-5 .5-.2 1.1-.3 1.6-.2z"/></g></symbol>
+      <symbol id="dash-i-flag-b" viewBox="0 0 20 20"><path d="M4.5 18V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5.5 3h9.6c.6 0 1 .7.7 1.2L14 7.5l1.8 3.3c.3.5-.1 1.2-.7 1.2H5.5z" fill="currentColor"/></symbol>
+      <symbol id="dash-i-clock-b" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7.3"/><path d="M10 5.9v4.3l2.8 1.8"/></g></symbol>
+      <symbol id="dash-i-shield-b" viewBox="0 0 20 20"><path d="M10 2.4l6.2 2.4v4.6c0 3.9-2.6 6.9-6.2 8.2-3.6-1.3-6.2-4.3-6.2-8.2V4.8L10 2.4zM7.2 10l2 2 3.7-3.9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-sparkle" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8.5 3.5l1.3 3.7 3.7 1.3-3.7 1.3-1.3 3.7-1.3-3.7-3.7-1.3 3.7-1.3z"/><path d="M14.8 11.8l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z"/></g></symbol>
+      <symbol id="dash-i-bulb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></g></symbol>
+      <symbol id="dash-i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.9-6 8.1-3.4-1.2-6-4.2-6-8.1V4.8l6-2.3zM7.3 10l2 2 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-doc" viewBox="0 0 20 20"><path d="M5 2.5h6.5L15 6v11.5H5v-15zM11.5 2.5V6H15M7.5 10h5M7.5 13h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+      <symbol id="dash-i-search-user" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/><circle cx="8.5" cy="7.3" r="1.7"/><path d="M5.8 11.4c.6-1.1 1.6-1.7 2.7-1.7s2.1.6 2.7 1.7"/></g></symbol>
+      <symbol id="dash-i-megaphone" viewBox="0 0 20 20"><path d="M3 8v4h2.5L12 15.5v-11L5.5 8H3zM5.5 12l1 4.5h2L8 13.3M15 7.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="dash-i-bell" viewBox="0 0 20 20"><path d="M10 2.8a4.8 4.8 0 0 0-4.8 4.8v3.1L3.7 13.5h12.6l-1.5-2.8V7.6A4.8 4.8 0 0 0 10 2.8zM8 16a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <h1 class="visually-hidden" data-i18n="dash.title">Dashboard</h1>
+
+      <!-- Greeting: name from the session, date and time in the current language -->
+      <section class="dash-greeting">
+        <div class="dash-greeting__text">
+        <p class="dash-greeting__title" id="dashGreeting"></p>
+        <p class="dash-greeting__meta">
+          <time class="dash-greeting__date" id="dashGreetingDate"></time>
+        </p>
+        </div>
+
+        <!-- Quick launch: icon-only shortcuts to common screens, name in the tooltip; Letters / Documents not built yet -->
+        <nav class="dash-quick" data-i18n-attr="aria-label:dash.quick" aria-label="Quick launch">
+          <a class="dash-quick__item dash-tone-primary" href="../views/inbox.html" data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:nav.sales.inbox;aria-label:nav.sales.inbox" data-bs-title="Inbox" aria-label="Inbox">
+            <span class="dash-quick__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5h13L21 13v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z"/><path d="M3 13h4.5l1.5 2.5h6l1.5-2.5H21"/></svg></span>
+          </a>
+          <a class="dash-quick__item dash-tone-success" href="../views/customer-360.html" data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:nav.misc.customer360;aria-label:nav.misc.customer360" data-bs-title="Customer 360" aria-label="Customer 360">
+            <span class="dash-quick__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9.5" r="3"/><path d="M7 17.5a5.5 5.5 0 0 1 10 0"/><path d="M20.5 12A8.5 8.5 0 1 1 18 6"/><path d="M18.3 2.8V6h-3.2"/></svg></span>
+          </a>
+          <a class="dash-quick__item dash-tone-warning" href="../views/reports.html" data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:nav.reports;aria-label:nav.reports" data-bs-title="Reports" aria-label="Reports">
+            <span class="dash-quick__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 17v-3.5M12 17V8.5M15.5 17v-6"/></svg></span>
+          </a>
+          <a class="dash-quick__item dash-tone-violet" href="#" data-los-soon data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:dash.quickLetters;aria-label:dash.quickLetters" data-bs-title="Letters" aria-label="Letters">
+            <span class="dash-quick__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></span>
+          </a>
+          <a class="dash-quick__item dash-tone-teal" href="#" data-los-soon data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:header.documents;aria-label:header.documents" data-bs-title="Documents" aria-label="Documents">
+            <span class="dash-quick__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          </a>
+        </nav>
+
+      </section>
+
+      <p class="visually-hidden" id="dashArrangeLive" aria-live="polite"></p>
+
+      <!-- =============================================================== -->
+      <!-- Sections: Work Queue / Analytics / Insights / Alerts / Broadcast. -->
+      <!-- saved per user (SF-62, js/components/dash-layout.js); the toolbar -->
+      <!-- sits under the Work Queue tiles. Wide screens: --main left, --side right column.    -->
+      <!-- =============================================================== -->
+      <div class="dash-blocks" id="dashBlocks">
+        <div class="dash-block" data-block="stats">
+          <!-- Work-queue stat tiles: each tile is its own white card (no wrapping card); they stay visible on Collapse All.
+               Values from the Team Viewer scope (dashboard-page.js renderStats) -->
+          <div class="dash-stats" role="group" aria-labelledby="dashStatsTitle">
+            <h2 class="visually-hidden" id="dashStatsTitle" data-i18n="dash.block.stats">Work Queue</h2>
+            <div class="dash-stat dash-tone-primary">
+              <span class="dash-ico dash-ico--round"><svg aria-hidden="true"><use href="#dash-i-users-b"/></svg></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="assigned"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.assigned">Assigned Cases</span>
+              </span>
+              <span class="dash-stat__meta" data-stat-meta="assigned"></span>
+            </div>
+            <div class="dash-stat dash-tone-danger">
+              <span class="dash-ico dash-ico--round"><svg aria-hidden="true"><use href="#dash-i-flag-b"/></svg></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="critical"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.critical">Critical Priority</span>
+              </span>
+              <span class="dash-stat__meta" data-i18n="dash.stat.criticalSub">Flagged for immediate action</span>
+            </div>
+            <div class="dash-stat dash-tone-warning">
+              <span class="dash-ico dash-ico--round"><svg aria-hidden="true"><use href="#dash-i-clock-b"/></svg></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="atRisk"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.atRisk">TAT / SLA at Risk</span>
+              </span>
+              <span class="dash-stat__meta" data-stat-meta="atRisk"></span>
+            </div>
+            <div class="dash-stat dash-tone-success">
+              <span class="dash-ico dash-ico--round"><svg aria-hidden="true"><use href="#dash-i-shield-b"/></svg></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="withinSla"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.withinSla">Within SLA</span>
+              </span>
+              <span class="dash-stat__meta" data-stat-meta="withinSla"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-blocks__tools" id="dashTools">
+        <!-- =============================================================== -->
+        <!-- Toolbar: Collapse All + quick actions, right under the Work Queue     -->
+        <!-- tiles (above the sections when a user moves the tiles down)      -->
+        <!-- =============================================================== -->
+        <div class="dash-toolbar">
+          <!-- Collapse All / Expand All: every collapsible card below (dashboard-page.js initCollapse) -->
+          <button type="button" class="dash-link dash-link--collapse" id="dashCollapseBtn" aria-expanded="true"
+            aria-controls="dashCharts dashAiBody dashInsightsBody dashAlertsBody dashBroadcastBody">
+            <span data-i18n="fm.collapseAll">Collapse All</span>
+            <svg class="dash-link__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div class="dash-toolbar__actions">
+            <a href="../views/lead-creation.html" class="dash-link">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.5" />
+                <path d="M9 6.3v5.4M6.3 9h5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <span data-i18n="dash.newApps">New Application</span>
+            </a>
+            <a href="../views/inbox.html" class="dash-link">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M1.7 10S4.7 4.2 10 4.2s8.3 5.8 8.3 5.8-3 5.8-8.3 5.8S1.7 10 1.7 10z" stroke="currentColor"
+                  stroke-width="1.5" stroke-linejoin="round" />
+                <circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <span data-i18n="dash.viewApps">View Application</span>
+            </a>
+            <!-- SF-61 / SF-62: rearrange the sections and chart cards (drag, or arrow keys on a handle) -->
+            <button type="button" class="dash-link" id="dashArrangeBtn" aria-pressed="false" aria-controls="dashBlocks">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 2.5v15M2.5 10h15M7.8 4.7 10 2.5l2.2 2.2M7.8 15.3 10 17.5l2.2-2.2M4.7 7.8 2.5 10l2.2 2.2M15.3 7.8l2.2 2.2-2.2 2.2"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-i18n="dash.rearrange">Rearrange</span>
+            </button>
+            <button type="button" class="dash-link" id="dashArrangeReset" hidden>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 3.5v3.2h3.2" stroke="currentColor" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-i18n="dash.resetLayout">Reset layout</span>
+            </button>
+            <button type="button" class="dash-link" data-bs-toggle="modal" data-bs-target="#dashCustomizeModal">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M8.3 2.5h3.4l.5 2.1 1.6.9 2-.7 1.7 2.9-1.6 1.5v1.6l1.6 1.5-1.7 2.9-2-.7-1.6.9-.5 2.1H8.3l-.5-2.1-1.6-.9-2 .7-1.7-2.9 1.6-1.5V9.2L2.5 7.7l1.7-2.9 2 .7 1.6-.9.5-2.1z"
+                  stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                <circle cx="10" cy="10" r="2.4" stroke="currentColor" stroke-width="1.4" />
+              </svg>
+              <span data-i18n="dash.customize">Customize Dashboard</span>
+            </button>
+            <div class="dropdown">
+              <button type="button" class="dash-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M5.5 8.6l2.2 1.4-2.2 1.4M14.5 8.6L12.3 10l2.2 1.4M8 10h4" stroke="currentColor"
+                    stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span data-i18n="dash.teamViewer">Team Viewer</span>
+                <svg class="dash-link__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end dash-team-menu" id="dashTeamMenu">
+                <li><a class="dropdown-item" href="#" data-scope="self" data-i18n="dash.team.self">My Applications</a>
+                </li>
+                <li><a class="dropdown-item" href="#" data-scope="team" data-i18n="dash.team.team">My Team</a></li>
+                <li><a class="dropdown-item" href="#" data-scope="branch" data-i18n="dash.team.branch">Entire Branch</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <p class="dash-arrange-hint" id="dashArrangeHint" hidden data-i18n="dash.rearrangeHint">Drag a section or a chart
+          by its handle to move it, or focus a handle and use the arrow keys. Choose Done when finished.</p>
+        </div>
+
+        <div class="dash-block dash-block--main" data-block="charts">
+          <!-- =============================================================== -->
+          <!-- COMPONENT: ChartCard grid (AG Charts — js/components/ag-charts.js) -->
+          <!-- =============================================================== -->
+          <!-- Application Analytics: chart cards (the stat tiles are in their own card above) -->
+            <section class="dash-card dash-analytics" aria-labelledby="dashAnalyticsTitle">
+            <div class="dash-card__head">
+              <h2 class="dash-card__title" id="dashAnalyticsTitle"><svg aria-hidden="true"><use href="#dash-i-chart"/></svg><span data-i18n="dash.analytics">Application Analytics</span></h2>
+              <span class="dash-card__tools">
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashCharts"
+                  aria-expanded="true" aria-controls="dashCharts" aria-describedby="dashAnalyticsTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><svg aria-hidden="true"><use href="#dash-i-chev"/></svg></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashCharts">
+            <div class="dash-card__body">
+
+            <!-- Card order: saved per user (SF-61, js/components/dash-layout.js) -->
+            <div class="los-chart-grid dash-charts" id="dashChartGrid">
+
+              <article class="los-chart-card" data-widget="task">
+                <h2 class="los-chart-card__title" data-i18n="chart.taskCompletion">Task Completion</h2>
+                <div class="los-chart-card__canvas">
+                  <div class="los-ag-chart" id="chartTask"></div>
+                  <div class="los-chart-card__center"><strong id="dashTaskPct"></strong><span data-i18n="chart.withinTat">Within TAT</span></div>
+                </div>
+                <div class="los-chart-legend" data-legend-for="chartTask"></div>
+              </article>
+
+              <article class="los-chart-card" data-widget="status">
+                <h2 class="los-chart-card__title" data-i18n="chart.appStatus">Application Status</h2>
+                <div class="los-chart-card__canvas"><div class="los-ag-chart" id="chartStatus"></div></div>
+              </article>
+
+              <article class="los-chart-card" data-widget="product">
+                <h2 class="los-chart-card__title" data-i18n="chart.productStatus">Product-Wise Status</h2>
+                <div class="los-chart-card__canvas"><div class="los-ag-chart" id="chartProduct"></div></div>
+                <div class="los-chart-legend los-chart-legend--grid" data-legend-for="chartProduct"></div>
+              </article>
+
+              <article class="los-chart-card" data-widget="region">
+                <h2 class="los-chart-card__title" data-i18n="chart.regionSales">Region-Wise Product Sales</h2>
+                <div class="los-chart-card__canvas"><div class="los-ag-chart" id="chartRegion"></div></div>
+                <div class="los-chart-legend" data-legend-for="chartRegion"></div>
+              </article>
+
+            </div>
+            </div>
+            </div>
+            </section>
+        </div>
+
+        <!-- Worklist (AG Grid) removed for now: it comes back as a user preference -->
+
+        <div class="dash-block dash-block--side" data-block="ai">
+          <!-- AI Insights: demo rule over the open applications in scope (dashboard-page.js renderAiCard) -->
+          <section class="dash-card dash-ai-card" aria-labelledby="dashAiCardTitle">
+            <div class="dash-card__head">
+              <div class="dash-ai-card__titles">
+                <h2 class="dash-card__title" id="dashAiCardTitle"><svg aria-hidden="true"><use href="#dash-i-sparkle"/></svg><span data-i18n="dash.aiBrief">AI Insights</span></h2>
+                <span class="dash-ai-card__badge" data-i18n="dash.ai.badge">AI Powered</span>
+              </div>
+              <span class="dash-card__tools">
+                <!-- Opens the Kiya AI Spotlight search (SF-123) -->
+                <button type="button" class="dash-ai-card__logo-btn" data-los-spotlight aria-haspopup="dialog" aria-controls="losSpotlight" data-bs-toggle="tooltip" data-i18n-attr="title:dash.ai.ask;aria-label:dash.ai.ask" title="Ask AI" aria-label="Ask AI"><img class="dash-ai-card__logo" src="../assets/images/logo/kiya-ai-search.png" alt=""></button>
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashAiBody"
+                  aria-expanded="true" aria-controls="dashAiBody" aria-describedby="dashAiCardTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><svg aria-hidden="true"><use href="#dash-i-chev"/></svg></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashAiBody">
+            <div class="dash-card__body">
+            <div class="dash-ai-card__panel">
+              <span class="dash-ai-card__icon"><svg aria-hidden="true"><use href="#dash-i-bulb"/></svg></span>
+              <div class="dash-ai-card__text">
+                <h3 class="dash-ai-card__heading" data-i18n="dash.ai.heading">A smarter start to your day</h3>
+                <p class="dash-ai-card__focus" id="dashAiFocus"></p>
+                <p class="dash-ai-card__detail" id="dashAiDetail"></p>
+              </div>
+            </div>
+            </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-block dash-block--side" data-block="insights">
+          <!-- Today's Insights: counters, week strip, agenda for the chosen day -->
+          <section class="dash-card" aria-labelledby="dashInsightsTitle">
+            <div class="dash-card__head">
+              <h2 class="dash-card__title" id="dashInsightsTitle"><svg aria-hidden="true"><use href="#dash-i-cal"/></svg><span data-i18n="dash.block.insights">Today's Insights</span></h2>
+              <span class="dash-card__tools">
+                <a href="#" data-los-soon class="dash-link"><span data-i18n="dash.viewAll">View All</span><svg class="dash-flip" aria-hidden="true"><use href="#dash-i-arrow"/></svg></a>
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashInsightsBody"
+                  aria-expanded="true" aria-controls="dashInsightsBody" aria-describedby="dashInsightsTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><svg aria-hidden="true"><use href="#dash-i-chev"/></svg></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashInsightsBody">
+              <div class="dash-card__body">
+                <div class="dash-counters" id="dashCounters"></div>
+                <ul class="dash-week" id="dashWeek" data-i18n-attr="aria-label:dash.thisWeek" aria-label="This week"></ul>
+                <ul class="dash-agenda" id="dashAgenda" aria-live="polite"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-block dash-block--side" data-block="alerts">
+          <!-- Key Alerts -->
+          <section class="dash-card" aria-labelledby="dashAlertsTitle">
+            <div class="dash-card__head">
+              <h2 class="dash-card__title" id="dashAlertsTitle"><svg aria-hidden="true"><use href="#dash-i-bell"/></svg><span data-i18n="dash.block.alerts">Key Alerts</span></h2>
+              <span class="dash-card__tools">
+                <span class="los-status los-status--danger" id="dashAlertsCritical" hidden></span>
+                <a href="#" data-los-soon class="dash-link"><span data-i18n="dash.viewAll">View All</span><svg class="dash-flip" aria-hidden="true"><use href="#dash-i-arrow"/></svg></a>
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashAlertsBody"
+                  aria-expanded="true" aria-controls="dashAlertsBody" aria-describedby="dashAlertsTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><svg aria-hidden="true"><use href="#dash-i-chev"/></svg></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashAlertsBody">
+              <div class="dash-card__body">
+                <ul class="dash-alerts" id="dashAlerts"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-block dash-block--side" data-block="broadcast">
+          <!-- Company Broadcast: compact card under Key Alerts; one message at a time, the dots choose it -->
+          <section class="dash-card dash-broadcast" aria-roledescription="carousel" aria-labelledby="dashBcKicker">
+            <div class="dash-card__head">
+              <span class="dash-card__title" id="dashBcKicker"><svg aria-hidden="true"><use href="#dash-i-megaphone"/></svg><span data-i18n="dash.block.broadcast">Company Broadcast</span></span>
+              <span class="dash-card__tools">
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashBroadcastBody"
+                  aria-expanded="true" aria-controls="dashBroadcastBody" aria-describedby="dashBcKicker" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><svg aria-hidden="true"><use href="#dash-i-chev"/></svg></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashBroadcastBody">
+            <div class="dash-card__body">
+            <div class="dash-broadcast__body" aria-live="polite">
+              <h2 class="dash-broadcast__title" id="dashBcTitle"></h2>
+              <p class="dash-broadcast__text" id="dashBcText"></p>
+            </div>
+            <div class="dash-broadcast__end">
+              <time class="dash-broadcast__date" id="dashBcDate"></time>
+              <a href="#" data-los-soon class="los-btn los-btn--secondary los-btn--sm">
+                <span data-i18n="dash.bc.all">All Broadcasts</span>
+                <svg class="los-btn__icon dash-flip" aria-hidden="true"><use href="#dash-i-arrow"/></svg>
+              </a>
+              <div class="dash-dots" id="dashBcDots"></div>
+            </div>
+            </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- Customize Dashboard -->
+  <div class="modal fade" id="dashCustomizeModal" tabindex="-1" aria-labelledby="dashCustomizeTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dashCustomizeTitle" data-i18n="dash.customize">Customize Dashboard</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-body-secondary mb-3" data-i18n="dash.customizeHint">Choose the widgets to show on your
+            dashboard and their order.</p>
+          <!-- SF-62: section order; rows (name + Move up / down) built by dashboard-page.js -->
+          <h3 class="dash-custom-heading" data-i18n="dash.sections">Sections</h3>
+          <div class="d-grid gap-2 mb-3" id="dashSectionList"></div>
+          <h3 class="dash-custom-heading" data-i18n="dash.charts">Charts</h3>
+          <div class="d-grid gap-2" id="dashCustomizeList">
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="task" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.taskCompletion">Task Completion</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="status" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.appStatus">Application Status</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="product" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.productStatus">Product-Wise Status</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="region" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.regionSales">Region-Wise Product Sales</span></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="los-btn-group">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="dashCustomizeReset"
+              data-i18n="dash.reset">Show all</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal"
+              data-i18n="dash.done">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-charts-community@11.3.2/dist/umd/ag-charts-community.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <!-- Lead / application data (global search; summary bar on application pages) -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Charts: palette (charts.js) + AG Charts wrapper -->
+  <script src="../js/components/charts.js"></script>
+  <script src="../js/components/ag-charts.js"></script>
+  <script src="../js/components/dash-layout.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/dashboard-page.js"></script>
+
+  <!-- Mockup only: page actions move into the greeting row; option switch in the footer -->
+  <script>
+    (function () {
+      var actions = document.querySelector(".dash-toolbar__actions");
+      document.querySelector(".dash-greeting").insertBefore(actions, document.querySelector(".dash-quick"));
+      document.getElementById("dashArrangeBtn").hidden = true;
+      document.getElementById("dashArrangeBtn").style.display = "none";
+      document.querySelector(".app-footer").insertAdjacentHTML("beforeend",
+        '<nav class="mock-switch" aria-label="Mockup">Mockup: ' +
+        '<a href="dashboard-compact-option-1.html">Option 1</a>' +
+        '<a href="dashboard-compact-option-2.html" aria-current="page">Option 2</a>' +
+        '<a href="../views/dashboard.html">Current</a></nav>');
+    })();
+  </script>
+</body>
+
+</html>

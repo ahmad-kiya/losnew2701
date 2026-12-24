@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="aff.pageTitle">Affordability · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<!-- data-app-context: app-data.js puts the open application (?app= or the last opened) in the summary bar -->
+<body data-app-context>
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <!-- COMPONENT: Application summary + stage progress (rendered from LOS_APPLICATION, js/components/application.js) -->
+      <section class="los-app-summary los-app-summary--compact" data-los-app-summary data-los-progress="percent" data-los-stage-detail></section>
+
+      <!-- COMPONENT: Application section menu (rendered from LOS_APP_NAV, js/components/application.js) -->
+      <nav class="los-app-nav" data-los-app-nav data-active="policy.affordability"
+           data-i18n-attr="aria-label:app.sections" aria-label="Application sections"></nav>
+
+      <!-- =============================================================== -->
+      <!-- Insurance Quotation — quotes from the region's insurers, compared and selected (SF-106) -->
+      <!-- =============================================================== -->
+      <!-- =============================================================== -->
+      <!-- Affordability — income, outgoings, NWS / IDR and stress scenarios (SF-114) -->
+      <!-- =============================================================== -->
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb -->
+            <div class="page-header__crumbs">
+              <a href="bureau-response.html" class="page-header__back" id="affBack" data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+                  <li class="breadcrumb-item" data-i18n="app.nav.policyReview">Policy Review</li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="app.nav.affordability" data-aff-title>Affordability</li>
+                </ol>
+              </nav>
+            </div>
+            <!-- Page name: shown in the title row at the top (js/components/greeting.js) -->
+            <h1 class="visually-hidden" data-i18n="app.nav.affordability" data-aff-title>Affordability</h1>
+          </div>
+          <div class="page-header__actions">
+            <button type="submit" form="affForm" class="los-btn los-btn--primary los-btn--sm los-btn--icon" id="affSaveTop" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pd.save;aria-label:pd.save" data-bs-title="Save" aria-label="Save">
+              <span class="los-icon los-btn__icon" data-icon="save" aria-hidden="true"></span>
+            </button>
+            <!-- COMPONENT: page-level Collapse / Expand All (form-sections.js) -->
+            <button type="button" class="los-panels-toggle" data-los-panels-toggle form="affForm" aria-expanded="true">
+              <span data-i18n="fm.collapseAll">Collapse All</span>
+              <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:aff.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- Not found / messages (page script) -->
+        <div id="affAlerts"></div>
+
+        <form id="affForm" novalidate>
+                <div id="affBody">
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="affCustPTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="affCustPTitle" data-i18n="aff.sec.customer">Customer</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#affCustPBody" aria-expanded="true" aria-controls="affCustPBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="affCustPBody">
+              <div class="los-panel__body pt-2">
+                <p class="small text-body-secondary mb-2" data-i18n="aff.note">Monthly figures, pre-filled from Income, Living Expenses and Existing Loan Details. Correct them, then Check Serviceability.</p>
+                <div class="row gx-3"><div class="col-sm-6 col-xl-4"><div class="los-field">
+                  <label class="los-field__label" for="affCust"><span data-i18n="bur.customer">Customer</span></label>
+                  <select class="los-field__control" id="affCust"></select>
+                </div></div></div>
+                <div class="los-btn-group mb-1"><button type="button" class="los-btn los-btn--secondary los-btn--sm" id="affPrefill" data-i18n="aff.prefill">Fill from Other Screens</button></div>
+              </div>
+            </div>
+          </section>
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="affIncTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="affIncTitle" data-i18n="aff.sec.income">Monthly Income</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#affIncBody" aria-expanded="true" aria-controls="affIncBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="affIncBody">
+              <div class="los-panel__body pt-2">
+                <div class="row gx-3" id="affIncome"></div>
+                <p class="mb-0"><span data-i18n="aff.totalIncome">Total Monthly Income</span>: <strong data-aff="income">—</strong></p>
+              </div>
+            </div>
+          </section>
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="affOutTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="affOutTitle" data-i18n="aff.sec.outgoings">Monthly Outgoings</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#affOutBody" aria-expanded="true" aria-controls="affOutBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="affOutBody">
+              <div class="los-panel__body pt-2">
+                <h3 class="los-panel__title mt-3 mb-2" data-i18n="aff.sec.living">Living Costs</h3>
+                <div class="row gx-3" id="affLiving"></div>
+                <h3 class="los-panel__title mt-3 mb-2" data-i18n="aff.sec.commit">Loan and Hire Purchase Commitments</h3>
+                <div class="row gx-3" id="affCommit"></div>
+                <p class="mb-0"><span data-i18n="aff.totalOutgoings">Total Monthly Outgoings</span>: <strong data-aff="outgoings">—</strong></p>
+              </div>
+            </div>
+          </section>
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="affMetTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="affMetTitle" data-i18n="aff.sec.metrics">Serviceability Metrics</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#affMetBody" aria-expanded="true" aria-controls="affMetBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="affMetBody">
+              <div class="los-panel__body pt-2">
+                <div class="los-btn-group mb-2"><button type="button" class="los-btn los-btn--primary los-btn--sm" id="affCheck" data-i18n="aff.check">Check Serviceability</button></div>
+                <p class="small text-body-secondary mb-2" id="affNotChecked" data-i18n="aff.notChecked">Not checked yet.</p>
+                <div id="affMetrics" hidden>
+                  <dl class="app-facts mb-2">
+                    <div class="app-facts__item"><dt data-i18n="aff.maxIdr">Maximum IDR</dt><dd data-aff="maxIdr">—</dd></div>
+                    <div class="app-facts__item"><dt data-i18n="aff.minNws">Minimum NWS</dt><dd data-aff="minNws">—</dd></div>
+                    <div class="app-facts__item"><dt data-i18n="aff.byIdr">As per Calculated IDR</dt><dd data-aff="byIdr">—</dd></div>
+                    <div class="app-facts__item"><dt data-i18n="aff.byNws">As per Calculated NWS</dt><dd data-aff="byNws">—</dd></div>
+                  </dl>
+                </div>
+                <div class="los-field">
+                  <label class="los-field__label" for="affComments"><span data-i18n="aff.comments">Comments on Serviceability</span></label>
+                  <textarea class="los-field__control" id="affComments" rows="2" maxlength="1000"></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="affSensTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="affSensTitle" data-i18n="aff.sec.sens">Sensitivity Analysis</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#affSensBody" aria-expanded="true" aria-controls="affSensBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="affSensBody">
+              <div class="los-panel__body pt-2">
+                <p class="small text-body-secondary mb-2" data-i18n="aff.sensNote">Stress the income, the living costs, or both. Commitments and the new instalment stay the same.</p>
+                <div class="los-table-wrap mb-2">
+                  <table class="los-table los-table--compact" id="affScenarios">
+                    <thead><tr>
+                      <th scope="col" data-i18n="aff.scenarioCol">Scenario</th>
+                      <th scope="col" data-i18n="aff.incomeChange">Income Change</th>
+                      <th scope="col" data-i18n="aff.expenseChange">Expense Change</th>
+                      <th scope="col" class="text-end" data-i18n="aff.available">Surplus Available</th>
+                      <th scope="col" class="text-end" data-i18n="aff.idrShort">IDR</th>
+                      <th scope="col" class="text-end" data-i18n="aff.nwsShort">NWS</th>
+                      <th scope="col" data-i18n="aff.decision">Decision</th>
+                    </tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p class="small mb-2" id="affSensSummary"></p>
+                <div class="los-field">
+                  <label class="los-field__label" for="affSensRemarks"><span data-i18n="aff.sensRemarks">Remarks</span></label>
+                  <textarea class="los-field__control" id="affSensRemarks" rows="2" maxlength="1000"></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+                </div>
+
+          <!-- Actions (bottom) -->
+          <div class="los-card__footer mt-3">
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <!-- Previous · Next · Mark Completed are added before Save (js/components/section-flow.js) -->
+              <button type="submit" class="los-btn los-btn--primary" id="affSave" data-i18n="pd.save">Save</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- COMPONENT: Floating application actions (rendered from LOS_APP_ACTIONS, js/components/application.js) -->
+  <div class="los-fab dropup" data-los-app-actions></div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Lead / application data; employment & income (income-data.js) before app-data.js -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <!-- Repayment, Additional Info, References: masters, rules, store (before app-data.js) -->
+  <script src="../js/pages/extra-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+  <script src="../js/components/fin-grid.js"></script>
+  <script src="../js/components/record-editor.js"></script>
+  <script src="../js/components/application.js"></script>
+  <script src="../js/components/section-flow.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/affordability-page.js"></script>
+</body>
+</html>

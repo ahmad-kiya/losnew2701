@@ -1,0 +1,99 @@
+// =============================================================================
+// COMPONENT / RANGE SLIDER  (.los-range)
+// Labelled slider with a value readout and a filled track (Loan Simulator).
+// JS sets --los-range-fill (0–100%) on the input as the value changes.
+//
+// <div class="los-range">
+//   <div class="los-range__head">
+//     <label class="los-range__label" for="x">Required Amount</label>
+//     <output class="los-range__value" for="x">FJD 100,000.00</output>
+//   </div>
+//   <input class="los-range__input" type="range" id="x">
+//   <div class="los-range__foot">…</div>            (optional)
+// </div>
+// =============================================================================
+
+.los-range {
+  --los-range-track: var(--los-surface-border);
+  --los-range-dir: to right;
+  margin-bottom: .75rem;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+
+  &__label {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--los-text-muted);
+  }
+
+  &__value {
+    padding: .15rem .5rem;
+    font-size: .875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--los-primary);
+    background-color: var(--los-primary-soft);
+    border-radius: 4px;
+  }
+
+  // Tall hit area, thin visible track
+  &__input {
+    display: block;
+    width: 100%;
+    height: 1.5rem;
+    margin: .15rem 0 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+
+    &::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(var(--los-range-dir), var(--los-primary) var(--los-range-fill, 0%), var(--los-range-track) var(--los-range-fill, 0%));
+    }
+    &::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+      margin-top: -6px;
+      background-color: var(--los-surface);
+      border: 2px solid var(--los-primary);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+      appearance: none;
+    }
+    &::-moz-range-track { height: 6px; background: var(--los-range-track); border-radius: 3px; }
+    &::-moz-range-progress { height: 6px; background: var(--los-primary); border-radius: 3px; }
+    &::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background-color: var(--los-surface);
+      border: 2px solid var(--los-primary);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+    }
+
+    &:focus { outline: none; }
+    &:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 .2rem rgba(var(--los-primary-rgb), .35); }
+    &:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 .2rem rgba(var(--los-primary-rgb), .35); }
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 1.75rem; // Reset link appearing doesn't shift the layout
+    font-size: .75rem;
+    color: var(--los-text-muted);
+  }
+}
+
+// Native range runs right-to-left in RTL; the fill follows
+[dir="rtl"] .los-range { --los-range-dir: to left; }

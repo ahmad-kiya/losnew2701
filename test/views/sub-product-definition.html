@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="spd.pageTitle">Sub Product Definition · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: restore theme / direction / sidebar state (keep identical on every page) -->
+  <script>
+    (function () {
+      var ls = window.localStorage, root = document.documentElement;
+      var theme = ls.getItem("los.theme") ||
+        (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var lang = ls.getItem("los.lang") || "en";
+      root.setAttribute("data-bs-theme", theme);
+      root.setAttribute("lang", lang);
+      root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+      if (lang === "ar") {
+        var bs = document.getElementById("bootstrapCss");
+        bs.href = bs.getAttribute("data-href-rtl");
+      }
+      if (ls.getItem("los.sidebarExpanded") === "1") root.classList.add("is-sidebar-expanded");
+    })();
+  </script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-active-menu="products.subProduct.maker">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- =============================================================== -->
+      <!-- Sub Product Definition form                                      -->
+      <!-- =============================================================== -->
+      <section class="los-card mb-3">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item" data-i18n="nav.products">Product Planner</li>
+                <li class="breadcrumb-item"><a href="sub-productmaster.html" data-i18n="nav.products.subProductMaster">Sub Product Master</a></li>
+                <li class="breadcrumb-item active" aria-current="page" data-i18n="spd.title">Sub Product Definition</li>
+              </ol>
+            </nav>
+            <!-- Title hidden visually; the breadcrumb carries it -->
+            <h1 class="visually-hidden" data-i18n="spd.title">Sub Product Definition</h1>
+          </div>
+          <div class="page-header__actions">
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pm.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <img src="../assets/images/svg/quest-help.svg" alt="">
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- COMPONENT: Form fields (.los-field) grouped in collapsible panels -->
+        <form id="spdForm" novalidate>
+          <!-- COMPONENT: Tabs (.los-tabs + Bootstrap tab JS) + page-level Collapse/Expand All ([data-los-panels-toggle], form-sections.js) -->
+          <div class="los-tabs-bar">
+            <ul class="los-tabs" role="tablist" id="spdTabs">
+              <li role="presentation"><button type="button" class="los-tabs__link active" id="spdPaneSubProductTab" data-bs-toggle="tab" data-bs-target="#spdPaneSubProduct" role="tab" aria-controls="spdPaneSubProduct" aria-selected="true" data-i18n="spd.tab.subProduct">Sub Product</button></li>
+              <li role="presentation"><button type="button" class="los-tabs__link" id="spdPaneParameterTab" data-bs-toggle="tab" data-bs-target="#spdPaneParameter" role="tab" aria-controls="spdPaneParameter" aria-selected="false" data-i18n="spd.tab.parameter">Sub Product Parameter</button></li>
+            </ul>
+            <button type="button" class="los-panels-toggle" data-los-panels-toggle aria-expanded="true">
+              <span data-i18n="fm.collapseAll">Collapse All</span>
+              <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="spdPaneSubProduct" role="tabpanel" aria-labelledby="spdPaneSubProductTab" tabindex="0">
+              <!-- COMPONENT: Section nav — sticky vertical jump links (_section-nav.scss + form-sections.js) -->
+              <div class="los-section-layout">
+                <nav class="los-section-nav" id="spdSubProductNav" data-los-section-nav data-i18n-attr="aria-label:fm.sections" aria-label="Sections">
+                  <ul class="los-section-nav__list">
+                    <li><a class="los-section-nav__link is-active" href="#spdProductSec" aria-current="true" data-i18n="spd.product">Product</a></li>
+                    <li><a class="los-section-nav__link" href="#spdDefinitionSec" data-i18n="spd.title">Sub Product Definition</a></li>
+                    <li><a class="los-section-nav__link" href="#spdFacilitySec" data-i18n="spd.sec.facility">Facility</a></li>
+                    <li><a class="los-section-nav__link" href="#spdAssetSec" data-i18n="spd.sec.asset">Asset Financed</a></li>
+                    <li><a class="los-section-nav__link" href="#spdFloatingSec" data-i18n="spd.sec.floating">Floating Rate Reset Parameters</a></li>
+                    <li><a class="los-section-nav__link" href="#spdLegacySec" data-i18n="spd.sec.legacy">Legacy Codes</a></li>
+                  </ul>
+                </nav>
+                <div class="los-section-layout__body">
+                  <section id="spdProductSec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdProductSecTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdProductSecTitle" data-i18n="spd.product">Product</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdProductSecBody" aria-expanded="true" aria-controls="spdProductSecBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdProductSecBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdProduct"><span data-i18n="spd.product">Product</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="spdProduct" name="product" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="HL">HL – Home Loan</option>
+                                <option value="PL">PL – Personal Loan</option>
+                                <option value="AL">AL – Auto Loan</option>
+                                <option value="BL">BL – Business Loan</option>
+                                <option value="EL">EL – Education Loan</option>
+                                <option value="LAP">LAP – Loan Against Property</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdSegment" data-i18n="pd.segment">Retail / Corporate</label>
+                              <select class="los-field__control" id="spdSegment" name="segment">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="retail" data-i18n="pd.segment.retail">Retail</option>
+                                <option value="corporate" data-i18n="pd.segment.corporate">Corporate</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdDefinitionSec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdDefinitionSecTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdDefinitionSecTitle" data-i18n="spd.title">Sub Product Definition</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdDefinitionSecBody" aria-expanded="true" aria-controls="spdDefinitionSecBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdDefinitionSecBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdCode"><span data-i18n="spd.code">Sub Product Code</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdCode" name="code" required autocomplete="off" data-los-ph="spd.code" placeholder="Enter Sub Product Code">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDesc"><span data-i18n="spd.desc">Sub Product Description</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdDesc" name="desc" required autocomplete="off" data-los-ph="spd.desc" placeholder="Enter Sub Product Description">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDescAr" data-i18n="spd.descAr">Sub Product Description 2</label>
+                              <input class="los-field__control" id="spdDescAr" name="descAr" autocomplete="off" data-los-ph="spd.descAr" placeholder="Enter Sub Product Description (Arabic)">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDescEs" data-i18n="spd.descEs">Sub Product Description 3</label>
+                              <input class="los-field__control" id="spdDescEs" name="descEs" autocomplete="off" data-los-ph="spd.descEs" placeholder="Enter Sub Product Description (Spanish)">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdFacilitySec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdFacilitySecTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdFacilitySecTitle" data-i18n="spd.sec.facility">Facility</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdFacilitySecBody" aria-expanded="true" aria-controls="spdFacilitySecBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdFacilitySecBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdFacilityType" data-i18n="spd.facilityType">Facility Type</label>
+                              <select class="los-field__control" id="spdFacilityType" name="facilityType">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="loan">Loan</option>
+                                <option value="finance">Finance</option>
+                                <option value="credit-card">Credit Card</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdPurpose" data-i18n="spd.purpose">Purpose of Loan</label>
+                              <select class="los-field__control" id="spdPurpose" name="purpose">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="others">Others</option>
+                                <option value="furniture">To Buy Furnitures</option>
+                                <option value="personal-needs">To Meet Personal Needs</option>
+                                <option value="two-wheeler">Purchase of Two Wheelers</option>
+                                <option value="new-house">New House</option>
+                                <option value="renovation">Renovation</option>
+                                <option value="house-purchase">House Purchase</option>
+                                <option value="car-purchase">Car Purchase</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdInstallmentBased" data-i18n="spd.installmentBased">Installment Based</label>
+                              <select class="los-field__control" id="spdInstallmentBased" name="installmentBased">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdContinueLoanNo" data-i18n="spd.continueLoanNo">Continue Existing Loan No.</label>
+                              <select class="los-field__control" id="spdContinueLoanNo" name="continueLoanNo">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDisbLocking"><span data-i18n="spd.disbLocking">Disbursement Locking</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdDisbLocking" name="disbLocking" required autocomplete="off" data-los-ph="spd.disbLocking" placeholder="Enter Disbursement Locking">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdTopUp" data-i18n="spd.topUp">Top Up Allowed</label>
+                              <select class="los-field__control" id="spdTopUp" name="topUp">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMultiFacility" data-i18n="spd.multiFacility">Is Multi Facility Allowed</label>
+                              <select class="los-field__control" id="spdMultiFacility" name="multiFacility">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdParentFacility"><span data-i18n="spd.parentFacility">Parent Facility</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdParentFacility" name="parentFacility" required autocomplete="off" data-los-ph="spd.parentFacility" placeholder="Enter Parent Facility">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdAssetSec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdAssetSecTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdAssetSecTitle" data-i18n="spd.sec.asset">Asset Financed</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdAssetSecBody" aria-expanded="true" aria-controls="spdAssetSecBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdAssetSecBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdFinExistAsset" data-i18n="spd.finExistAsset">Fin. Against Existing Asset</label>
+                              <select class="los-field__control" id="spdFinExistAsset" name="finExistAsset">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMultiAsset" data-i18n="spd.multiAsset">Is Multi Asset Finance Allowed</label>
+                              <select class="los-field__control" id="spdMultiAsset" name="multiAsset">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <fieldset class="mb-4">
+                              <legend class="small fw-semibold text-body-secondary mb-2" data-i18n="spd.collateral">Collateral</legend>
+                              <div class="los-check-group" id="spdCollateral">
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="collateral" value="property"><span data-i18n="opt.coll.property">Property</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="collateral" value="vehicle"><span data-i18n="opt.coll.vehicle">Vehicle</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="collateral" value="gold"><span data-i18n="opt.coll.gold">Gold</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="collateral" value="deposit"><span data-i18n="opt.coll.deposit">Fixed Deposit</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="collateral" value="equipment"><span data-i18n="opt.coll.equipment">Equipment</span></label>
+                              </div>
+                            </fieldset>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdFloatingSec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdFloatingSecTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdFloatingSecTitle" data-i18n="spd.sec.floating">Floating Rate Reset Parameters</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdFloatingSecBody" aria-expanded="true" aria-controls="spdFloatingSecBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdFloatingSecBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdImpactOn" data-i18n="lp.impactOn">Impact On</label>
+                              <select class="los-field__control" id="spdImpactOn" name="impactOn">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="emi" data-i18n="opt.impact.emi">EMI</option>
+                                <option value="tenor" data-i18n="opt.impact.tenor">Tenor</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdResetLogic" data-i18n="spd.resetLogic">Reset Logic</label>
+                              <input class="los-field__control" id="spdResetLogic" name="resetLogic" autocomplete="off" data-los-ph="spd.resetLogic" placeholder="Enter Reset Logic">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdFloatFreq" data-i18n="spd.floatFreq">Float Rate Effective Frequency</label>
+                              <input class="los-field__control" id="spdFloatFreq" name="floatFreq" autocomplete="off" data-los-ph="spd.floatFreq" placeholder="Enter Float Rate Effective Frequency">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdEmiCap" data-i18n="spd.emiCap">EMI Cap (in %)</label>
+                              <input class="los-field__control" id="spdEmiCap" name="emiCap" type="number" min="0" autocomplete="off" data-los-ph="spd.emiCap" placeholder="Enter EMI Cap (in %)">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdTenorTolerance" data-i18n="spd.tenorTolerance">Tenor Tolerance (in months)</label>
+                              <input class="los-field__control" id="spdTenorTolerance" name="tenorTolerance" type="number" min="0" autocomplete="off" data-los-ph="spd.tenorTolerance" placeholder="Enter Tenor Tolerance (in months)">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdLegacySec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdLegacySecTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdLegacySecTitle" data-i18n="spd.sec.legacy">Legacy Codes</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdLegacySecBody" aria-expanded="true" aria-controls="spdLegacySecBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdLegacySecBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdLegacy1" data-i18n="spd.legacy1">Legacy Code 1</label>
+                              <input class="los-field__control" id="spdLegacy1" name="legacy1" autocomplete="off" data-los-ph="spd.legacy1" placeholder="Enter Legacy Code 1">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdLegacy2" data-i18n="spd.legacy2">Legacy Code 2</label>
+                              <input class="los-field__control" id="spdLegacy2" name="legacy2" autocomplete="off" data-los-ph="spd.legacy2" placeholder="Enter Legacy Code 2">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDmCode" data-i18n="pd.dmCode">DM Code</label>
+                              <input class="los-field__control" id="spdDmCode" name="dmCode" autocomplete="off" data-los-ph="pd.dmCode" placeholder="Enter DM Code">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdAllocSeq"><span data-i18n="spd.allocSeq">Allocation Sequence Logic</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdAllocSeq" name="allocSeq" required autocomplete="off" data-los-ph="spd.allocSeq" placeholder="Enter Allocation Sequence Logic">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdStatus" data-i18n="pm.col.status">Status</label>
+                              <select class="los-field__control" id="spdStatus" name="status">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="active" data-i18n="pm.active">Active</option>
+                                <option value="inactive" data-i18n="pm.inactive">Inactive</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-12">
+                            <fieldset class="mb-4">
+                              <legend class="small fw-semibold text-body-secondary mb-2" data-i18n="spd.locations">Locations</legend>
+                              <div class="los-check-group" id="spdLocations">
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="locations" value="mumbai"><span>Mumbai</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="locations" value="pune"><span>Pune</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="locations" value="nashik"><span>Nashik</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="locations" value="nagpur"><span>Nagpur</span></label>
+                                <label class="los-check"><input type="checkbox" class="los-check__input" name="locations" value="thane"><span>Thane</span></label>
+                              </div>
+                            </fieldset>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="spdPaneParameter" role="tabpanel" aria-labelledby="spdPaneParameterTab" tabindex="0">
+              <!-- COMPONENT: Section nav — sticky vertical jump links (_section-nav.scss + form-sections.js) -->
+              <div class="los-section-layout">
+                <nav class="los-section-nav" id="spdParameterNav" data-los-section-nav data-i18n-attr="aria-label:fm.sections" aria-label="Sections">
+                  <ul class="los-section-nav__list">
+                    <li><a class="los-section-nav__link is-active" href="#spdParamSec" aria-current="true" data-i18n="spd.tab.parameter">Sub Product Parameter</a></li>
+                    <li><a class="los-section-nav__link" href="#spdBulk" data-i18n="lp.sec.bulk">Bulk Payment</a></li>
+                    <li><a class="los-section-nav__link" href="#spdForeclosure" data-i18n="lp.sec.foreclosure">Foreclosure</a></li>
+                    <li><a class="los-section-nav__link" href="#spdResch" data-i18n="lp.sec.resch">Reschedulement</a></li>
+                    <li><a class="los-section-nav__link" href="#spdMoratorium" data-i18n="lp.sec.moratorium">Moratorium / Grace Period (Months)</a></li>
+                    <li><a class="los-section-nav__link" href="#spdPreEmiSec" data-i18n="lp.sec.preEmi">Pre-EMI</a></li>
+                    <li><a class="los-section-nav__link" href="#spdStep" data-i18n="lp.sec.step">Step-Up / Step-Down</a></li>
+                    <li><a class="los-section-nav__link" href="#spdAdvance" data-i18n="lp.sec.advance">Advance Appropriation</a></li>
+                  </ul>
+                </nav>
+                <div class="los-section-layout__body">
+                  <section id="spdParamSec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdParamSecTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdParamSecTitle" data-i18n="spd.tab.parameter">Sub Product Parameter</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdParamSecBody" aria-expanded="true" aria-controls="spdParamSecBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdParamSecBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdLoanCurrency"><span data-i18n="lp.loanCurrency">Loan Currency</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdLoanCurrency" name="loanCurrency" required autocomplete="off" data-los-ph="lp.loanCurrency" placeholder="Enter Loan Currency">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdIndexCurrency" data-i18n="lp.indexCurrency">Indexation Currency</label>
+                              <input class="los-field__control" id="spdIndexCurrency" name="indexCurrency" autocomplete="off" data-los-ph="lp.indexCurrency" placeholder="Enter Indexation Currency">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMinAmount"><span data-i18n="lp.minAmount">Min Finance Amount</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdMinAmount" name="minAmount" type="number" min="0" required autocomplete="off" data-los-ph="lp.minAmount" placeholder="Enter Min Finance Amount">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxAmount"><span data-i18n="lp.maxAmount">Max Finance Amount</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdMaxAmount" name="maxAmount" type="number" min="0" required autocomplete="off" data-los-ph="lp.maxAmount" placeholder="Enter Max Finance Amount">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMinTenor"><span data-i18n="lp.minTenor">Min Tenor in Months</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdMinTenor" name="minTenor" type="number" min="0" required autocomplete="off" data-los-ph="lp.minTenor" placeholder="Enter Min Tenor in Months">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxTenor"><span data-i18n="lp.maxTenor">Max Tenor in Months</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdMaxTenor" name="maxTenor" type="number" min="0" required autocomplete="off" data-los-ph="lp.maxTenor" placeholder="Enter Max Tenor in Months">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdRepaymentType"><span data-i18n="lp.repaymentType">Repayment Type</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdRepaymentType" name="repaymentType" required autocomplete="off" data-los-ph="lp.repaymentType" placeholder="Enter Repayment Type">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdAmortMethod" data-i18n="lp.amortMethod">Int. Amortization Method</label>
+                              <input class="los-field__control" id="spdAmortMethod" name="amortMethod" autocomplete="off" data-los-ph="lp.amortMethod" placeholder="Enter Int. Amortization Method">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdComputeInstOn"><span data-i18n="lp.computeInstOn">Compute Installment On</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdComputeInstOn" name="computeInstOn" required autocomplete="off" data-los-ph="lp.computeInstOn" placeholder="Enter Compute Installment On">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDueDateMethod"><span data-i18n="lp.dueDateMethod">Inst. Due Date Method</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdDueDateMethod" name="dueDateMethod" required autocomplete="off" data-los-ph="lp.dueDateMethod" placeholder="Enter Inst. Due Date Method">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdLpcGrace" data-i18n="lp.lpcGrace">LPC Grace Period (Days)</label>
+                              <input class="los-field__control" id="spdLpcGrace" name="lpcGrace" type="number" min="0" autocomplete="off" data-los-ph="lp.lpcGrace" placeholder="Enter LPC Grace Period (Days)">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdPrincipalFreq"><span data-i18n="lp.principalFreq">Principal Repayment Freq.</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdPrincipalFreq" name="principalFreq" required autocomplete="off" data-los-ph="lp.principalFreq" placeholder="Enter Principal Repayment Freq.">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdInterestFreq"><span data-i18n="lp.interestFreq">Interest Repayment Freq.</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdInterestFreq" name="interestFreq" required autocomplete="off" data-los-ph="lp.interestFreq" placeholder="Enter Interest Repayment Freq.">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdInstRounding"><span data-i18n="lp.instRounding">Inst. Rounding Logic</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdInstRounding" name="instRounding" required autocomplete="off" data-los-ph="lp.instRounding" placeholder="Enter Inst. Rounding Logic">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdEligibilityCalc"><span data-i18n="lp.eligibilityCalc">Loan Eligibility Calc.</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdEligibilityCalc" name="eligibilityCalc" required autocomplete="off" data-los-ph="lp.eligibilityCalc" placeholder="Enter Loan Eligibility Calc.">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdCoAppIncome"><span data-i18n="lp.coAppIncome">Include Co-applicant Income</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="spdCoAppIncome" name="coAppIncome" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdGuarantorIncome"><span data-i18n="lp.guarantorIncome">Include Guarantor Income</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="spdGuarantorIncome" name="guarantorIncome" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxCoApps" data-i18n="lp.maxCoApps">Max Co-applicants</label>
+                              <input class="los-field__control" id="spdMaxCoApps" name="maxCoApps" type="number" min="0" autocomplete="off" data-los-ph="lp.maxCoApps" placeholder="Enter Max Co-applicants">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxGuarantors" data-i18n="lp.maxGuarantors">Max Guarantors</label>
+                              <input class="los-field__control" id="spdMaxGuarantors" name="maxGuarantors" type="number" min="0" autocomplete="off" data-los-ph="lp.maxGuarantors" placeholder="Enter Max Guarantors">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdInstCommence"><span data-i18n="lp.instCommence">Inst. Commence From</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdInstCommence" name="instCommence" required autocomplete="off" data-los-ph="lp.instCommence" placeholder="Enter Inst. Commence From">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdRateBasis"><span data-i18n="lp.rateBasis">Interest Rate Basis</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdRateBasis" name="rateBasis" required autocomplete="off" data-los-ph="lp.rateBasis" placeholder="Enter Interest Rate Basis">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMultiTranche"><span data-i18n="lp.multiTranche">Multi Disbursement Tranche</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="spdMultiTranche" name="multiTranche" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdRoundOff" data-i18n="lp.roundOff">Round Off</label>
+                              <select class="los-field__control" id="spdRoundOff" name="roundOff">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="up" data-i18n="opt.round.up">Round Up</option>
+                                <option value="down" data-i18n="opt.round.down">Round Down</option>
+                                <option value="nearest" data-i18n="opt.round.nearest">Nearest</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdRoundOffValue" data-i18n="lp.roundOffValue">Round Off Value</label>
+                              <input class="los-field__control" id="spdRoundOffValue" name="roundOffValue" type="number" min="0" autocomplete="off" data-los-ph="lp.roundOffValue" placeholder="Enter Round Off Value">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdAppropriationCodes"><span data-i18n="lp.appropriationCodes">Appropriation Codes</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdAppropriationCodes" name="appropriationCodes" required autocomplete="off" data-los-ph="lp.appropriationCodes" placeholder="Enter Appropriation Codes">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMinIrr" data-i18n="lp.minIrr">Min IRR</label>
+                              <input class="los-field__control" id="spdMinIrr" name="minIrr" type="number" min="0" autocomplete="off" data-los-ph="lp.minIrr" placeholder="Enter Min IRR">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxIrr" data-i18n="lp.maxIrr">Max IRR</label>
+                              <input class="los-field__control" id="spdMaxIrr" name="maxIrr" type="number" min="0" autocomplete="off" data-los-ph="lp.maxIrr" placeholder="Enter Max IRR">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdInitDiscFactor" data-i18n="lp.initDiscFactor">Initiate Disc. Factor</label>
+                              <select class="los-field__control" id="spdInitDiscFactor" name="initDiscFactor">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDiscRounding" data-i18n="lp.discRounding">Discounting Factor Rounding</label>
+                              <input class="los-field__control" id="spdDiscRounding" name="discRounding" autocomplete="off" data-los-ph="lp.discRounding" placeholder="Enter Discounting Factor Rounding">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDayCountBpi" data-i18n="lp.dayCountBpi">Day Count Convention for BPI</label>
+                              <input class="los-field__control" id="spdDayCountBpi" name="dayCountBpi" autocomplete="off" data-los-ph="lp.dayCountBpi" placeholder="Enter Day Count Convention for BPI">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdInterestStarts" data-i18n="lp.interestStarts">Interest Charging Starts From</label>
+                              <input class="los-field__control" id="spdInterestStarts" name="interestStarts" autocomplete="off" data-los-ph="lp.interestStarts" placeholder="Enter Interest Charging Starts From">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMiRecovery" data-i18n="lp.miRecovery">MI Recovery</label>
+                              <input class="los-field__control" id="spdMiRecovery" name="miRecovery" autocomplete="off" data-los-ph="lp.miRecovery" placeholder="Enter MI Recovery">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdDisbCutOff" data-i18n="lp.disbCutOff">Disbursement Cut-Off Date</label>
+                              <input class="los-field__control" id="spdDisbCutOff" name="disbCutOff" type="date" autocomplete="off">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdBpiRecovery" data-i18n="lp.bpiRecovery">BPI Recovery</label>
+                              <input class="los-field__control" id="spdBpiRecovery" name="bpiRecovery" autocomplete="off" data-los-ph="lp.bpiRecovery" placeholder="Enter BPI Recovery">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdInstRecoveryType" data-i18n="lp.instRecoveryType">Installment Recovery Type</label>
+                              <input class="los-field__control" id="spdInstRecoveryType" name="instRecoveryType" autocomplete="off" data-los-ph="lp.instRecoveryType" placeholder="Enter Installment Recovery Type">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdRemarks" data-i18n="lp.remarks">Remarks</label>
+                              <input class="los-field__control" id="spdRemarks" name="remarks" autocomplete="off" data-los-ph="lp.remarks" placeholder="Enter Remarks">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdBulk" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdBulkTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdBulkTitle" data-i18n="lp.sec.bulk">Bulk Payment</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdBulkBody" aria-expanded="true" aria-controls="spdBulkBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdBulkBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdBulkAllowed"><span data-i18n="lp.bulkAllowed">Bulk Payment Allowed?</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="spdBulkAllowed" name="bulkAllowed" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdBulkPerYear"><span data-i18n="lp.bulkPerYear">No. of Bulk Payments in a Year</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="spdBulkPerYear" name="bulkPerYear" type="number" min="0" required autocomplete="off" data-los-ph="lp.bulkPerYear" placeholder="Enter No. of Bulk Payments in a Year">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdBulkLockPeriod" data-i18n="lp.bulkLockPeriod">Bulk Payment Lock-in Period</label>
+                              <input class="los-field__control" id="spdBulkLockPeriod" name="bulkLockPeriod" type="number" min="0" autocomplete="off" data-los-ph="lp.bulkLockPeriod" placeholder="Enter Bulk Payment Lock-in Period">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdBulkLockStarts" data-i18n="lp.bulkLockStarts">Bulk Payment Lock-in Starts From</label>
+                              <input class="los-field__control" id="spdBulkLockStarts" name="bulkLockStarts" autocomplete="off" data-los-ph="lp.bulkLockStarts" placeholder="Enter Bulk Payment Lock-in Starts From">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdBulkInterval" data-i18n="lp.bulkInterval">Bulk Payment Time Interval</label>
+                              <input class="los-field__control" id="spdBulkInterval" name="bulkInterval" autocomplete="off" data-los-ph="lp.bulkInterval" placeholder="Enter Bulk Payment Time Interval">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdBulkAppliedFrom" data-i18n="lp.bulkAppliedFrom">Bulk Payment Applied From</label>
+                              <input class="los-field__control" id="spdBulkAppliedFrom" name="bulkAppliedFrom" autocomplete="off" data-los-ph="lp.bulkAppliedFrom" placeholder="Enter Bulk Payment Applied From">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMinBulkParam" data-i18n="lp.minBulkParam">Min Bulk Payment Parameter</label>
+                              <input class="los-field__control" id="spdMinBulkParam" name="minBulkParam" autocomplete="off" data-los-ph="lp.minBulkParam" placeholder="Enter Min Bulk Payment Parameter">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMinBulkValue" data-i18n="lp.minBulkValue">Min Bulk Payment Value</label>
+                              <input class="los-field__control" id="spdMinBulkValue" name="minBulkValue" type="number" min="0" autocomplete="off" data-los-ph="lp.minBulkValue" placeholder="Enter Min Bulk Payment Value">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxBulkParam" data-i18n="lp.maxBulkParam">Max Bulk Payment Parameter</label>
+                              <input class="los-field__control" id="spdMaxBulkParam" name="maxBulkParam" autocomplete="off" data-los-ph="lp.maxBulkParam" placeholder="Enter Max Bulk Payment Parameter">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxBulkValue" data-i18n="lp.maxBulkValue">Max Bulk Payment Value</label>
+                              <input class="los-field__control" id="spdMaxBulkValue" name="maxBulkValue" type="number" min="0" autocomplete="off" data-los-ph="lp.maxBulkValue" placeholder="Enter Max Bulk Payment Value">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdForeclosure" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdForeclosureTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdForeclosureTitle" data-i18n="lp.sec.foreclosure">Foreclosure</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdForeclosureBody" aria-expanded="true" aria-controls="spdForeclosureBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdForeclosureBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdFcAllowed"><span data-i18n="lp.fcAllowed">Foreclosure Allowed?</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="spdFcAllowed" name="fcAllowed" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdFcLockPeriod" data-i18n="lp.fcLockPeriod">Foreclosure Lock-in Period</label>
+                              <input class="los-field__control" id="spdFcLockPeriod" name="fcLockPeriod" type="number" min="0" autocomplete="off" data-los-ph="lp.fcLockPeriod" placeholder="Enter Foreclosure Lock-in Period">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdFcLockStarts" data-i18n="lp.fcLockStarts">Foreclosure Lock-in Starts From</label>
+                              <input class="los-field__control" id="spdFcLockStarts" name="fcLockStarts" autocomplete="off" data-los-ph="lp.fcLockStarts" placeholder="Enter Foreclosure Lock-in Starts From">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMinRebateParam" data-i18n="lp.minRebateParam">Min Rebate Parameter</label>
+                              <input class="los-field__control" id="spdMinRebateParam" name="minRebateParam" autocomplete="off" data-los-ph="lp.minRebateParam" placeholder="Enter Min Rebate Parameter">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMinRebateValue" data-i18n="lp.minRebateValue">Min Rebate Value</label>
+                              <input class="los-field__control" id="spdMinRebateValue" name="minRebateValue" type="number" min="0" autocomplete="off" data-los-ph="lp.minRebateValue" placeholder="Enter Min Rebate Value">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxRebateParam" data-i18n="lp.maxRebateParam">Max Rebate Parameter</label>
+                              <input class="los-field__control" id="spdMaxRebateParam" name="maxRebateParam" autocomplete="off" data-los-ph="lp.maxRebateParam" placeholder="Enter Max Rebate Parameter">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxRebateValue" data-i18n="lp.maxRebateValue">Max Rebate Value</label>
+                              <input class="los-field__control" id="spdMaxRebateValue" name="maxRebateValue" type="number" min="0" autocomplete="off" data-los-ph="lp.maxRebateValue" placeholder="Enter Max Rebate Value">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdResch" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdReschTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdReschTitle" data-i18n="lp.sec.resch">Reschedulement</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdReschBody" aria-expanded="true" aria-controls="spdReschBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdReschBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdReschAllowed"><span data-i18n="lp.reschAllowed">Reschedulement Allowed?</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="spdReschAllowed" name="reschAllowed" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdReschLockIn" data-i18n="lp.reschLockIn">Resch. Lock-in</label>
+                              <input class="los-field__control" id="spdReschLockIn" name="reschLockIn" type="number" min="0" autocomplete="off" data-los-ph="lp.reschLockIn" placeholder="Enter Resch. Lock-in">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdReschLockStarts" data-i18n="lp.reschLockStarts">Resch. Lock-in Starts From</label>
+                              <input class="los-field__control" id="spdReschLockStarts" name="reschLockStarts" autocomplete="off" data-los-ph="lp.reschLockStarts" placeholder="Enter Resch. Lock-in Starts From">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdMaxReschYear" data-i18n="lp.maxReschYear">Max Resch. in a Year</label>
+                              <input class="los-field__control" id="spdMaxReschYear" name="maxReschYear" type="number" min="0" autocomplete="off" data-los-ph="lp.maxReschYear" placeholder="Enter Max Resch. in a Year">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdTotalResch" data-i18n="lp.totalResch">Total Resch. Allowed</label>
+                              <input class="los-field__control" id="spdTotalResch" name="totalResch" type="number" min="0" autocomplete="off" data-los-ph="lp.totalResch" placeholder="Enter Total Resch. Allowed">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdMoratorium" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdMoratoriumTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdMoratoriumTitle" data-i18n="lp.sec.moratorium">Moratorium / Grace Period (Months)</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdMoratoriumBody" aria-expanded="true" aria-controls="spdMoratoriumBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdMoratoriumBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdIntHoliday" data-i18n="lp.intHoliday">Interest Holiday</label>
+                              <input class="los-field__control" id="spdIntHoliday" name="intHoliday" type="number" min="0" autocomplete="off" data-los-ph="lp.intHoliday" placeholder="Enter Interest Holiday">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdPrinHoliday" data-i18n="lp.prinHoliday">Principal Holiday</label>
+                              <input class="los-field__control" id="spdPrinHoliday" name="prinHoliday" type="number" min="0" autocomplete="off" data-los-ph="lp.prinHoliday" placeholder="Enter Principal Holiday">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdIntComputed" data-i18n="lp.intComputed">Interest Computed</label>
+                              <input class="los-field__control" id="spdIntComputed" name="intComputed" autocomplete="off" data-los-ph="lp.intComputed" placeholder="Enter Interest Computed">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdProfitComputation" data-i18n="lp.profitComputation">Computation of Profit</label>
+                              <select class="los-field__control" id="spdProfitComputation" name="profitComputation">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="simple" data-i18n="opt.profit.simple">Simple</option>
+                                <option value="compound" data-i18n="opt.profit.compound">Compound</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdPreEmiSec" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdPreEmiTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdPreEmiTitle" data-i18n="lp.sec.preEmi">Pre-EMI</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdPreEmiBody" aria-expanded="true" aria-controls="spdPreEmiBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdPreEmiBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdPreEmi" data-i18n="lp.sec.preEmi">Pre-EMI</label>
+                              <select class="los-field__control" id="spdPreEmi" name="preEmi">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdPreEmiCount" data-i18n="lp.preEmiCount">No. of Pre-EMI Installments</label>
+                              <input class="los-field__control" id="spdPreEmiCount" name="preEmiCount" type="number" min="0" autocomplete="off" data-los-ph="lp.preEmiCount" placeholder="Enter No. of Pre-EMI Installments">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdStep" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdStepTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdStepTitle" data-i18n="lp.sec.step">Step-Up / Step-Down</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdStepBody" aria-expanded="true" aria-controls="spdStepBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdStepBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdStepAllowed" data-i18n="lp.stepAllowed">Is Step-Up Allowed?</label>
+                              <select class="los-field__control" id="spdStepAllowed" name="stepAllowed">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdStepCount" data-i18n="lp.stepCount">No. of Step-Up / Step-Down</label>
+                              <input class="los-field__control" id="spdStepCount" name="stepCount" type="number" min="0" autocomplete="off" data-los-ph="lp.stepCount" placeholder="Enter No. of Step-Up / Step-Down">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="spdAdvance" class="los-panel los-panel--tinted mb-2" aria-labelledby="spdAdvanceTitle">
+                    <header class="los-panel__head">
+                      <h2 class="los-panel__title" id="spdAdvanceTitle" data-i18n="lp.sec.advance">Advance Appropriation</h2>
+                      <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#spdAdvanceBody" aria-expanded="true" aria-controls="spdAdvanceBody">
+                        <span data-i18n="pd.hide">Hide</span>
+                        <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </header>
+                    <div class="collapse show" id="spdAdvanceBody">
+                      <div class="los-panel__body">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdAdvAllowed" data-i18n="lp.advAllowed">Is Adv. Appropriation Allowed?</label>
+                              <select class="los-field__control" id="spdAdvAllowed" name="advAllowed">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdAdvInstallments" data-i18n="lp.advInstallments">No. of Installments</label>
+                              <input class="los-field__control" id="spdAdvInstallments" name="advInstallments" type="number" min="0" autocomplete="off" data-los-ph="lp.advInstallments" placeholder="Enter No. of Installments">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdAdjPrincipal" data-i18n="lp.adjPrincipal">Adjustment Against Principal</label>
+                              <select class="los-field__control" id="spdAdjPrincipal" name="adjPrincipal">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="yes" data-i18n="fm.yes">Yes</option>
+                                <option value="no" data-i18n="fm.no">No</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-3">
+                            <div class="los-field">
+                              <label class="los-field__label" for="spdImpactOnAdv" data-i18n="lp.impactOn">Impact On</label>
+                              <select class="los-field__control" id="spdImpactOnAdv" name="impactOnAdv">
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="emi" data-i18n="opt.impact.emi">EMI</option>
+                                <option value="tenor" data-i18n="opt.impact.tenor">Tenor</option>
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions (bottom only) -->
+          <div class="los-card__footer">
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <a href="sub-productmaster.html" class="los-btn los-btn--secondary">
+                <img class="los-btn__icon los-icon--directional" src="../assets/images/svg/left.svg" alt="">
+                <span data-i18n="pd.back">Back</span>
+              </a>
+              <button type="button" class="los-btn los-btn--primary" id="spdSave" data-i18n="pd.save">Save</button>
+              <button type="submit" class="los-btn los-btn--primary" id="spdSubmit" data-i18n="pd.submit">Submit</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: Panel (tinted) — Signature / audit trail               -->
+      <!-- =============================================================== -->
+      <section class="los-panel los-panel--tinted" aria-labelledby="spdSignatureTitle">
+        <header class="los-panel__head">
+          <h2 class="los-panel__title" id="spdSignatureTitle" data-i18n="pd.signature">Signature</h2>
+          <button type="button" class="los-panel__toggle"
+                  data-bs-toggle="collapse" data-bs-target="#spdSignatureBody" aria-expanded="true" aria-controls="spdSignatureBody">
+            <span data-i18n="pd.hide">Hide</span>
+            <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </header>
+        <div class="collapse show" id="spdSignatureBody">
+          <div class="los-panel__body los-panel__body--flush">
+            <!-- COMPONENT: Datatable (toolbar off) -->
+            <div id="spdSignatureTable"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/sub-product-definition-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="dash.pageTitle">Dashboard · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: restore theme / direction / sidebar state (keep identical on every page) -->
+  <script>
+    (function () {
+      var ls = window.localStorage, root = document.documentElement;
+      var theme = ls.getItem("los.theme") ||
+        (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var lang = ls.getItem("los.lang") || "en";
+      root.setAttribute("data-bs-theme", theme);
+      root.setAttribute("lang", lang);
+      root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+      if (lang === "ar") {
+        var bs = document.getElementById("bootstrapCss");
+        bs.href = bs.getAttribute("data-href-rtl");
+      }
+      if (ls.getItem("los.sidebarExpanded") === "1") root.classList.add("is-sidebar-expanded");
+    })();
+  </script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community/dist/ag-grid-community.min.js"></script>
+
+</head>
+
+<body data-page="dashboard">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <h1 class="visually-hidden" data-i18n="dash.title">Dashboard</h1>
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: InfoBox strip (summary)                                -->
+      <!-- =============================================================== -->
+      <section class="dash-summary" aria-labelledby="dashSummaryTitle">
+        <h2 class="visually-hidden" id="dashSummaryTitle" data-i18n="dash.summary">Summary</h2>
+
+        <div class="los-info-box los-info-box--primary">
+          <span class="los-info-box__label" data-i18n="dash.originationValue">Loan Originated Value</span>
+          <span class="los-info-box__value" data-summary="origination">23.7M</span>
+        </div>
+        <div class="los-info-box los-info-box--success">
+          <span class="los-info-box__label" data-i18n="dash.deniedValue">Value of Loan Denied</span>
+          <span class="los-info-box__value" data-summary="denied">1.8M</span>
+        </div>
+        <div class="los-info-box los-info-box--warning">
+          <span class="los-info-box__label" data-i18n="dash.percentDenied">Percentage Denied</span>
+          <span class="los-info-box__value" data-summary="percentDenied" data-format="percent">7.6%</span>
+        </div>
+        <div class="los-info-box los-info-box--danger">
+          <span class="los-info-box__label" data-i18n="dash.avgLoan">Average Loan Value</span>
+          <span class="los-info-box__value" data-summary="average">500K</span>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- Toolbar: collapse + quick actions                                 -->
+      <!-- =============================================================== -->
+      <div class="dash-toolbar">
+        <button type="button" class="dash-link dash-link--collapse" id="dashCollapseBtn" data-bs-toggle="collapse"
+          data-bs-target="#dashCharts" aria-expanded="true" aria-controls="dashCharts">
+          <span data-i18n="dash.collapse">Collapse</span>
+          <svg class="dash-link__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <div class="dash-toolbar__actions">
+          <a href="#" class="dash-link">
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.2" stroke="currentColor" stroke-width="1.5" />
+              <path d="M9 6.3v5.4M6.3 9h5.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <span data-i18n="dash.newApps">New Application</span>
+          </a>
+          <a href="#" class="dash-link">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M1.7 10S4.7 4.2 10 4.2s8.3 5.8 8.3 5.8-3 5.8-8.3 5.8S1.7 10 1.7 10z" stroke="currentColor"
+                stroke-width="1.5" stroke-linejoin="round" />
+              <circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <span data-i18n="dash.viewApps">View Application</span>
+          </a>
+          <button type="button" class="dash-link" data-bs-toggle="modal" data-bs-target="#dashCustomizeModal">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M8.3 2.5h3.4l.5 2.1 1.6.9 2-.7 1.7 2.9-1.6 1.5v1.6l1.6 1.5-1.7 2.9-2-.7-1.6.9-.5 2.1H8.3l-.5-2.1-1.6-.9-2 .7-1.7-2.9 1.6-1.5V9.2L2.5 7.7l1.7-2.9 2 .7 1.6-.9.5-2.1z"
+                stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              <circle cx="10" cy="10" r="2.4" stroke="currentColor" stroke-width="1.4" />
+            </svg>
+            <span data-i18n="dash.customize">Customize Dashboard</span>
+          </button>
+          <div class="dropdown">
+            <button type="button" class="dash-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5" />
+                <path d="M5.5 8.6l2.2 1.4-2.2 1.4M14.5 8.6L12.3 10l2.2 1.4M8 10h4" stroke="currentColor"
+                  stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-i18n="dash.teamViewer">Team Viewer</span>
+              <svg class="dash-link__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dash-team-menu" id="dashTeamMenu">
+              <li><a class="dropdown-item" href="#" data-scope="self" data-i18n="dash.team.self">My Applications</a>
+              </li>
+              <li><a class="dropdown-item" href="#" data-scope="team" data-i18n="dash.team.team">My Team</a></li>
+              <li><a class="dropdown-item" href="#" data-scope="branch" data-i18n="dash.team.branch">Entire Branch</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: ChartCard grid (Chart.js — js/components/charts.js)    -->
+      <!-- =============================================================== -->
+      <div class="collapse show" id="dashCharts">
+        <div class="los-chart-grid">
+
+          <article class="los-chart-card" data-widget="task">
+            <h2 class="los-chart-card__title" data-i18n="chart.taskCompletion">Task Completion</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartTask"></canvas></div>
+            <div class="los-chart-legend" data-legend-for="chartTask"></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="status">
+            <h2 class="los-chart-card__title" data-i18n="chart.appStatus">Application Status</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartStatus"></canvas></div>
+            <div class="los-chart-legend" data-legend-for="chartStatus"></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="product">
+            <h2 class="los-chart-card__title" data-i18n="chart.productStatus">Product-Wise Status</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartProduct"></canvas></div>
+            <div class="los-chart-legend" data-legend-for="chartProduct"></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="region">
+            <h2 class="los-chart-card__title" data-i18n="chart.regionSales">Region-Wise Product Sales</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartRegion"></canvas></div>
+            <div class="los-chart-legend" data-legend-for="chartRegion"></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="stage">
+            <h2 class="los-chart-card__title" data-i18n="chart.stageStatus">Stage-Wise Application Status</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartStage"></canvas></div>
+          </article>
+
+        </div>
+      </div>
+      <!-- /#dashCharts — only the charts collapse; the worklist below stays visible -->
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: Worklist (queue tabs + datatable — js/components/worklist.js) -->
+      <!-- =============================================================== -->
+      <section class="dash-worklist" aria-labelledby="dashWorklistTitle">
+        <h2 class="visually-hidden" id="dashWorklistTitle" data-i18n="dash.worklist">Worklist</h2>
+        <!-- .los-tabs-bar: the table's collapse arrow docks at the end of this row -->
+        <div class="los-tabs-bar">
+        <ul class="los-tabs" role="tablist" id="dashWorklistTabs">
+          <li role="presentation"><button type="button" class="los-tabs__link active" role="tab" aria-selected="true"
+              aria-controls="dashWorklistTable" data-queue="new"><span data-i18n="wl.new">New Applications</span> <span
+                class="los-count" data-count="new"></span></button></li>
+          <li role="presentation"><button type="button" class="los-tabs__link" role="tab" aria-selected="false"
+              aria-controls="dashWorklistTable" data-queue="wip"><span data-i18n="wl.wip">WIP</span> <span
+                class="los-count" data-count="wip"></span></button></li>
+          <li role="presentation"><button type="button" class="los-tabs__link" role="tab" aria-selected="false"
+              aria-controls="dashWorklistTable" data-queue="kiv"><span data-i18n="wl.kiv">KIV</span> <span
+                class="los-count" data-count="kiv"></span></button></li>
+          <li role="presentation"><button type="button" class="los-tabs__link" role="tab" aria-selected="false"
+              aria-controls="dashWorklistTable" data-queue="return"><span data-i18n="wl.return">Return</span> <span
+                class="los-count" data-count="return"></span></button></li>
+        </ul>
+        </div>
+        <!-- Rendered by js/components/datatable.js -->
+        <!-- <div id="dashWorklistTable" role="tabpanel" aria-labelledby="dashWorklistTabs"></div> -->
+         <div id="agAhmadGrid" style="height: 400px"></div>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- Customize Dashboard -->
+  <div class="modal fade" id="dashCustomizeModal" tabindex="-1" aria-labelledby="dashCustomizeTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dashCustomizeTitle" data-i18n="dash.customize">Customize Dashboard</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-body-secondary mb-3" data-i18n="dash.customizeHint">Choose the widgets to show on your
+            dashboard.</p>
+          <div class="d-grid gap-2" id="dashCustomizeList">
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="task" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.taskCompletion">Task Completion</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="status" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.appStatus">Application Status</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="product" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.productStatus">Product-Wise Status</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="region" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.regionSales">Region-Wise Product Sales</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="stage" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.stageStatus">Stage-Wise Application Status</span></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="los-btn-group">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="dashCustomizeReset"
+              data-i18n="dash.reset">Show all</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal"
+              data-i18n="dash.done">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/charts.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/worklist.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/dashboard-page.js"></script>
+
+  <script>
+    (function () {
+      // const gridOptions = {};
+
+      const gridOptions = {
+        defaultColDef: {
+            filter: true,
+            editable: true,
+            sortable: true,
+            resizable: true
+        },
+        pagination: true,
+        paginationPageSize: 10,
+        paginationPageSizeSelector: [10, 20, 50, 100],
+        
+        // Row Data: The data to be displayed.
+        rowData: [
+          { applicationNo: 11281, customerName: "Priya Nair", product: "Home Loan", subProduct: "Home Improvement", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 6200000, employmentType: "Salaried", since: "25-11-2026 11:12", cycleTime: "49:17:06" },
+          { applicationNo: 11282, customerName: "Fatima Hassan", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Pune", requestedLoanAmount: 7500000, employmentType: "Salaried", since: "07-11-2026 12:42", cycleTime: "08:50:39" },
+          { applicationNo: 11283, customerName: "John Carter", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 6800000, employmentType: "Salaried", since: "19-11-2026 14:34", cycleTime: "10:59:06" },
+          { applicationNo: 11284, customerName: "Priya Nair", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "App Data Entry", location: "Thane", requestedLoanAmount: 4700000, employmentType: "Salaried", since: "08-11-2026 17:33", cycleTime: "30:20:38" },
+          { applicationNo: 11285, customerName: "Rahul Sharma", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 3500000, employmentType: "Salaried", since: "02-11-2026 12:20", cycleTime: "26:14:27" },
+          { applicationNo: 11286, customerName: "John Carter", product: "Home Loan", subProduct: "Home Improvement", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 5300000, employmentType: "Salaried", since: "15-11-2026 14:13", cycleTime: "36:21:22" },
+          { applicationNo: 11287, customerName: "Maria Gonzalez", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Thane", requestedLoanAmount: 6500000, employmentType: "Salaried", since: "11-11-2026 15:15", cycleTime: "07:59:50" },
+          { applicationNo: 11288, customerName: "Omar Haddad", product: "Home Loan", subProduct: "New Home Loan", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 3900000, employmentType: "Salaried", since: "11-11-2026 10:04", cycleTime: "09:55:16" },
+          { applicationNo: 11289, customerName: "Priya Nair", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Thane", requestedLoanAmount: 1000000, employmentType: "Self Employed", since: "25-11-2026 16:54", cycleTime: "44:24:44" },
+          { applicationNo: 11290, customerName: "Layla Ibrahim", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Dubai", requestedLoanAmount: 1300000, employmentType: "Salaried", since: "14-11-2026 15:14", cycleTime: "00:12:49" },
+          { applicationNo: 11291, customerName: "Gill Lopes", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 2500000, employmentType: "Self Employed", since: "25-11-2026 09:54", cycleTime: "15:02:35" },
+          { applicationNo: 11292, customerName: "Sophie Backham", product: "Home Loan", subProduct: "New Home Loan", stage: "App Data Entry", location: "Dubai", requestedLoanAmount: 1400000, employmentType: "Salaried", since: "21-11-2026 15:42", cycleTime: "64:17:51" },
+          { applicationNo: 11293, customerName: "Priya Nair", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 7200000, employmentType: "Salaried", since: "24-11-2026 17:57", cycleTime: "16:54:06" },
+          { applicationNo: 11294, customerName: "Priya Nair", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Pune", requestedLoanAmount: 2000000, employmentType: "Salaried", since: "16-11-2026 12:37", cycleTime: "70:57:16" },
+          { applicationNo: 11295, customerName: "Rahul Sharma", product: "Auto Loan", subProduct: "Car Loan", stage: "Data Check", location: "Pune", requestedLoanAmount: 6300000, employmentType: "Salaried", since: "24-11-2026 17:11", cycleTime: "34:42:33" },
+          { applicationNo: 11296, customerName: "Maria Gonzalez", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "Offering", location: "Thane", requestedLoanAmount: 6200000, employmentType: "Self Employed", since: "05-11-2026 14:31", cycleTime: "21:30:58" },
+          { applicationNo: 11297, customerName: "Rahul Sharma", product: "Home Loan", subProduct: "Home Improvement", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 6700000, employmentType: "Salaried", since: "20-11-2026 11:14", cycleTime: "65:31:16" },
+          { applicationNo: 11298, customerName: "Priya Nair", product: "Personal Loan", subProduct: "Top-up Loan", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 1100000, employmentType: "Self Employed", since: "01-11-2026 15:36", cycleTime: "06:06:32" },
+          { applicationNo: 11299, customerName: "Gill Lopes", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "App Data Entry", location: "Pune", requestedLoanAmount: 8000000, employmentType: "Salaried", since: "26-11-2026 10:08", cycleTime: "48:30:36" },
+          { applicationNo: 11300, customerName: "Carlos Mendoza", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "App Data Entry", location: "Dubai", requestedLoanAmount: 4300000, employmentType: "Self Employed", since: "12-11-2026 09:13", cycleTime: "15:07:44" },
+          { applicationNo: 11301, customerName: "Maria Gonzalez", product: "Home Loan", subProduct: "Home Improvement", stage: "Offering", location: "Mumbai", requestedLoanAmount: 3600000, employmentType: "Salaried", since: "03-11-2026 11:38", cycleTime: "00:17:59" },
+          { applicationNo: 11302, customerName: "Priya Nair", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Data Check", location: "Dubai", requestedLoanAmount: 7800000, employmentType: "Salaried", since: "03-11-2026 11:55", cycleTime: "47:39:09" },
+          { applicationNo: 11303, customerName: "Maria Gonzalez", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 6000000, employmentType: "Salaried", since: "11-11-2026 13:29", cycleTime: "60:51:11" },
+          { applicationNo: 11304, customerName: "Dimple Jacob", product: "Auto Loan", subProduct: "Car Loan", stage: "Data Check", location: "Dubai", requestedLoanAmount: 5800000, employmentType: "Salaried", since: "14-11-2026 17:58", cycleTime: "68:46:23" },
+          { applicationNo: 11305, customerName: "John Carter", product: "Home Loan", subProduct: "Plot Loan", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 4500000, employmentType: "Salaried", since: "07-11-2026 16:06", cycleTime: "62:47:15" },
+          { applicationNo: 11306, customerName: "Kevin Hudson", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Thane", requestedLoanAmount: 7300000, employmentType: "Salaried", since: "08-11-2026 15:26", cycleTime: "24:20:08" },
+          { applicationNo: 11307, customerName: "Naresh Saljan", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 5700000, employmentType: "Salaried", since: "04-11-2026 11:55", cycleTime: "12:27:15" },
+          { applicationNo: 11308, customerName: "Rahul Sharma", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Pune", requestedLoanAmount: 6200000, employmentType: "Self Employed", since: "19-11-2026 10:07", cycleTime: "23:51:06" },
+          { applicationNo: 11309, customerName: "Fatima Hassan", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 800000, employmentType: "Salaried", since: "15-11-2026 14:46", cycleTime: "16:11:29" },
+          { applicationNo: 11310, customerName: "Carlos Mendoza", product: "Home Loan", subProduct: "New Home Loan", stage: "Offering", location: "Mumbai", requestedLoanAmount: 5700000, employmentType: "Salaried", since: "07-11-2026 14:37", cycleTime: "57:01:18" },
+          { applicationNo: 11311, customerName: "Carlos Mendoza", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 6000000, employmentType: "Salaried", since: "03-11-2026 17:30", cycleTime: "61:47:16" },
+          { applicationNo: 11312, customerName: "Omar Haddad", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Thane", requestedLoanAmount: 7600000, employmentType: "Salaried", since: "05-11-2026 10:56", cycleTime: "68:52:26" },
+          { applicationNo: 11313, customerName: "Kevin Flanagan", product: "Home Loan", subProduct: "New Home Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 900000, employmentType: "Self Employed", since: "01-11-2026 13:33", cycleTime: "06:43:57" },
+          { applicationNo: 11314, customerName: "Fatima Hassan", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "Data Check", location: "Dubai", requestedLoanAmount: 6300000, employmentType: "Salaried", since: "22-11-2026 15:30", cycleTime: "51:13:47" },
+          { applicationNo: 11315, customerName: "Rahul Sharma", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Thane", requestedLoanAmount: 4200000, employmentType: "Self Employed", since: "05-11-2026 09:43", cycleTime: "04:46:36" },
+          { applicationNo: 11316, customerName: "Kevin Flanagan", product: "Auto Loan", subProduct: "Car Loan", stage: "App Data Entry", location: "Dubai", requestedLoanAmount: 7100000, employmentType: "Self Employed", since: "10-11-2026 10:38", cycleTime: "55:18:24" },
+          { applicationNo: 11317, customerName: "Omar Haddad", product: "Auto Loan", subProduct: "Car Loan", stage: "Data Check", location: "Pune", requestedLoanAmount: 700000, employmentType: "Self Employed", since: "25-11-2026 16:00", cycleTime: "54:23:00" },
+          { applicationNo: 11318, customerName: "Sophie Backham", product: "Home Loan", subProduct: "New Home Loan", stage: "App Data Entry", location: "Dubai", requestedLoanAmount: 7100000, employmentType: "Salaried", since: "24-11-2026 16:19", cycleTime: "35:53:24" },
+          { applicationNo: 11319, customerName: "Fatima Hassan", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Thane", requestedLoanAmount: 7000000, employmentType: "Self Employed", since: "22-11-2026 15:58", cycleTime: "60:51:52" },
+          { applicationNo: 11320, customerName: "Naresh Saljan", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 4800000, employmentType: "Salaried", since: "13-11-2026 16:49", cycleTime: "45:09:22" },
+          { applicationNo: 11321, customerName: "Sophie Backham", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 4400000, employmentType: "Salaried", since: "22-11-2026 10:33", cycleTime: "35:58:38" },
+          { applicationNo: 11322, customerName: "Rahul Sharma", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Offering", location: "Pune", requestedLoanAmount: 2900000, employmentType: "Salaried", since: "21-11-2026 11:15", cycleTime: "41:17:59" },
+          { applicationNo: 11323, customerName: "Dimple Jacob", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 3400000, employmentType: "Salaried", since: "05-11-2026 10:07", cycleTime: "28:40:06" },
+          { applicationNo: 11324, customerName: "Andrew Conell", product: "Home Loan", subProduct: "Home Improvement", stage: "Data Check", location: "Pune", requestedLoanAmount: 1200000, employmentType: "Salaried", since: "02-11-2026 13:22", cycleTime: "19:44:29" },
+          { applicationNo: 11325, customerName: "Maria Gonzalez", product: "Home Loan", subProduct: "Home Improvement", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 4200000, employmentType: "Salaried", since: "06-11-2026 12:11", cycleTime: "49:16:27" },
+          { applicationNo: 11326, customerName: "Omar Haddad", product: "Auto Loan", subProduct: "Car Loan", stage: "Offering", location: "Mumbai", requestedLoanAmount: 1200000, employmentType: "Salaried", since: "20-11-2026 17:34", cycleTime: "61:38:43" },
+          { applicationNo: 11327, customerName: "Priya Nair", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 4900000, employmentType: "Salaried", since: "15-11-2026 11:32", cycleTime: "22:04:46" },
+          { applicationNo: 11328, customerName: "Fatima Hassan", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Dubai", requestedLoanAmount: 6900000, employmentType: "Salaried", since: "14-11-2026 14:41", cycleTime: "40:49:36" },
+          { applicationNo: 11329, customerName: "Layla Ibrahim", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "Offering", location: "Thane", requestedLoanAmount: 6100000, employmentType: "Salaried", since: "16-11-2026 12:01", cycleTime: "41:06:40" },
+          { applicationNo: 11330, customerName: "Naresh Saljan", product: "Home Loan", subProduct: "Home Improvement", stage: "Offering", location: "Dubai", requestedLoanAmount: 1100000, employmentType: "Salaried", since: "07-11-2026 13:25", cycleTime: "44:15:01" },
+          { applicationNo: 11331, customerName: "Aarav Mehta", product: "Home Loan", subProduct: "New Home Loan", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 5500000, employmentType: "Salaried", since: "26-11-2026 10:15", cycleTime: "12:35:20" },
+          { applicationNo: 11332, customerName: "Sneha Kulkarni", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Pune", requestedLoanAmount: 850000, employmentType: "Salaried", since: "26-11-2026 11:20", cycleTime: "08:15:42" },
+          { applicationNo: 11333, customerName: "Vikram Patel", product: "Auto Loan", subProduct: "Car Loan", stage: "Offering", location: "Thane", requestedLoanAmount: 1800000, employmentType: "Self Employed", since: "26-11-2026 12:05", cycleTime: "22:40:15" },
+          { applicationNo: 11334, customerName: "Ananya Desai", product: "Home Loan", subProduct: "Home Improvement", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 3200000, employmentType: "Salaried", since: "26-11-2026 13:10", cycleTime: "15:25:30" },
+          { applicationNo: 11335, customerName: "Rohan Kapoor", product: "Personal Loan", subProduct: "Top-up Loan", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 1200000, employmentType: "Salaried", since: "26-11-2026 14:30", cycleTime: "05:12:18" },
+          { applicationNo: 11336, customerName: "Meera Iyer", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Offering", location: "Pune", requestedLoanAmount: 250000, employmentType: "Salaried", since: "26-11-2026 15:45", cycleTime: "31:18:42" },
+          { applicationNo: 11337, customerName: "Arjun Reddy", product: "Home Loan", subProduct: "Plot Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 4200000, employmentType: "Self Employed", since: "27-11-2026 09:15", cycleTime: "18:22:10" },
+          { applicationNo: 11338, customerName: "Kavita Shah", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 650000, employmentType: "Salaried", since: "27-11-2026 10:25", cycleTime: "09:45:32" },
+          { applicationNo: 11339, customerName: "Aditya Joshi", product: "Auto Loan", subProduct: "Car Loan", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 2400000, employmentType: "Salaried", since: "27-11-2026 11:35", cycleTime: "42:15:20" },
+          { applicationNo: 11340, customerName: "Neha Verma", product: "Home Loan", subProduct: "New Home Loan", stage: "Offering", location: "Pune", requestedLoanAmount: 6800000, employmentType: "Salaried", since: "27-11-2026 12:40", cycleTime: "36:28:14" },
+          { applicationNo: 11341, customerName: "Karan Malhotra", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 1500000, employmentType: "Self Employed", since: "27-11-2026 13:50", cycleTime: "14:12:45" },
+          { applicationNo: 11342, customerName: "Pooja Nair", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 3200000, employmentType: "Salaried", since: "27-11-2026 14:55", cycleTime: "07:30:18" },
+          { applicationNo: 11343, customerName: "Siddharth Rao", product: "Home Loan", subProduct: "Home Improvement", stage: "Offering", location: "Mumbai", requestedLoanAmount: 2800000, employmentType: "Self Employed", since: "27-11-2026 15:40", cycleTime: "55:16:32" },
+          { applicationNo: 11344, customerName: "Isha Gupta", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Pune", requestedLoanAmount: 950000, employmentType: "Salaried", since: "28-11-2026 09:10", cycleTime: "11:25:40" },
+          { applicationNo: 11345, customerName: "Varun Shetty", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 180000, employmentType: "Self Employed", since: "28-11-2026 10:20", cycleTime: "16:42:15" },
+          { applicationNo: 11346, customerName: "Divya Menon", product: "Home Loan", subProduct: "New Home Loan", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 7500000, employmentType: "Salaried", since: "28-11-2026 11:30", cycleTime: "28:15:48" },
+          { applicationNo: 11347, customerName: "Nikhil Bansal", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 2100000, employmentType: "Salaried", since: "28-11-2026 12:45", cycleTime: "19:32:10" },
+          { applicationNo: 11348, customerName: "Ritika Sinha", product: "Auto Loan", subProduct: "Car Loan", stage: "App Data Entry", location: "Pune", requestedLoanAmount: 3500000, employmentType: "Salaried", since: "28-11-2026 13:55", cycleTime: "06:18:22" },
+          { applicationNo: 11349, customerName: "Manish Chawla", product: "Home Loan", subProduct: "Plot Loan", stage: "Offering", location: "Thane", requestedLoanAmount: 4900000, employmentType: "Self Employed", since: "28-11-2026 14:35", cycleTime: "62:14:36" },
+          { applicationNo: 11350, customerName: "Simran Kaur", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 1100000, employmentType: "Salaried", since: "28-11-2026 15:50", cycleTime: "13:45:28" },
+          { applicationNo: 11351, customerName: "Devansh Shah", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 2700000, employmentType: "Self Employed", since: "29-11-2026 09:05", cycleTime: "04:52:16" },
+          { applicationNo: 11352, customerName: "Aisha Khan", product: "Home Loan", subProduct: "New Home Loan", stage: "Data Check", location: "Pune", requestedLoanAmount: 5800000, employmentType: "Salaried", since: "29-11-2026 10:15", cycleTime: "21:36:40" },
+          { applicationNo: 11353, customerName: "Pranav Mishra", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Offering", location: "Thane", requestedLoanAmount: 1750000, employmentType: "Salaried", since: "29-11-2026 11:25", cycleTime: "39:18:52" },
+          { applicationNo: 11354, customerName: "Tanvi Deshpande", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 320000, employmentType: "Salaried", since: "29-11-2026 12:35", cycleTime: "17:24:18" },
+          { applicationNo: 11355, customerName: "Akash Tiwari", product: "Home Loan", subProduct: "Home Improvement", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 3900000, employmentType: "Self Employed", since: "29-11-2026 13:45", cycleTime: "08:16:35" },
+          { applicationNo: 11356, customerName: "Shreya Pillai", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Pune", requestedLoanAmount: 850000, employmentType: "Salaried", since: "29-11-2026 14:55", cycleTime: "46:22:10" },
+          { applicationNo: 11357, customerName: "Rahul Bhatia", product: "Auto Loan", subProduct: "Car Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 4100000, employmentType: "Self Employed", since: "29-11-2026 15:35", cycleTime: "26:14:48" },
+          { applicationNo: 11358, customerName: "Madhuri Rao", product: "Home Loan", subProduct: "Plot Loan", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 4600000, employmentType: "Salaried", since: "30-11-2026 09:20", cycleTime: "10:35:22" },
+          { applicationNo: 11359, customerName: "Saurabh Jain", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Offering", location: "Mumbai", requestedLoanAmount: 2300000, employmentType: "Salaried", since: "30-11-2026 10:30", cycleTime: "51:12:36" },
+          { applicationNo: 11360, customerName: "Anjali Patil", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "Data Check", location: "Pune", requestedLoanAmount: 2900000, employmentType: "Self Employed", since: "30-11-2026 11:40", cycleTime: "18:45:12" },
+          { applicationNo: 11361, customerName: "Mohit Arora", product: "Home Loan", subProduct: "New Home Loan", stage: "App Data Entry", location: "Thane", requestedLoanAmount: 7200000, employmentType: "Salaried", since: "30-11-2026 12:50", cycleTime: "07:28:44" },
+          { applicationNo: 11362, customerName: "Sakshi Goyal", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 1250000, employmentType: "Salaried", since: "30-11-2026 13:55", cycleTime: "23:16:32" },
+          { applicationNo: 11363, customerName: "Harsh Vardhan", product: "Auto Loan", subProduct: "Car Loan", stage: "Offering", location: "Mumbai", requestedLoanAmount: 3800000, employmentType: "Self Employed", since: "30-11-2026 14:45", cycleTime: "43:52:18" },
+          { applicationNo: 11364, customerName: "Nandini Bose", product: "Home Loan", subProduct: "Home Improvement", stage: "Data Check", location: "Pune", requestedLoanAmount: 3100000, employmentType: "Salaried", since: "01-12-2026 09:15", cycleTime: "14:28:40" },
+          { applicationNo: 11365, customerName: "Abhishek Roy", product: "Personal Loan", subProduct: "Top-up Loan", stage: "App Data Entry", location: "Thane", requestedLoanAmount: 1950000, employmentType: "Self Employed", since: "01-12-2026 10:25", cycleTime: "06:42:15" },
+          { applicationNo: 11366, customerName: "Kriti Sharma", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 280000, employmentType: "Salaried", since: "01-12-2026 11:35", cycleTime: "34:15:28" },
+          { applicationNo: 11367, customerName: "Varsha Nambiar", product: "Home Loan", subProduct: "New Home Loan", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 6500000, employmentType: "Salaried", since: "01-12-2026 12:45", cycleTime: "20:18:36" },
+          { applicationNo: 11368, customerName: "Rajat Khanna", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Pune", requestedLoanAmount: 900000, employmentType: "Salaried", since: "01-12-2026 13:55", cycleTime: "09:32:14" },
+          { applicationNo: 11369, customerName: "Ishita Mukherjee", product: "Auto Loan", subProduct: "Car Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 3300000, employmentType: "Self Employed", since: "01-12-2026 14:50", cycleTime: "27:45:18" },
+          { applicationNo: 11370, customerName: "Gaurav Sethi", product: "Home Loan", subProduct: "Plot Loan", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 5100000, employmentType: "Salaried", since: "01-12-2026 15:40", cycleTime: "58:16:42" },
+          { applicationNo: 11371, customerName: "Rhea Fernandes", product: "Personal Loan", subProduct: "Top-up Loan", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 1450000, employmentType: "Salaried", since: "02-12-2026 09:10", cycleTime: "05:28:36" },
+          { applicationNo: 11372, customerName: "Yash Agarwal", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "Data Check", location: "Pune", requestedLoanAmount: 2600000, employmentType: "Self Employed", since: "02-12-2026 10:20", cycleTime: "16:32:48" },
+          { applicationNo: 11373, customerName: "Bhavna Desai", product: "Home Loan", subProduct: "Home Improvement", stage: "Offering", location: "Thane", requestedLoanAmount: 3700000, employmentType: "Salaried", since: "02-12-2026 11:30", cycleTime: "40:25:16" },
+          { applicationNo: 11374, customerName: "Sanjay Kulkarni", product: "Personal Loan", subProduct: "Salaried PL", stage: "Data Check", location: "Navi Mumbai", requestedLoanAmount: 1050000, employmentType: "Self Employed", since: "02-12-2026 12:40", cycleTime: "19:46:22" },
+          { applicationNo: 11375, customerName: "Aditi Malhotra", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 350000, employmentType: "Salaried", since: "02-12-2026 13:50", cycleTime: "08:15:34" },
+          { applicationNo: 11376, customerName: "Parth Mehta", product: "Home Loan", subProduct: "New Home Loan", stage: "Offering", location: "Pune", requestedLoanAmount: 7900000, employmentType: "Self Employed", since: "02-12-2026 14:55", cycleTime: "63:18:42" },
+          { applicationNo: 11377, customerName: "Nisha Reddy", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 1850000, employmentType: "Salaried", since: "02-12-2026 15:45", cycleTime: "24:12:16" },
+          { applicationNo: 11378, customerName: "Deepak Soni", product: "Auto Loan", subProduct: "Car Loan", stage: "Offering", location: "Navi Mumbai", requestedLoanAmount: 4400000, employmentType: "Self Employed", since: "03-12-2026 09:05", cycleTime: "37:28:52" },
+          { applicationNo: 11379, customerName: "Mitali Shah", product: "Home Loan", subProduct: "Plot Loan", stage: "App Data Entry", location: "Mumbai", requestedLoanAmount: 4800000, employmentType: "Salaried", since: "03-12-2026 10:15", cycleTime: "11:42:30" },
+          { applicationNo: 11380, customerName: "Kunal Deshmukh", product: "Personal Loan", subProduct: "Salaried PL", stage: "Offering", location: "Pune", requestedLoanAmount: 1350000, employmentType: "Salaried", since: "03-12-2026 11:25", cycleTime: "48:15:36" },
+          { applicationNo: 11381, customerName: "Tanya Kapoor", product: "Auto Loan", subProduct: "Vehicle Loan", stage: "Data Check", location: "Thane", requestedLoanAmount: 3000000, employmentType: "Salaried", since: "03-12-2026 12:35", cycleTime: "17:52:14" },
+          { applicationNo: 11382, customerName: "Ajay Nair", product: "Home Loan", subProduct: "New Home Loan", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 5600000, employmentType: "Self Employed", since: "03-12-2026 13:45", cycleTime: "06:38:22" },
+          { applicationNo: 11383, customerName: "Pallavi Joshi", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Data Check", location: "Mumbai", requestedLoanAmount: 2200000, employmentType: "Salaried", since: "03-12-2026 14:55", cycleTime: "29:16:48" },
+          { applicationNo: 11384, customerName: "Sameer Khan", product: "Auto Loan", subProduct: "Car Loan", stage: "Offering", location: "Pune", requestedLoanAmount: 3900000, employmentType: "Self Employed", since: "04-12-2026 09:15", cycleTime: "52:34:18" },
+          { applicationNo: 11385, customerName: "Rekha Menon", product: "Home Loan", subProduct: "Home Improvement", stage: "Data Check", location: "Thane", requestedLoanAmount: 2900000, employmentType: "Salaried", since: "04-12-2026 10:25", cycleTime: "13:48:26" },
+          { applicationNo: 11386, customerName: "Tarun Bhat", product: "Personal Loan", subProduct: "Salaried PL", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 1150000, employmentType: "Self Employed", since: "04-12-2026 11:35", cycleTime: "07:24:52" },
+          { applicationNo: 11387, customerName: "Swati Gupta", product: "Auto Loan", subProduct: "Two Wheeler Loan", stage: "Offering", location: "Mumbai", requestedLoanAmount: 420000, employmentType: "Salaried", since: "04-12-2026 12:45", cycleTime: "33:18:40" },
+          { applicationNo: 11388, customerName: "Ramesh Pillai", product: "Home Loan", subProduct: "Plot Loan", stage: "Data Check", location: "Pune", requestedLoanAmount: 5200000, employmentType: "Self Employed", since: "04-12-2026 13:55", cycleTime: "21:42:16" },
+          { applicationNo: 11389, customerName: "Diya Chatterjee", product: "Personal Loan", subProduct: "Top-up Loan", stage: "Offering", location: "Thane", requestedLoanAmount: 1650000, employmentType: "Salaried", since: "04-12-2026 14:55", cycleTime: "45:26:38" },
+          { applicationNo: 11390, customerName: "Omkar Patil", product: "Auto Loan", subProduct: "Car Loan", stage: "App Data Entry", location: "Navi Mumbai", requestedLoanAmount: 3600000, employmentType: "Self Employed", since: "04-12-2026 15:45", cycleTime: "09:18:24" },
+        ],
+
+        // Column Definitions: Defines the columns to be displayed.
+        columnDefs: [
+          { field: "applicationNo", headerName: "Application No.", rowDrag: true, pinned: "left" },
+          { field: "customerName", filter: true, headerName: "Customer Name", pinned: "left" },
+          { field: "product", headerName: "Product" },
+          { field: "subProduct", headerName: "Sub-Product" },
+          { field: "stage", headerName: "Stage" },
+          { field: "location", headerName: "Location" },
+          { 
+            field: "requestedLoanAmount", 
+            headerName: "Requested Loan Amount", 
+            valueFormatter: (params) => {
+              return "Rs " + new Intl.NumberFormat("en-IN").format(params.value);
+            },
+          },
+          { field: "employmentType", headerName: "Employment Type" },
+          { field: "since", headerName: "Since" },
+          { field: "cycleTime", headerName: "Cycle Time" }
+        ],
+
+        // dragManaged: true, // Enable row dragging
+        // rowDragManaged: true,
+        // rowDragEntireRow: true,
+      };
+
+      // Your Javascript code to create the Data Grid
+      const myGridElement = document.querySelector('#agAhmadGrid');
+      agGrid.createGrid(myGridElement, gridOptions);
+
+    })();
+  </script>
+</body>
+
+</html>

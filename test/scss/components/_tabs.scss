@@ -1,0 +1,137 @@
+// =============================================================================
+// COMPONENT / TABS  (.los-tabs) — underline tabs with optional count badge
+//
+//   <ul class="los-tabs [los-tabs--center]" role="tablist">
+//     <li role="presentation">
+//       <button class="los-tabs__link active" data-bs-toggle="tab" data-bs-target="#pane"
+//               role="tab">New Applications <span class="los-count">253</span></button>
+//     </li>
+//   </ul>
+//
+// Uses Bootstrap's tab JS (data-bs-toggle="tab") for keyboard + ARIA handling.
+// =============================================================================
+
+.los-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: .25rem;
+  margin: 0 0 .75rem;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--los-surface-border);
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+
+  // Auto margins centre the tabs but (unlike justify-content: center)
+  // keep the first tab reachable when the row overflows on small screens
+  &--center {
+    border-bottom: 0;
+    > :first-child { margin-inline-start: auto; }
+    > :last-child  { margin-inline-end: auto; }
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .65rem 1rem;
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--los-text-muted);
+    white-space: nowrap;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color .15s;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: .5rem;
+      inset-block-end: 0;
+      height: 2px;
+      background-color: var(--los-primary);
+      border-radius: 2px 2px 0 0;
+      transform: scaleX(0);
+      transition: transform .2s;
+    }
+
+    &:hover { color: var(--los-text); }
+
+    &:focus-visible {
+      outline: 2px solid rgba(var(--los-primary-rgb), .4);
+      outline-offset: -2px;
+      border-radius: 4px;
+    }
+
+    &.active {
+      font-weight: 600;
+      color: var(--los-primary);
+      &::after { transform: scaleX(1); }
+    }
+  }
+}
+
+// Tabs row with trailing actions (e.g. page-level Collapse / Expand All)
+//
+//   <div class="los-tabs-bar">
+//     <ul class="los-tabs" role="tablist">…</ul>
+//     <button class="los-panels-toggle" data-los-panels-toggle aria-expanded="true">
+//       <span>Collapse All</span><svg class="los-panel__chevron">…</svg></button>
+//   </div>
+.los-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 .75rem;
+  border-bottom: 1px solid var(--los-surface-border);
+
+  > .los-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    border-bottom: 0;
+  }
+}
+
+.los-panels-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .3rem;
+  padding: .3rem .7rem;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--los-primary);
+  white-space: nowrap;
+  background: none;
+  border: 1px solid var(--los-surface-border);
+  border-radius: 6px;
+  transition: background-color .15s, border-color .15s;
+
+  &:hover { background-color: var(--los-primary-soft); border-color: rgba(var(--los-primary-rgb), .35); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+
+  .los-panel__chevron { width: 14px; height: 14px; }
+  &[aria-expanded="true"] .los-panel__chevron { transform: rotate(180deg); }
+}
+
+// Count badge (tabs, menus, headings)
+.los-count {
+  display: inline-block;
+  min-width: 34px;
+  padding: .2rem .55rem;
+  font-size: .6875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  background-color: var(--los-danger);
+  border-radius: 50rem;
+
+  &--primary { background-color: var(--los-primary); }
+  &--muted   { background-color: var(--los-text-muted); }
+}

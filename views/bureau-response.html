@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="bur.pageTitle">Credit Bureau Response · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<!-- data-app-context: app-data.js puts the open application (?app= or the last opened) in the summary bar -->
+<body data-app-context>
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <!-- COMPONENT: Application summary + stage progress (rendered from LOS_APPLICATION, js/components/application.js) -->
+      <section class="los-app-summary los-app-summary--compact" data-los-app-summary data-los-progress="percent" data-los-stage-detail></section>
+
+      <!-- COMPONENT: Application section menu (rendered from LOS_APP_NAV, js/components/application.js) -->
+      <nav class="los-app-nav" data-los-app-nav data-active="policy.bureau"
+           data-i18n-attr="aria-label:app.sections" aria-label="Application sections"></nav>
+
+      <!-- =============================================================== -->
+      <!-- Insurance Quotation — quotes from the region's insurers, compared and selected (SF-106) -->
+      <!-- =============================================================== -->
+      <!-- =============================================================== -->
+      <!-- Credit Bureau Response — Credit Bureau Exposure Check with a mock bureau fetch (SF-115) -->
+      <!-- =============================================================== -->
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb -->
+            <div class="page-header__crumbs">
+              <a href="charges.html" class="page-header__back" id="burBack" data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+                  <li class="breadcrumb-item" data-i18n="app.nav.policyReview">Policy Review</li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="app.nav.bureauResponse">Credit Bureau Response</li>
+                </ol>
+              </nav>
+            </div>
+            <!-- Page name: shown in the title row at the top (js/components/greeting.js) -->
+            <h1 class="visually-hidden" data-i18n="app.nav.bureauResponse">Credit Bureau Response</h1>
+          </div>
+          <div class="page-header__actions">
+            <button type="submit" form="burForm" class="los-btn los-btn--primary los-btn--sm los-btn--icon" id="burSaveTop" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pd.save;aria-label:pd.save" data-bs-title="Save" aria-label="Save">
+              <span class="los-icon los-btn__icon" data-icon="save" aria-hidden="true"></span>
+            </button>
+            <!-- COMPONENT: page-level Collapse / Expand All (form-sections.js) -->
+            <button type="button" class="los-panels-toggle" data-los-panels-toggle form="burForm" aria-expanded="true">
+              <span data-i18n="fm.collapseAll">Collapse All</span>
+              <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:bur.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- Not found / messages (page script) -->
+        <div id="burAlerts"></div>
+
+        <form id="burForm" novalidate>
+
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="burSumTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="burSumTitle" data-i18n="bur.sec.summary">Bureau Summary</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#burSumBody" aria-expanded="true" aria-controls="burSumBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="burSumBody">
+              <div class="los-panel__body pt-2">
+                <p class="small text-body-secondary mb-2" data-i18n="bur.note">Fetch the credit bureau report of each customer. The facilities it reports can be corrected, and lines added by hand.</p>
+                <div class="row gx-3"><div class="col-sm-6 col-xl-4"><div class="los-field">
+                  <label class="los-field__label" for="burCust"><span data-i18n="bur.customer">Customer</span></label>
+                  <select class="los-field__control" id="burCust"></select>
+                </div></div></div>
+                <p class="small mb-2"><strong id="burBureauName"></strong> · <span id="burMeta" aria-live="polite"></span></p>
+                <div class="los-btn-group mb-2">
+                  <button type="button" class="los-btn los-btn--primary los-btn--sm" id="burFetch" data-i18n="bur.fetch">Fetch from Bureau</button>
+                </div>
+                <div id="burWarn"></div>
+              </div>
+            </div>
+          </section>
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="burLinesTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="burLinesTitle" data-i18n="bur.sec.lines">Reported Facilities</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#burLinesBody" aria-expanded="true" aria-controls="burLinesBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="burLinesBody">
+              <div class="los-panel__body pt-2">
+                <!-- COMPONENT: record editor (js/components/record-editor.js) -->
+                <div id="burEditor"></div>
+                <div class="los-field mt-2">
+                  <label class="los-field__label" for="burRemarks"><span data-i18n="bur.remarks">Remarks</span></label>
+                  <textarea class="los-field__control" id="burRemarks" rows="2" maxlength="500"></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Actions (bottom) -->
+          <div class="los-card__footer mt-3">
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <!-- Previous · Next · Mark Completed are added before Save (js/components/section-flow.js) -->
+              <button type="submit" class="los-btn los-btn--primary" id="burSave" data-i18n="pd.save">Save</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- COMPONENT: Floating application actions (rendered from LOS_APP_ACTIONS, js/components/application.js) -->
+  <div class="los-fab dropup" data-los-app-actions></div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Lead / application data; employment & income (income-data.js) before app-data.js -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <!-- Repayment, Additional Info, References: masters, rules, store (before app-data.js) -->
+  <script src="../js/pages/extra-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+  <script src="../js/components/fin-grid.js"></script>
+  <script src="../js/components/record-editor.js"></script>
+  <script src="../js/components/application.js"></script>
+  <script src="../js/components/section-flow.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/bureau-response-page.js"></script>
+</body>
+</html>

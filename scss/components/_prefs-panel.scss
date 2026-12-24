@@ -1,0 +1,299 @@
+// =============================================================================
+// COMPONENT / PREFERENCES FLYOUT + SEGMENTED CONTROL
+// Right-side offcanvas (left in RTL) rendered by js/shell.js, opened from
+// User menu → Preferences. Behaviour: app.js (Preferences module).
+//
+// <div class="offcanvas offcanvas-end los-prefs" id="prefsPanel">
+//   header (title, intro, close) · body (template cards, 3 segmented groups) · foot (Reset, Done)
+// </div>
+// =============================================================================
+
+.los-prefs {
+  --bs-offcanvas-width: 380px;
+  --bs-offcanvas-bg: var(--los-surface);
+  --bs-offcanvas-color: var(--los-text);
+
+  &__head {
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--los-surface-border);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  &__intro {
+    margin: .25rem 0 0;
+    font-size: .75rem;
+    line-height: 1.4;
+    color: var(--los-text-muted);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1rem 1.25rem;
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 .5rem;
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--los-text-muted);
+  }
+
+  // "Custom" badge when the settings match no template
+  &__custom {
+    padding: .1rem .45rem;
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--los-primary);
+    background-color: var(--los-primary-soft);
+    border-radius: 999px;
+  }
+
+  // ---- Template cards --------------------------------------------------------
+  &__templates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .6rem;
+  }
+
+  &__tpl {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    padding: .5rem;
+    border: 1px solid var(--los-surface-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+
+    &:hover { border-color: var(--los-primary); }
+  }
+
+  .btn-check:checked + &__tpl {
+    background-color: var(--los-primary-soft);
+    border-color: var(--los-primary);
+    box-shadow: 0 0 0 1px var(--los-primary);
+  }
+
+  .btn-check:focus-visible + &__tpl {
+    outline: 2px solid var(--los-primary);
+    outline-offset: 2px;
+  }
+
+  &__tpl-name { font-size: .8125rem; font-weight: 600; }
+  &__tpl-desc { font-size: .6875rem; line-height: 1.3; color: var(--los-text-muted); }
+
+  // Mini page preview. Fixed colours (not the page theme) so "Night" always
+  // looks dark and the others light. Sizes in px so the cards do not change
+  // with the user's font size.
+  &__preview {
+    --pv-bg: #F4F6F9;
+    --pv-border: #E3E8EF;
+    --pv-head: #E8F1FB;
+    --pv-row: #FFFFFF;
+    --pv-line: #D3DCE6;
+    --pv-accent: #0063BA;
+    --pv-gap: 5px;
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--pv-gap);
+    height: 64px;
+    margin-bottom: .35rem;
+    padding: 0 8px 8px;
+    overflow: hidden;
+    background-color: var(--pv-bg);
+    border: 1px solid var(--pv-border);
+    border-radius: 5px;
+
+    &[data-theme="dark"] {
+      --pv-bg: #12161D;
+      --pv-border: #2A3240;
+      --pv-head: #1F3550;
+      --pv-row: #1B212B;
+      --pv-line: #2A3240;
+      --pv-accent: #4DA3F0;
+    }
+
+    &[data-density="compact"]  { --pv-gap: 3px; }
+    &[data-density="spacious"] { --pv-gap: 8px; }
+  }
+
+  &__preview-head {
+    flex: 0 0 12px;
+    margin-inline: -8px;
+    background-color: var(--pv-head);
+  }
+
+  &__preview-row {
+    flex: 0 0 8px;
+    width: 62%;
+    background-color: var(--pv-row);
+    border: 1px solid var(--pv-line);
+    border-radius: 2px;
+  }
+
+  &__preview-aa {
+    position: absolute;
+    inset-block-end: 5px;
+    inset-inline-end: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--pv-accent);
+
+    &[data-font="sm"] { font-size: 12px; }
+    &[data-font="lg"] { font-size: 21px; }
+  }
+
+  // ---- Colour theme cards (data-skin) -----------------------------------------
+  &__skins {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .5rem;
+  }
+
+  // Mini frame: sidebar strip + header bar + primary button + "Aa" in the skin font.
+  // Fixed colours so each card always shows its own skin.
+  &__skin-preview {
+    --sk-side: #0063BA;
+    --sk-bg: #F4F6F9;
+    --sk-bar: #FFFFFF;
+    --sk-accent: #0063BA;
+    --sk-btn-radius: 50rem;
+    --sk-font: "Poppins", sans-serif;
+    --sk-weight: 600;
+
+    position: relative;
+    display: flex;
+    height: 56px;
+    margin-bottom: .35rem;
+    overflow: hidden;
+    background-color: var(--sk-bg);
+    border: 1px solid rgba(16, 24, 40, .1);
+    border-radius: 5px;
+
+    &[data-skin-preview="ledger"] {
+      --sk-side: #12332F;
+      --sk-bg: #F6F5F1;
+      --sk-bar: #FBFAF7;
+      --sk-accent: #0F766E;
+      --sk-btn-radius: 2px;
+      --sk-font: "Poppins", sans-serif;
+    }
+
+    &[data-skin-preview="indigo"] {
+      --sk-side: #1E1B4B;
+      --sk-bg: #F5F5FB;
+      --sk-bar: #FFFFFF;
+      --sk-accent: #4F46E5;
+      --sk-font: "Poppins", sans-serif;
+      --sk-weight: 800;
+      border-radius: 9px;
+    }
+  }
+
+  &__skin-side { flex: 0 0 12px; background-color: var(--sk-side); }
+
+  &__skin-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  &__skin-bar {
+    flex: 0 0 10px;
+    background-color: var(--sk-bar);
+    border-bottom: 1px solid rgba(16, 24, 40, .08);
+  }
+
+  &__skin-btn {
+    width: 30px;
+    height: 9px;
+    margin-inline-start: 7px;
+    background-color: var(--sk-accent);
+    border-radius: var(--sk-btn-radius);
+  }
+
+  &__skin-aa {
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-end: 7px;
+    font-family: var(--sk-font);
+    font-size: 19px;
+    font-weight: var(--sk-weight);
+    line-height: 1;
+    color: var(--sk-accent);
+  }
+
+  // Each name in its own typeface
+  &__skin[for$="-ledger"] &__tpl-name { font-family: "Poppins", sans-serif; }
+  &__skin[for$="-indigo"] &__tpl-name { font-family: "Poppins", sans-serif; font-weight: 700; }
+
+  // ---- Footer ----------------------------------------------------------------
+  &__foot {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .75rem 1.25rem;
+    border-top: 1px solid var(--los-surface-border);
+  }
+}
+
+// ---- Segmented control (reusable) -------------------------------------------
+// <div class="los-segmented" role="radiogroup">
+//   <input type="radio" class="btn-check" name="x" id="x1"><label class="los-segmented__btn" for="x1">One</label> …
+// </div>
+.los-segmented {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background-color: var(--los-body-bg);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+
+  &__btn {
+    flex: 1 1 0;
+    padding: .4rem .5rem;
+    font-size: .8125rem;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--los-text-muted);
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color .15s, color .15s;
+
+    &:hover { color: var(--los-text); }
+  }
+
+  .btn-check:checked + &__btn {
+    font-weight: 600;
+    color: var(--los-primary);
+    background-color: var(--los-surface);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .12);
+  }
+
+  .btn-check:focus-visible + &__btn {
+    outline: 2px solid var(--los-primary);
+    outline-offset: 1px;
+  }
+}

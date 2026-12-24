@@ -1,0 +1,1618 @@
+// =============================================================================
+// COMPONENT / APPLICATION CONTEXT — shared chrome for loan-application screens
+// (Personal, Income, Identification, …). Behaviour: js/components/application.js
+//
+//   .los-app-summary   key facts of the open application + collapsible stage progress
+//   .los-app-pipeline  stage progress as chevron blocks (inside the summary)
+//   .los-stage-checks  checklist shown in a popover on pipeline stages
+//   .los-app-nav       sticky horizontal section menu with dropdown groups
+//   .los-fab           floating "application actions" menu (Approve, Decline, …)
+//
+// Uses CSS custom properties only (no Sass variables) so it also compiles
+// stand-alone:  npx sass scss/components/_application.scss out.css --no-source-map
+// =============================================================================
+
+// ---- Application summary ------------------------------------------------------
+// <section class="los-app-summary">
+//   <div class="los-app-summary__bar">
+//     <span class="los-app-summary__avatar">…</span>
+//     <dl class="los-app-summary__facts"><div class="los-app-summary__fact los-app-summary__fact--hero">…</div><div class="los-app-summary__fact"><dt>…</dt><dd>…</dd></div>…</dl>
+//     <button class="los-app-summary__toggle" data-bs-toggle="collapse" data-bs-target="#…">…</button>
+//   </div>
+//   <div class="collapse" id="…"><div class="los-app-summary__progress">
+//     <ol class="los-app-pipeline">…</ol>
+//     <div class="los-app-summary__foot">
+//       <span class="los-app-summary__where"><span>Stage 5 of 6</span><span class="los-app-summary__owner">Allocated to <strong>…</strong></span></span>
+//       <span class="los-app-summary__eta"><span>Estimated Completion Date</span> <strong>…</strong></span>
+//     </div>
+//   </div></div>
+// </section>
+.los-app-summary {
+  // Highlighted brand bar (fixed shades so white text keeps contrast in both themes)
+  --los-app-summary-bg: linear-gradient(100deg, #0063BA 0%, #004F95 100%);
+  --los-app-summary-accent: #FFB547;
+
+  margin-bottom: .75rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 79, 149, .18);
+
+  [data-bs-theme="dark"] & {
+    --los-app-summary-bg: linear-gradient(100deg, #1F5F99 0%, #17436B 100%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: .6rem .6rem .6rem 1rem;
+    color: #FFFFFF;
+    background: var(--los-app-summary-bg);
+    border-inline-start: 4px solid var(--los-app-summary-accent);
+    border-radius: 7px;
+  }
+
+  // Square the bottom corners while the progress panel is open
+  &:has(.collapse.show) &__bar,
+  &:has(.collapsing) &__bar {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  // Customer profile icon
+  &__avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, .16);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .4);
+    border-radius: 50%;
+
+    .los-icon { font-size: var(--los-icon-lg); }
+
+    // Customer photo (LOS_APPLICATION.photo); faces sit high in portrait photos
+    img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  }
+
+  // Customer name (hero) then the other facts as pills; wraps on narrow screens
+  &__facts {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    margin: 0;
+  }
+
+  // Pill: "Label: value"
+  &__fact {
+    display: flex;
+    align-items: baseline;
+    gap: .3rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: .3rem .75rem;
+    line-height: 1.25;
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 6px;
+
+    dt {
+      flex-shrink: 0;
+      font-size: .72rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .8);
+
+      &::after { content: ":"; }
+    }
+
+    dd {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      font-size: .8125rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  // Customer: small label above a large name, no pill
+  &__fact--hero {
+    flex: 1 1 14rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+
+    dt {
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+
+      &::after { content: none; }
+    }
+
+    dd {
+      max-width: 100%;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: .01em;
+    }
+  }
+
+  &__toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .6rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, .15);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 6px;
+
+    &:hover { background-color: rgba(255, 255, 255, .25); }
+    &:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+
+    .los-icon {
+      font-size: var(--los-icon-sm);
+      transition: transform var(--los-transition);
+    }
+
+    &[aria-expanded="true"] .los-icon { transform: rotate(180deg); }
+  }
+
+  &__progress {
+    padding: .6rem 1rem .55rem;
+  }
+
+  // Under the pipeline: "Stage 5 of 6 | Allocated to …" and the completion date
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;   // the Notes Manager button has no text baseline of its own (icon first)
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    margin-top: .5rem;
+    font-size: .75rem;
+    line-height: 1.3;
+    color: var(--los-text-muted);
+
+    strong {
+      font-weight: 700;
+      color: var(--los-text);
+    }
+  }
+
+  &__where {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem .75rem;
+  }
+
+  &__owner {
+    padding-inline-start: .75rem;
+    border-inline-start: 1px solid var(--los-surface-border);
+  }
+
+  @media (max-width: 575.98px) {
+    &__bar {
+      align-items: flex-start;
+      gap: .6rem;
+      padding: .55rem .5rem .55rem .75rem;
+    }
+
+    &__avatar {
+      width: 36px;
+      height: 36px;
+
+      .los-icon { font-size: var(--los-icon-md); }
+    }
+
+    &__facts { gap: .4rem; }
+    &__fact { padding: .25rem .6rem; }
+    &__fact--hero { flex-basis: 100%; padding: 0; }
+    &__fact--hero dd { font-size: 1.05rem; }
+
+    &__progress { padding: .55rem .75rem .5rem; }
+
+    &__foot {
+      flex-direction: column;
+      gap: .2rem;
+    }
+
+    // Icon-only toggle: keep the text for screen readers
+    &__toggle-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+}
+
+// Compact bar (class on the placeholder, Basic Details)
+.los-app-summary--compact {
+  margin-bottom: 0.6rem;
+}
+.los-app-summary--compact .los-app-summary__bar {
+  gap: 0.6rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.75rem 0.5rem;
+}
+.los-app-summary--compact .los-app-summary__avatar {
+  width: 32px;
+  height: 32px;
+}
+.los-app-summary--compact .los-app-summary__avatar .los-icon {
+  font-size: var(--los-icon-sm);
+}
+.los-app-summary--compact .los-app-summary__fact:not(.los-app-summary__fact--hero) {
+  padding: 0.15rem 0.6rem;
+}
+.los-app-summary--compact .los-app-summary__fact--hero {
+  line-height: 1.15;
+}
+.los-app-summary--compact .los-app-summary__fact--hero dt {
+  font-size: 0.6rem;
+}
+.los-app-summary--compact .los-app-summary__fact--hero dd {
+  font-size: 1.05rem;
+}
+.los-app-summary--compact .los-app-summary__toggle {
+  padding: 0.15rem 0.5rem;
+}
+.los-app-summary--compact .los-app-summary__progress {
+  padding: 0.4rem 0.75rem;
+}
+
+// Share of the workflow done, in the Progress button (data-los-progress="percent")
+.los-app-summary__pct {
+  padding-inline-start: 0.4rem;
+  font-weight: 700;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+// Phone-only parts: short fact labels, current stage and track bar in the Progress button
+.los-app-summary__short,
+.los-app-summary__now,
+.los-app-summary__track { display: none; }
+
+// ---- Phones: one box under the name ---------------------------------------------
+// Avatar + customer name; then a box with App No. | Product | Req. Amount (short
+// labels over the values) and, under them, the Progress button: current stage ·
+// Stage n of 6, %, chevron and a track bar. The <dl> is display: contents so its
+// facts sit on the bar's grid (after the compact rules, which it overrides).
+@media (max-width: 575.98px) {
+  .los-app-summary .los-app-summary__bar {
+    display: grid;
+    grid-template-columns: 36px auto minmax(0, 1fr) auto;
+    gap: 0;
+    align-items: stretch;
+    padding: .6rem .75rem .75rem;
+  }
+
+  .los-app-summary .los-app-summary__avatar {
+    grid-row: 1;
+    grid-column: 1;
+    align-self: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: .6rem;
+  }
+
+  .los-app-summary .los-app-summary__facts { display: contents; }
+
+  // Spans the whole row, padded past the avatar (which shares the first cell), so
+  // the name does not move with the width of the App No. column
+  .los-app-summary .los-app-summary__fact--hero {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    align-self: center;
+    min-width: 0;
+    margin-bottom: .6rem;
+    padding-inline-start: calc(36px + .6rem);
+  }
+
+  .los-app-summary .los-app-summary__fact:not(.los-app-summary__fact--hero) {
+    grid-row: 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .1rem;
+    padding: .4rem .6rem;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-bottom-width: 0;
+    border-inline-end-width: 0;
+    border-radius: 0;
+
+    dt {
+      font-size: .7rem;
+
+      &::after { content: none; }
+    }
+
+    dd { font-size: .875rem; }
+
+    // App No. | Product | Req. Amount (end-aligned)
+    &:nth-child(2) {
+      grid-column: 1 / 3;
+      border-start-start-radius: 8px;
+    }
+
+    &:nth-child(3) { grid-column: 3; }
+
+    &:nth-child(4) {
+      grid-column: 4;
+      align-items: flex-end;
+      text-align: end;
+      border-inline-end-width: 1px;
+      border-start-end-radius: 8px;
+    }
+  }
+
+  .los-app-summary__long { display: none; }
+  .los-app-summary__short { display: inline; }
+
+  .los-app-summary .los-app-summary__toggle {
+    display: grid;
+    grid-row: 3;
+    grid-column: 1 / -1;
+    grid-template-areas: "now pct chev" "track track track";
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: .4rem .6rem;
+    align-items: center;
+    padding: .5rem .6rem .6rem;
+    text-align: start;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 0 0 8px 8px;
+
+    > .los-icon { grid-area: chev; }
+  }
+
+  .los-app-summary__now {
+    display: flex;
+    grid-area: now;
+    align-items: baseline;
+    min-width: 0;
+    font-size: .8125rem;
+    white-space: nowrap;
+  }
+
+  .los-app-summary__now-stage {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+
+  .los-app-summary__now-of {
+    flex-shrink: 0;
+    font-size: .75rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, .8);
+
+    &:not(:empty)::before {
+      margin-inline: .3rem;
+      content: "·";
+    }
+  }
+
+  .los-app-summary .los-app-summary__pct {
+    grid-area: pct;
+    padding: 0;
+    font-size: .875rem;
+    border: 0;
+  }
+
+  .los-app-summary__track {
+    display: block;
+    grid-area: track;
+    height: 4px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .25);
+    border-radius: 2px;
+
+    > span {
+      display: block;
+      height: 100%;
+      background: var(--los-app-summary-accent);
+      border-radius: 2px;
+    }
+  }
+}
+
+// ---- Stage pipeline (chevrons) ---------------------------------------------------
+// <ol class="los-app-pipeline">
+//   <li class="los-app-pipeline__step is-complete | is-active [is-over] | is-stopped">
+//     <span class="los-app-pipeline__icon">…</span>   (a <button> when the stage has a checklist)
+//     <span class="los-app-pipeline__text">
+//       <span class="los-app-pipeline__label">Offering</span>
+//       <span class="los-app-pipeline__meta">17-12-2026 · 2d</span>
+//     </span>
+//   </li>
+// </ol>
+// Blocks share the row; below about 9.5rem each the row scrolls sideways
+// (application.js brings the current stage into view when the panel opens).
+.los-app-pipeline {
+  // Same state colours as .los-stepper (fixed in every skin); the current block
+  // uses the darker amber so its white text keeps AA contrast
+  --los-pipe-done: #16A34A;
+  --los-pipe-current: #B45309;
+  --los-pipe-stopped: #B91C1C;   // returned / declined
+  --los-pipe-notch: 12px;
+
+  // Positioned so absolute children (visually-hidden "Beyond TAT") are clipped by
+  // the scroll box; otherwise, scrolled off the start in RTL, they widened the phone viewport
+  position: relative;
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+
+  &__step {
+    flex: 1 0 9.5rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+    min-height: 3rem;
+    padding-block: .35rem;
+    padding-inline: calc(var(--los-pipe-notch) + .6rem) calc(var(--los-pipe-notch) + .25rem);
+    color: var(--los-text-muted);
+    background-color: var(--los-body-bg);
+    clip-path: polygon(0 0, calc(100% - var(--los-pipe-notch)) 0, 100% 50%, calc(100% - var(--los-pipe-notch)) 100%, 0 100%, var(--los-pipe-notch) 50%);
+    scroll-snap-align: start;
+
+    [dir="rtl"] & {
+      clip-path: polygon(var(--los-pipe-notch) 0, 100% 0, calc(100% - var(--los-pipe-notch)) 50%, 100% 100%, var(--los-pipe-notch) 100%, 0 50%);
+    }
+
+    // First block: flat, rounded start edge
+    &:first-child {
+      padding-inline-start: .75rem;
+      border-start-start-radius: 6px;
+      border-end-start-radius: 6px;
+      clip-path: polygon(0 0, calc(100% - var(--los-pipe-notch)) 0, 100% 50%, calc(100% - var(--los-pipe-notch)) 100%, 0 100%);
+
+      [dir="rtl"] & { clip-path: polygon(var(--los-pipe-notch) 0, 100% 0, 100% 100%, var(--los-pipe-notch) 100%, 0 50%); }
+    }
+
+    // Last block: flat, rounded end edge
+    &:last-child {
+      padding-inline-end: .75rem;
+      border-start-end-radius: 6px;
+      border-end-end-radius: 6px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--los-pipe-notch) 50%);
+
+      [dir="rtl"] & { clip-path: polygon(0 0, 100% 0, calc(100% - var(--los-pipe-notch)) 50%, 100% 100%, 0 100%); }
+    }
+
+    &.is-complete {
+      background-color: color-mix(in srgb, var(--los-pipe-done) 13%, var(--los-surface));
+
+      .los-app-pipeline__icon { color: var(--los-pipe-done); }
+      .los-app-pipeline__label { color: color-mix(in srgb, var(--los-pipe-done) 65%, var(--los-text)); font-weight: 700; }
+    }
+
+    &.is-active {
+      color: #FFFFFF;
+      background-color: var(--los-pipe-current);
+
+      .los-app-pipeline__label { color: #FFFFFF; font-weight: 700; }
+      .los-app-pipeline__meta { color: rgba(255, 255, 255, .92); }
+    }
+
+    // Declined (current stage) or the later stage that sent the application back
+    &.is-stopped {
+      color: #FFFFFF;
+      background-color: var(--los-pipe-stopped);
+
+      .los-app-pipeline__label { color: #FFFFFF; font-weight: 700; }
+      .los-app-pipeline__meta { color: rgba(255, 255, 255, .92); }
+    }
+
+    // Phones scroll anyway: wide enough for the longest stage name
+    @media (max-width: 575.98px) { flex-basis: 11.5rem; }
+  }
+
+  &__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  &__label,
+  &__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--los-text-muted);
+  }
+
+  &__meta {
+    font-size: .7rem;
+    color: var(--los-text-muted);
+
+    // Past the stage TAT (isolated: the ligature name must not join an LTR run in Arabic)
+    .los-icon {
+      margin-inline-end: .2rem;
+      vertical-align: -2px;
+      unicode-bidi: isolate;
+    }
+  }
+}
+
+// Stages with a checklist render their icon as a <button> that opens it
+button.los-app-pipeline__icon {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--los-primary);
+    outline-offset: 2px;
+  }
+}
+
+// ---- Stage detail (summary with data-los-stage-detail) ---------------------------
+// The chevrons are tabs (role="tab"); the chosen one gets a bar along its bottom
+// and the card below shows it.
+// <div class="los-stage-detail" role="tabpanel" data-tone="current | done | stopped | pending">
+//   <div class="los-stage-detail__head">
+//     <span class="los-stage-detail__tile">icon</span>
+//     <div class="los-stage-detail__title">
+//       <span class="los-stage-detail__eyebrow">Current Stage</span><strong class="los-stage-detail__name">…</strong>
+//       <span class="los-stage-detail__line">Started <strong>…</strong> · <strong>Day 3 of 4</strong></span>
+//       <span class="los-stage-detail__line">Owner <strong>…</strong> (role) · Next: <strong>…</strong></span>
+//     </div>
+//   </div>
+//   <ul class="los-stage-detail__acts"><li class="is-done | is-active | is-pending">icon text</li>…</ul>
+//   <div class="los-stage-detail__end">
+//     <span class="los-stage-detail__donut" style="--los-sd-pct:75"><span><strong>75%</strong>complete</span></span>
+//     <span class="los-stage-detail__date"><strong>22-12-2026</strong><span>Due By</span></span>
+//   </div>
+// </div>
+.los-app-pipeline[role="tablist"] .los-app-pipeline__step {
+  --los-sd-sel: var(--los-text-muted);
+
+  cursor: pointer;
+
+  &.is-complete { --los-sd-sel: var(--los-pipe-done); }
+  &.is-active,
+  &.is-stopped { --los-sd-sel: rgba(255, 255, 255, .9); }
+
+  &:hover:not(.is-selected) .los-app-pipeline__label { text-decoration: underline; }
+
+  &:focus-visible {
+    outline: 0;
+    box-shadow: inset 0 0 0 2px var(--los-primary);
+  }
+
+  &.is-selected {
+    box-shadow: inset 0 -3px 0 var(--los-sd-sel);
+
+    &:focus-visible { box-shadow: inset 0 0 0 2px var(--los-primary), inset 0 -4px 0 var(--los-sd-sel); }
+  }
+}
+
+// ---- Segmented bar (summary with data-los-stage-detail) --------------------------
+// Same <ol> as the chevrons, with .los-app-pipeline--bar: one thin segment per stage
+// (done green, current amber filled to --los-seg-pct, returned / declined red, later
+// grey) and the stage name under it (plus the status line with --meta, used on the
+// Application Overview). The chosen segment gets a ring. Phones keep only
+// the segments (names stay for screen readers); .los-stage-cap names the chosen stage.
+// <div class="los-stage-cap" data-tone="current"><strong class="los-stage-cap__name">…</strong><span class="los-stage-cap__of">Stage 5 of 6</span></div>
+.los-app-pipeline.los-app-pipeline--bar {
+  gap: 6px;
+  overflow: visible;
+  scroll-snap-type: none;
+
+  .los-app-pipeline__step {
+    --los-seg: color-mix(in srgb, var(--los-text-muted) 22%, var(--los-surface));
+    --los-seg-ink: var(--los-text-muted);
+
+    display: grid;
+    flex: 1 1 0;
+    grid-template-areas: "seg seg" "icon text";
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: .45rem;
+    column-gap: 0;
+    align-items: center;
+    min-height: 0;
+    padding: .3rem 0 .25rem;
+    color: var(--los-seg-ink);
+    background: none;
+    border-radius: 4px;
+    clip-path: none;
+
+    &::before {
+      grid-area: seg;
+      height: 8px;
+      content: "";
+      background: var(--los-seg);
+      border-radius: 4px;
+    }
+
+    &.is-complete {
+      --los-seg: var(--los-pipe-done);
+      --los-seg-ink: color-mix(in srgb, var(--los-pipe-done) 65%, var(--los-text));
+    }
+
+    &.is-active {
+      --los-seg: linear-gradient(to right, var(--los-pipe-current) calc(var(--los-seg-pct, 50) * 1%), color-mix(in srgb, var(--los-pipe-current) 22%, var(--los-surface)) 0);
+      --los-seg-ink: color-mix(in srgb, var(--los-pipe-current) 75%, var(--los-text));
+    }
+
+    [dir="rtl"] &.is-active:not(.is-stopped) {
+      --los-seg: linear-gradient(to left, var(--los-pipe-current) calc(var(--los-seg-pct, 50) * 1%), color-mix(in srgb, var(--los-pipe-current) 22%, var(--los-surface)) 0);
+    }
+
+    &.is-stopped {
+      --los-seg: var(--los-pipe-stopped);
+      --los-seg-ink: color-mix(in srgb, var(--los-pipe-stopped) 75%, var(--los-text));
+    }
+
+    &:focus-visible { box-shadow: 0 0 0 2px var(--los-primary); }
+
+    &.is-selected {
+      box-shadow: none;
+
+      &::before { box-shadow: 0 0 0 2px var(--los-surface), 0 0 0 4px var(--los-seg-ink); }
+
+      &:focus-visible { box-shadow: 0 0 0 2px var(--los-primary); }
+    }
+  }
+
+  // Only completed and stopped stages show their icon in front of the name
+  .los-app-pipeline__icon {
+    display: none;
+    grid-area: icon;
+    margin-inline-end: .25rem;
+    color: inherit;
+
+    .los-icon { font-size: var(--los-icon-xs); }
+  }
+
+  .is-complete .los-app-pipeline__icon,
+  .is-stopped .los-app-pipeline__icon { display: inline-flex; }
+
+  .los-app-pipeline__text { grid-area: text; }
+
+  .los-app-pipeline__step .los-app-pipeline__label {
+    font-size: .75rem;
+    font-weight: 500;
+    color: inherit;
+  }
+
+  .is-complete .los-app-pipeline__label,
+  .is-active .los-app-pipeline__label,
+  .is-stopped .los-app-pipeline__label { font-weight: 700; }
+
+  .los-app-pipeline__meta { display: none; }
+
+  // --meta (Application Overview, no stage card): the status line stays under each name
+  &.los-app-pipeline--meta .los-app-pipeline__meta {
+    display: block;
+    margin-top: .1rem;
+    color: var(--los-text-muted);
+  }
+
+  @media (max-width: 575.98px) {
+    .los-app-pipeline__step {
+      grid-template-areas: "seg";
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: .55rem;
+    }
+
+    .is-complete .los-app-pipeline__icon,
+    .is-stopped .los-app-pipeline__icon { display: none; }
+
+    // Visually hidden: the tabs keep their names
+    .los-app-pipeline__text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+.los-stage-cap {
+  display: none;
+
+  @media (max-width: 575.98px) {
+    display: flex;
+    gap: .5rem;
+    justify-content: space-between;
+    margin-top: .2rem;
+    font-size: .75rem;
+    color: var(--los-text-muted);
+
+    &__name {
+      min-width: 0;
+      overflow: hidden;
+      font-weight: 700;
+      color: var(--los-text);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &[data-tone="current"] &__name { color: color-mix(in srgb, #B45309 75%, var(--los-text)); }
+    &[data-tone="done"] &__name { color: color-mix(in srgb, #16A34A 65%, var(--los-text)); }
+    &[data-tone="stopped"] &__name { color: color-mix(in srgb, #B91C1C 75%, var(--los-text)); }
+
+    &__of { flex-shrink: 0; }
+  }
+}
+
+.los-stage-detail {
+  --los-sd-tone: #6B7280;
+  --los-sd-done: #16A34A;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr) auto;
+  gap: .75rem 1.5rem;
+  align-items: center;
+  margin-top: .6rem;
+  padding: .75rem 1rem;
+  font-size: .75rem;
+  line-height: 1.35;
+  color: var(--los-text-muted);
+  background-color: color-mix(in srgb, var(--los-sd-tone) 4%, var(--los-surface));
+  border: 1px solid var(--los-surface-border);
+  border-inline-start: 3px solid var(--los-sd-tone);
+  border-radius: 8px;
+
+  &[data-tone="current"] { --los-sd-tone: #B45309; }
+  &[data-tone="done"] { --los-sd-tone: #16A34A; }
+  &[data-tone="stopped"] { --los-sd-tone: #B91C1C; }
+
+  strong {
+    font-weight: 600;
+    color: var(--los-text);
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    min-width: 0;
+  }
+
+  &__tile {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    color: #FFFFFF;
+    background-color: var(--los-sd-tone);
+    border-radius: 8px;
+  }
+
+  &__title {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__eyebrow {
+    font-size: .65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  &__name {
+    font-size: .95rem;
+    font-weight: 700;
+  }
+
+  &__sep { margin-inline: .35rem; }
+
+  .is-over strong { color: #B91C1C; }
+
+  [data-bs-theme="dark"] & .is-over strong { color: #F87171; }
+
+  &__acts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .35rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    font-size: .8rem;
+    color: var(--los-text);
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      min-width: 0;
+    }
+
+    .los-icon { flex-shrink: 0; }
+    .is-done .los-icon { color: var(--los-sd-done); }
+
+    .is-active {
+      font-weight: 600;
+
+      .los-icon { color: #D97706; }
+    }
+
+    .is-pending { color: var(--los-text-muted); }
+  }
+
+  &__end {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-inline-start: 1.5rem;
+    border-inline-start: 1px solid var(--los-surface-border);
+  }
+
+  // Ring: share of the stage done
+  &__donut {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    background: conic-gradient(var(--los-sd-done) calc(var(--los-sd-pct) * 1%), color-mix(in srgb, var(--los-text-muted) 20%, var(--los-surface)) 0);
+    border-radius: 50%;
+
+    &::before {
+      position: absolute;
+      inset: 8px;
+      content: "";
+      background-color: var(--los-surface);
+      border-radius: 50%;
+    }
+
+    > span {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: .65rem;
+      line-height: 1.15;
+    }
+
+    strong {
+      font-size: .95rem;
+      font-weight: 700;
+    }
+  }
+
+  &__date {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-size: .95rem;
+      font-weight: 700;
+    }
+  }
+
+  // Tablets: stage + ring on one row, the steps under them
+  @media (max-width: 1199.98px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    &__acts {
+      grid-column: 1 / -1;
+      order: 1;
+    }
+  }
+
+  // Phones: one column (stage, steps, ring + date)
+  @media (max-width: 575.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+    padding: .65rem .75rem;
+
+    &__acts {
+      grid-template-columns: minmax(0, 1fr);
+      order: 0;
+    }
+
+    &__end {
+      padding-top: .6rem;
+      padding-inline-start: 0;
+      border-top: 1px solid var(--los-surface-border);
+      border-inline-start: 0;
+    }
+
+    &__donut {
+      width: 60px;
+      height: 60px;
+
+      &::before { inset: 7px; }
+    }
+  }
+}
+
+// Only the application's completion date stays under the card
+.los-app-summary__foot--end { justify-content: flex-end; }
+
+// ---- Notes Manager (SF-137) --------------------------------------------------
+// Link under the Progress panel (start side; the completion date stays at the end)
+// <button class="los-btn los-btn--link los-btn--sm los-app-summary__notes" data-los-notes>…</button>
+.los-app-summary__notes {
+  height: auto;
+  margin-inline-start: -.25rem;
+  padding-block: .2rem;
+  font-weight: 600;
+
+  .los-app-summary__foot--end > & { margin-inline-end: auto; }
+}
+
+// Phones: link and date share a row, wrapping when there is no room
+@media (max-width: 575.98px) {
+  .los-app-summary__foot--end {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+// Modal (js/components/notes-manager.js): Notes grid tab + Add Note form tab
+.los-notes {
+  &__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .5rem;
+  }
+
+  &__app {
+    font-size: .8125rem;
+    font-weight: 400;
+    color: var(--los-text-muted);
+  }
+
+  .los-tabs__link { gap: .35rem; }
+
+  &__actions {
+    margin-top: .25rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--los-surface-border);
+  }
+
+  @media (max-width: 575.98px) {
+    .modal-body { padding: .75rem; }
+    .los-tabs__link { flex: 1 1 0; justify-content: center; padding-inline: .5rem; }
+
+    // Cancel / Save split the width, easy to reach with a thumb
+    &__actions .los-btn { flex: 1 1 0; min-width: 0; }
+  }
+}
+
+// ---- Header progress bar -----------------------------------------------------
+// Put after the page-header help (?) button on application screens (application.js)
+// <div class="los-app-progress" role="progressbar">
+//   <span class="los-app-progress__head"><strong class="los-app-progress__pct">40%</strong><span class="los-app-progress__label">Completed</span></span>
+//   <span class="los-app-progress__track"><span class="los-app-progress__fill" style="width:40%"></span></span>
+// </div>
+.los-app-progress {
+  display: inline-flex;
+  flex-direction: column;
+  gap: .2rem;
+  width: 112px;
+  margin-inline-start: .25rem;
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: .3rem;
+    line-height: 1;
+  }
+
+  &__pct {
+    font-size: .875rem;
+    font-weight: 700;
+    color: var(--los-text);
+  }
+
+  &__label {
+    font-size: .7rem;
+    color: var(--los-text-muted);
+  }
+
+  &__track {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    background-color: var(--los-surface-border);
+    border-radius: 999px;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    background-color: #4CAF8E;
+    border-radius: inherit;
+  }
+}
+
+// ---- Stage checklist (popover content) ---------------------------------------
+// <ul class="los-stage-checks"><li class="is-done">Id Verified</li><li class="is-pending">…</li></ul>
+.los-stage-checks {
+  margin: 0;
+  padding: 0;
+  font-size: .78rem;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding-block: .2rem;
+
+    &::before {
+      flex-shrink: 0;
+      width: 1rem;
+      font-weight: 700;
+      text-align: center;
+    }
+  }
+
+  .is-done::before    { content: "\2713"; color: var(--los-success-text); }
+  .is-pending::before { content: "\2715"; color: var(--los-danger-text); }
+}
+
+// ---- Application section menu --------------------------------------------------
+// <nav class="los-app-nav" data-los-app-nav data-active="customer.personal" aria-label="…"></nav>
+// Markup is rendered from LOS_APP_NAV (js/components/application.js).
+.los-app-nav {
+  position: sticky;
+  inset-block-start: var(--los-header-h);
+  z-index: 1010; // below sidebar (1020) and header (1030)
+  margin-bottom: .5rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+  transition: background-color var(--los-transition), border-color var(--los-transition);
+
+  &__list {
+    display: flex;
+    gap: .1rem;
+    margin: 0;
+    padding: 0 .5rem;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  // Fade the edge(s) that have more items to scroll to (classes set by JS).
+  // Gradients are physical, so RTL swaps start / end.
+  &.has-more-end &__list   { mask-image: linear-gradient(to left, transparent, #000 2.5rem); }
+  &.has-more-start &__list { mask-image: linear-gradient(to right, transparent, #000 2.5rem); }
+  &.has-more-start.has-more-end &__list {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  [dir="rtl"] &.has-more-end &__list   { mask-image: linear-gradient(to right, transparent, #000 2.5rem); }
+  [dir="rtl"] &.has-more-start &__list { mask-image: linear-gradient(to left, transparent, #000 2.5rem); }
+  [dir="rtl"] &.has-more-start.has-more-end &__list {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  }
+
+  @media (max-width: 575.98px) {
+    &__list { padding-inline: .25rem; }
+    &__link { padding: .7rem .65rem; }
+    &__link.is-active::before { inset-inline: .65rem; }
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .75rem .8rem;
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--los-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    background: none;
+    border: 0;
+
+    &:hover,
+    &.show { color: var(--los-primary); }
+
+    &:focus-visible {
+      outline: 2px solid var(--los-primary);
+      outline-offset: -4px;
+      border-radius: 6px;
+    }
+
+    &.is-active {
+      font-weight: 600;
+      color: var(--los-primary);
+
+      &::before {
+        position: absolute;
+        inset-inline: .8rem;
+        inset-block-end: 0;
+        height: 3px;
+        content: "";
+        background-color: var(--los-primary);
+        border-radius: 3px 3px 0 0;
+      }
+    }
+  }
+
+  // Section submenu: same look as the user menu (surface, primary top edge, hover rail)
+  .dropdown-menu {
+    min-width: 12rem;
+    padding: .3rem 0;
+    overflow: hidden;
+    font-size: .8rem;
+    background-color: var(--los-surface);
+    border-color: var(--los-surface-border);
+    border-top: 3px solid var(--los-primary);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .12);
+
+    &.show { animation: los-menu-in .18s ease-out; }
+  }
+
+  .dropdown-item {
+    position: relative;
+    padding-block: .45rem;
+    padding-inline: .9rem;
+
+    // Hover / current rail on the start edge
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 4px;
+      inset-inline-start: 0;
+      width: 3px;
+      background-color: var(--los-primary);
+      border-start-end-radius: 3px;
+      border-end-end-radius: 3px;
+      transform: scaleY(0);
+      transition: transform .15s;
+    }
+    &:hover::before,
+    &:focus-visible::before,
+    &.active::before { transform: scaleY(1); }
+    &:hover { color: var(--los-primary); background-color: var(--los-primary-soft); }
+
+    &.active,
+    &:active {
+      font-weight: 600;
+      color: var(--los-primary);
+      background-color: var(--los-primary-soft);
+    }
+  }
+
+  // Pinned under the header while the page scrolls (.is-stuck set by application.js)
+  &.is-stuck {
+    background-color: var(--los-primary);
+    border-color: var(--los-primary);
+    box-shadow: 0 4px 12px rgba(16, 24, 40, .18);
+
+    .los-app-nav__link {
+      color: rgba(255, 255, 255, .8);
+
+      &:hover,
+      &.show,
+      &.is-active { color: #FFFFFF; }
+
+      &.is-active::before { background-color: #FFFFFF; }
+
+      &:focus-visible { outline-color: #FFFFFF; }
+    }
+  }
+}
+
+// ---- Floating application actions -------------------------------------------
+// <div class="los-fab dropup">
+//   <button class="los-fab__toggle" data-bs-toggle="dropdown">…</button>
+//   <ul class="dropdown-menu dropdown-menu-end los-fab__menu">
+//     <li><button class="dropdown-item" data-action="approve"><span class="los-icon" data-icon="task_alt" aria-hidden="true"></span>Approve</button></li>
+//   </ul>
+// </div>
+// Icons are white, so the menu sits on the brand (sidebar) colour.
+.los-fab {
+  position: fixed;
+  inset-inline-end: 1.25rem;
+  inset-block-end: calc(42px + .75rem); // clear the one-line app footer
+  z-index: 1015;
+
+  // The footer wraps to two lines on phones
+  @media (max-width: 575.98px) {
+    inset-inline-end: 1rem;
+    inset-block-end: 4.75rem;
+  }
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    color: #FFFFFF;
+    background-color: var(--los-sidebar-bg);
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 6px 16px rgba(16, 24, 40, .28);
+    transition: transform var(--los-transition), box-shadow var(--los-transition);
+
+    &:hover { box-shadow: 0 8px 20px rgba(16, 24, 40, .36); }
+    &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 3px; }
+
+    .los-icon {
+      font-size: var(--los-icon-lg);
+    }
+
+    .los-fab__close { display: none; }
+
+    &.show {
+      transform: rotate(90deg);
+
+      .los-fab__open  { display: none; }
+      .los-fab__close { display: block; }
+    }
+  }
+
+  &__menu {
+    min-width: 11.5rem;
+    margin-block-end: .5rem !important;
+    padding: .35rem;
+    background-color: var(--los-sidebar-bg);
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(16, 24, 40, .3);
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .5rem .65rem;
+      font-size: .8rem;
+      font-weight: 500;
+      color: #FFFFFF;
+      border-radius: 6px;
+
+      .los-icon {
+        font-size: var(--los-icon-sm);
+      }
+
+      &:hover,
+      &:focus {
+        color: #FFFFFF;
+        background-color: rgba(255, 255, 255, .14);
+      }
+    }
+  }
+}
+
+// Room under the last row so the floating button never covers content
+body:has(.los-fab) .app-content { padding-bottom: 5.5rem; }
+
+// ---- Long forms on application screens -----------------------------------------
+// Two stacked sticky bars + the header would eat a phone screen, so below lg
+// the section menu scrolls away when the page has its own form section nav.
+// From lg up the form section nav sits under the sticky section menu
+// (--los-app-nav-h is set by application.js).
+@media (max-width: 991.98px) {
+  // `static`, not `relative`: a relative box would still be shifted by the sticky `top` offset
+  body:has(.los-section-nav) .los-app-nav { position: static; }
+}
+
+@media (min-width: 992px) {
+  body:has(.los-app-nav) .los-section-nav {
+    inset-block-start: calc(var(--los-header-h) + var(--los-app-nav-h, 0px) + 1rem);
+  }
+}
+
+// ---- Customer photo ------------------------------------------------------------
+// <div class="los-photo">
+//   <div class="los-photo__avatar"><span>NS</span> | <img src="…" alt="…"></div>
+//   <button class="los-btn los-btn--secondary los-btn--sm">Upload / Capture Photo</button>
+// </div>
+.los-photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem 1rem 1rem;
+  text-align: center;
+  background-color: var(--los-body-bg);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+
+  // Stretch to the height of the sibling field column so no gap opens below it
+  // (only when photo sits beside the fields, i.e. md and up)
+  &--fill {
+    @media (min-width: 768px) {
+      height: calc(100% - 2.15rem);
+      margin-top: .55rem;
+      justify-content: center;
+    }
+  }
+
+  &__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 112px;
+    overflow: hidden;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--los-primary);
+    background-color: var(--los-primary-soft);
+    border: 2px solid rgba(var(--los-primary-rgb), .25);
+    border-radius: 50%;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    &__avatar { width: 88px; height: 88px; font-size: 1.6rem; }
+  }
+
+  // ---- Cover variant: circular photo centred on a blurred, translucent copy -------
+  // The box fills the column; the page script sets --los-photo-bg (url of the same
+  // photo) for the backdrop. Without it the box shows the soft primary tint.
+  // <div class="los-photo los-photo--cover" style="--los-photo-bg: url(…)">
+  //   <div class="los-photo__avatar">…</div>
+  //   <div class="los-photo__actions">
+  //     <label class="los-photo__action" title="Take a Photo"><input type="file" class="visually-hidden"><span class="los-icon" data-icon="photo_camera" aria-hidden="true"></span></label>
+  //   </div>
+  // </div>
+  &--cover {
+    position: relative;
+    isolation: isolate;
+    container-type: size; // the circle sizes from the box (cqw / cqh)
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--los-primary-soft);
+
+    // Blurred copy of the photo
+    &::before {
+      position: absolute;
+      inset: -1.5rem;
+      z-index: -2;
+      content: "";
+      background: var(--los-photo-bg, none) center 25% / cover no-repeat;
+      opacity: .55;
+      filter: blur(16px);
+    }
+
+    // Wash over the backdrop keeps it calm behind the circle
+    &::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background: linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .45));
+    }
+
+    [data-bs-theme="dark"] &::after { background: linear-gradient(180deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .45)); }
+
+    // Stacked (below md): full width, fixed height
+    @media (max-width: 767.98px) { height: 12rem; }
+
+    // Beside the fields (md and up): top on the first field border, bottom on the
+    // last field border: field top margin + the density gap below each field
+    @media (min-width: 768px) {
+      height: calc(100% - .55rem - var(--los-space-field));
+      margin-top: .55rem;
+      margin-bottom: 0;
+    }
+
+    .los-photo__avatar {
+      position: absolute;
+      top: 47%;
+      left: 50%; // physical on purpose: centring is the same in LTR and RTL
+      width: min(88cqh, 100cqw - 1rem);
+      height: auto;
+      aspect-ratio: 1;
+      font-size: 2.4rem;
+      border: 3px solid var(--los-surface);
+      border-radius: 50%;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, .25);
+      transform: translate(-50%, -50%);
+
+      img { object-position: center 20%; } // keep faces in frame (portrait photos)
+    }
+
+    // Actions: frosted pill at the bottom centre, over the lower edge of the circle
+    .los-photo__actions {
+      inset-block-end: .4rem;
+      inset-inline-end: auto;
+      left: 50%;
+      gap: .1rem;
+      padding: .15rem;
+      background-color: color-mix(in srgb, var(--los-surface) 85%, transparent);
+      border-radius: 999px;
+      box-shadow: 0 1px 4px rgba(16, 24, 40, .2);
+      backdrop-filter: blur(4px);
+      transform: translateX(-50%);
+    }
+
+    .los-photo__action {
+      width: 28px;
+      height: 28px;
+      background-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  &__actions {
+    position: absolute;
+    inset-block-end: .5rem;
+    inset-inline-end: .5rem;
+    z-index: 1;
+    display: flex;
+    gap: .35rem;
+  }
+
+  &__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    cursor: pointer;
+    background-color: var(--los-surface);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(16, 24, 40, .25);
+    transition: background-color .15s, box-shadow .15s;
+
+    .los-icon { font-size: var(--los-icon-sm); color: var(--los-primary); pointer-events: none; }
+
+    &:hover { background-color: var(--los-primary-soft); }
+    &:has(input:focus-visible) { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+  }
+}
+
+// Photo opens in the viewer once loaded (.is-viewable, set by js/app.js)
+.los-photo--cover .los-photo__avatar.is-viewable {
+  cursor: zoom-in;
+
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+}
+
+// Photo viewer (js/app.js): large photo; zoom doubles the size shown and the body scrolls to pan
+// <div class="modal los-photo-viewer"> … <div class="modal-header"><h2 class="modal-title">…</h2>
+//   <button class="los-photo-viewer__zoom">…</button><button class="btn-close"></button></div>
+//   <div class="modal-body los-photo-viewer__body"><img class="los-photo-viewer__img"></div> …
+.los-photo-viewer {
+  .modal-header { gap: .5rem; }
+
+  .modal-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .btn-close { margin: 0; }
+
+  &__zoom {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--los-primary);
+    background-color: transparent;
+    border: 0;
+    border-radius: 50%;
+
+    .los-icon { font-size: var(--los-icon-md); }
+
+    &:hover { background-color: var(--los-primary-soft); }
+    &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+  }
+
+  &__body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 75vh;
+    padding: .75rem;
+    overflow: auto;
+    background-color: var(--los-body-bg);
+  }
+
+  // Large even for a small photo (scaled up to the dialog height)
+  &__img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: min(calc(75vh - 1.5rem), 36rem);
+    margin-inline: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    cursor: zoom-in;
+  }
+
+  // Zoomed: twice the height shown (width follows)
+  &.is-zoomed &__body { display: block; }
+  &.is-zoomed &__img { max-width: none; height: min(calc(150vh - 3rem), 72rem); cursor: zoom-out; }
+}
+
+// Photo source choices in the upload modal (labels wrapping hidden file inputs)
+// <label class="los-photo-option"><input type="file" accept="image/*" capture="user" class="visually-hidden"><span class="los-icon" data-icon="photo_camera" aria-hidden="true"></span><span>Take a Photo</span></label>
+.los-photo-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  height: 100%;
+  min-height: 9rem;
+  padding: 1.25rem;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--los-text);
+  text-align: center;
+  cursor: pointer;
+  background-color: var(--los-body-bg);
+  border: 1.5px dashed var(--los-control-border);
+  border-radius: 8px;
+  transition: border-color var(--los-transition), background-color var(--los-transition);
+
+  .los-icon { font-size: var(--los-icon-feature); color: var(--los-primary); }
+
+  &:hover { border-color: var(--los-primary); background-color: var(--los-primary-soft); }
+  &:has(input:focus-visible) { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+}

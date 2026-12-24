@@ -1,0 +1,110 @@
+// =============================================================================
+// COMPONENT / PAGE HEADER  (.page-header)
+// Title + breadcrumbs at the top of every content view.
+// =============================================================================
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin-bottom: 1rem;
+
+  &__title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--los-text);
+  }
+
+  .breadcrumb {
+    margin: .15rem 0 0;
+    font-size: .75rem;
+
+    a { text-decoration: none; }
+  }
+}
+
+// Page header placed inside a card: breadcrumb first, title (brand colour) below,
+// actions on the end side.
+// <div class="page-header page-header--card">
+//   <div><nav><ol class="breadcrumb">…</ol></nav><h1 class="page-header__title">…</h1></div>
+//   <div class="page-header__actions">…buttons… <button class="page-header__help">…</button></div>
+// </div>
+.page-header--card {
+  align-items: flex-start;
+  margin-bottom: .5rem;
+
+  .breadcrumb {
+    --bs-breadcrumb-divider: "›";
+    margin: 0 0 .5rem;
+    font-size: .8rem;
+
+    .breadcrumb-item.active { color: var(--los-primary); }
+  }
+
+  .page-header__title {
+    font-size: .95rem;
+    color: var(--los-primary);
+  }
+}
+
+// Breadcrumb-only variant: no visible title (keep the <h1> as .visually-hidden
+// for screen readers); the current breadcrumb page reads as the title.
+// <div class="page-header page-header--card page-header--crumb">…</div>
+.page-header--crumb {
+  align-items: center;
+
+  // Less white space above a breadcrumb-only header
+  .los-card > &:first-child { margin-top: -.5rem; }
+
+  .breadcrumb {
+    margin: 0;
+    font-size: .8rem;
+
+    .breadcrumb-item.active { font-weight: 600; }
+  }
+}
+
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap; // many actions on narrow screens wrap instead of overflowing
+  gap: .3rem;
+}
+
+// Round, icon-only help button
+.page-header__help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  transition: background-color .15s;
+
+  img { width: 24px; height: 24px; filter: var(--los-header-icon-filter); }
+
+  &:hover { background-color: var(--los-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 1px; }
+}
+
+// Generic content panel
+.los-card {
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+// Action bar at the bottom of a card (form Back / Save / Submit)
+// <div class="los-card__footer"><div class="los-btn-group los-btn-group--end">…</div></div>
+.los-card__footer {
+  margin: .25rem -1.25rem -1.25rem;
+  padding: .9rem 1.25rem;
+  border-top: 1px solid var(--los-surface-border);
+}

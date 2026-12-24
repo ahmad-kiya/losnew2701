@@ -1,0 +1,376 @@
+// =============================================================================
+// BASE / SKINS — colour themes chosen in Preferences → Theme
+// -----------------------------------------------------------------------------
+// <html data-skin="classic | ledger | indigo">  (set by js/prefs-boot.js)
+//
+//   classic  Classic Blue   — the original LOS look. Nothing in this file
+//                             applies to it, so it renders exactly as before.
+//   ledger   Ledger Green   — teal + warm paper, Poppins (app-wide font),
+//                             4px corners, labels above fields, ruled tables.
+//   indigo   Indigo Modern  — indigo + coral, Poppins, 14px corners,
+//                             soft shadows, filled fields.
+//
+// Each skin has light and dark values (combined with data-bs-theme).
+// Token blocks use html[data-skin] so they beat the base :root /
+// [data-bs-theme] tokens. Component overrides use :where(html[data-skin]) so
+// they keep the base selector's specificity — state rules (error, disabled,
+// search variant…) still win, and this file only needs to load after the
+// components (it is appended to css/styles.css).
+// Fonts are loaded on demand by js/prefs-boot.js (loadFonts).
+// Mock: mocks/theme-options.html
+// =============================================================================
+
+$ledger-sans:  "Poppins", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$ledger-serif: "Poppins", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; // app-wide Poppins (was IBM Plex Serif)
+$indigo-sans:  "Poppins", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+@function chevron($hex) {
+  @return url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23#{$hex}' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.4' d='m5.5 8 4.5 4.5L14.5 8'/%3e%3c/svg%3e");
+}
+
+// Headings that take the skin's display font
+$skin-headings: ".page-header__title, .los-panel__title, .los-chart-card__title, .los-dt__title, .los-prefs__title";
+
+// Cards that take the skin's corner radius
+$skin-cards: ".los-panel, .los-card, .los-chart-card, .los-kpi, .los-app-summary";
+
+/* =============================================================================
+   LEDGER GREEN
+   ========================================================================== */
+html[data-skin="ledger"] {
+  --los-font-body:            #{$ledger-sans};
+  --los-font-head:            #{$ledger-serif};
+  --los-radius:               4px;
+
+  --los-body-bg:              #F6F5F1;
+  --los-surface:              #FFFFFF;
+  --los-surface-border:       #E4E1D8;
+  --los-text:                 #1C2321;
+  --los-text-muted:           #6B706C;
+
+  --los-primary:              #0F766E;
+  --los-primary-rgb:          15, 118, 110;
+  --los-primary-soft:         #E3F1EF;
+  --los-primary-hover:        #0B5F58;
+  --los-on-primary:           #FFFFFF;
+
+  --los-header-bg:            #FBFAF7;
+  --los-header-shadow:        0 1px 0 #E4E1D8;
+  --los-select-bg:            #F1EFE8;
+  --los-select-border:        #CFCABD;
+
+  --los-sidebar-bg:           #12332F;
+  --los-sidebar-sub-bg:       rgba(0, 0, 0, .18);
+  --los-sidebar-text:         #F1EFE8;
+  --los-sidebar-text-muted:   #A7C4BE;
+  --los-sidebar-hover:        rgba(255, 255, 255, .08);
+  --los-sidebar-active:       rgba(45, 212, 191, .22);
+
+  --los-footer-bg:            #FBFAF7;
+  --los-footer-text:          #4A5552;
+
+  --los-control-border:       #BDB7A8;
+  --los-placeholder:          #9A9F9B;
+  --los-disabled-bg:          #EEECE6;
+  --los-disabled-border:      #D6D1C4;
+  --los-btn-tertiary-bg:      #D6ECE8;
+  --los-btn-tertiary-hover:   #C2E2DC;
+  --los-panel-head-bg:        #FFFFFF;
+  --los-panel-head-fg:        #1C2321;
+  --los-panel-head-border:    #E4E1D8;
+  --los-table-head-bg:        transparent;
+  --los-table-end-border:     #CFCABD;
+  --los-table-hover:          #F2F7F5;
+  --los-table-stripe:         #FBFAF7;
+}
+
+html[data-skin="ledger"][data-bs-theme="dark"] {
+  --los-body-bg:              #101615;
+  --los-surface:              #18201E;
+  --los-surface-border:       #27322F;
+  --los-text:                 #E7ECE9;
+  --los-text-muted:           #9AA7A2;
+
+  --los-primary:              #2DD4BF;
+  --los-primary-rgb:          45, 212, 191;
+  --los-primary-soft:         #12302C;
+  --los-primary-hover:        #5EEAD4;
+  --los-on-primary:           #04201C;
+
+  --los-header-bg:            #18201E;
+  --los-header-shadow:        0 1px 4px rgba(0, 0, 0, .5);
+  --los-select-bg:            #12302C;
+  --los-select-border:        #2F5A53;
+
+  --los-sidebar-bg:           #0C1211;
+  --los-sidebar-active:       rgba(45, 212, 191, .2);
+
+  --los-footer-bg:            #18201E;
+  --los-footer-text:          #9AA7A2;
+
+  --los-control-border:       #3E4B47;
+  --los-placeholder:          #6E7A76;
+  --los-disabled-bg:          #1F2826;
+  --los-disabled-border:      #2E3A37;
+  --los-btn-tertiary-bg:      #12302C;
+  --los-btn-tertiary-hover:   #174039;
+  --los-panel-head-bg:        #18201E;
+  --los-panel-head-fg:        #E7ECE9;
+  --los-panel-head-border:    #27322F;
+  --los-table-end-border:     #3A4844;
+  --los-table-hover:          #1C2624;
+  --los-table-stripe:         #141B19;
+}
+
+/* =============================================================================
+   INDIGO MODERN
+   ========================================================================== */
+html[data-skin="indigo"] {
+  --los-font-body:            #{$indigo-sans};
+  --los-font-head:            #{$indigo-sans};
+  --los-radius:               14px;
+  --los-shadow:               0 1px 2px rgba(30, 27, 75, .05), 0 6px 20px rgba(30, 27, 75, .06);
+
+  --los-body-bg:              #F5F5FB;
+  --los-surface:              #FFFFFF;
+  --los-surface-border:       #E6E6F0;
+  --los-text:                 #1E1B3A;
+  --los-text-muted:           #6E6B85;
+
+  --los-primary:              #4F46E5;
+  --los-primary-rgb:          79, 70, 229;
+  --los-primary-soft:         #EEEDFD;
+  --los-primary-hover:        #4338CA;
+  --los-on-primary:           #FFFFFF;
+
+  --los-header-bg:            #FFFFFF;
+  --los-header-shadow:        0 1px 0 #E6E6F0, 0 4px 16px rgba(30, 27, 75, .04);
+  --los-select-bg:            #F1F1F8;
+  --los-select-border:        #DCDAF0;
+
+  --los-sidebar-bg:           #1E1B4B;
+  --los-sidebar-sub-bg:       rgba(0, 0, 0, .2);
+  --los-sidebar-text:         #FFFFFF;
+  --los-sidebar-text-muted:   #C7C4F8;
+  --los-sidebar-hover:        rgba(255, 255, 255, .08);
+  --los-sidebar-active:       #4F46E5;
+
+  --los-footer-bg:            #FFFFFF;
+  --los-footer-text:          #4B4867;
+
+  --los-control-fill:         #F1F1F8;
+  --los-control-border:       #DCDAF0;
+  --los-placeholder:          #9C99B5;
+  --los-disabled-bg:          #ECECF3;
+  --los-disabled-border:      transparent;
+  --los-btn-tertiary-bg:      #E4E2FB;
+  --los-btn-tertiary-hover:   #D6D3F9;
+  --los-panel-head-bg:        #FFFFFF;
+  --los-panel-head-fg:        #1E1B3A;
+  --los-panel-head-border:    transparent;
+  --los-table-head-bg:        transparent;
+  --los-table-end-border:     #DCDAF0;
+  --los-table-hover:          #F7F7FC;
+  --los-table-stripe:         #FAFAFD;
+}
+
+html[data-skin="indigo"][data-bs-theme="dark"] {
+  --los-shadow:               0 1px 2px rgba(0, 0, 0, .4);
+
+  --los-body-bg:              #0F0E1A;
+  --los-surface:              #191829;
+  --los-surface-border:       #2C2A45;
+  --los-text:                 #ECEBF7;
+  --los-text-muted:           #A19EBB;
+
+  --los-primary:              #8B85FF;
+  --los-primary-rgb:          139, 133, 255;
+  --los-primary-soft:         #26244A;
+  --los-primary-hover:        #A5A1FF;
+  --los-on-primary:           #0F0E1A;
+
+  --los-header-bg:            #191829;
+  --los-header-shadow:        0 1px 4px rgba(0, 0, 0, .5);
+  --los-select-bg:            #222138;
+  --los-select-border:        #3A3860;
+
+  --los-sidebar-bg:           #0B0A15;
+  --los-sidebar-active:       rgba(139, 133, 255, .32);
+
+  --los-footer-bg:            #191829;
+  --los-footer-text:          #A19EBB;
+
+  --los-control-fill:         #222138;
+  --los-control-border:       #3A3860;
+  --los-placeholder:          #6F6C8C;
+  --los-disabled-bg:          #1E1D30;
+  --los-btn-tertiary-bg:      #26244A;
+  --los-btn-tertiary-hover:   #312E5E;
+  --los-panel-head-bg:        #191829;
+  --los-panel-head-fg:        #ECEBF7;
+  --los-table-end-border:     #3A3860;
+  --los-table-hover:          #201F33;
+  --los-table-stripe:         #1C1B2D;
+}
+
+/* =============================================================================
+   SHARED by ledger + indigo
+   ========================================================================== */
+:where(html[data-skin="ledger"], html[data-skin="indigo"]) {
+  // Fonts
+  body { font-family: var(--los-font-body); }
+  #{$skin-headings} { font-family: var(--los-font-head); }
+
+  // Cards
+  #{$skin-cards} { border-radius: var(--los-radius); }
+  .los-panel--tinted .los-panel__head { border-radius: calc(var(--los-radius) - 1px) calc(var(--los-radius) - 1px) 0 0; }
+
+  // Primary button follows the skin (base uses a fixed classic-blue hover)
+  .los-btn--primary {
+    --los-btn-color:        var(--los-on-primary);
+    --los-btn-hover-bg:     var(--los-primary-hover);
+    --los-btn-hover-border: var(--los-primary-hover);
+  }
+  .btn-primary {
+    --bs-btn-color:               var(--los-on-primary);
+    --bs-btn-hover-color:         var(--los-on-primary);
+    --bs-btn-hover-bg:            var(--los-primary-hover);
+    --bs-btn-hover-border-color:  var(--los-primary-hover);
+    --bs-btn-active-bg:           var(--los-primary-hover);
+    --bs-btn-active-border-color: var(--los-primary-hover);
+  }
+
+  // Dashboard info boxes: white cards with a coloured value pill instead of solid tiles
+  .los-info-box {
+    color: var(--los-text);
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-surface-border);
+    box-shadow: var(--los-shadow, none);
+
+  }
+  a.los-info-box:hover, button.los-info-box:hover { color: var(--los-text); }
+  .los-info-box__value {
+    color: var(--los-info-bg);
+    background-color: color-mix(in srgb, var(--los-info-bg) 13%, transparent);
+  }
+
+  // Fields: label sits ABOVE the control (not notched into the border)
+  .los-field { margin-top: 1.45rem; } // room for the label above (≈1.3 line + .3rem gap)
+  .los-field__label {
+    inset-inline-start: 0;
+    max-width: 100%;
+    padding-inline: 0;
+    line-height: 1.3; // base is 1 (fine on the border) — above the field it clips descenders
+    background: none;
+    transform: translateY(calc(-100% - .3rem));
+  }
+  .los-field:has(.los-field__group) .los-field__label { inset-inline-start: 0; }
+  .los-field:has(.los-field__control:disabled) .los-field__label { background: none; }
+}
+
+// Dark: value pills read better as a lighter tint of the box colour
+:where(html[data-skin="ledger"][data-bs-theme="dark"], html[data-skin="indigo"][data-bs-theme="dark"]) {
+  .los-info-box__value { color: color-mix(in srgb, var(--los-info-bg) 45%, #FFFFFF); }
+}
+
+/* =============================================================================
+   LEDGER GREEN — component character
+   ========================================================================== */
+:where(html[data-skin="ledger"]) {
+  .page-header__title { font-weight: 600; letter-spacing: -.005em; }
+
+  // Panels: white head, serif title, teal rule underneath
+  .los-panel--tinted .los-panel__head { border-bottom: 2px solid var(--los-primary); }
+  .los-panel--tinted .los-panel__title { font-size: .95rem; font-weight: 600; }
+
+  // Buttons: squarer
+  .los-btn:not(.los-btn--icon) { border-radius: 3px; }
+
+  // Fields: small uppercase labels above, crisp corners, underline on focus
+  .los-field__label { font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--los-text); }
+  .los-field__control { border-radius: 2px; }
+  .los-field__control:focus { box-shadow: inset 0 -2px 0 var(--los-primary); }
+  .los-field:where(:not(.los-field--search, .los-field--error)) select.los-field__control:where(:not(:disabled)) { background-image: chevron("0F766E"); }
+
+  // Tables: ruled header
+  .los-table thead th {
+    font-size: .65rem;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--los-text);
+  }
+
+  // Info boxes: coloured rule on the start edge
+  .los-info-box { border-inline-start: 3px solid var(--los-info-bg); border-radius: 3px; }
+}
+
+:where(html[data-skin="ledger"][data-bs-theme="dark"]) {
+  .los-field:where(:not(.los-field--search, .los-field--error)) select.los-field__control:where(:not(:disabled)) { background-image: chevron("2DD4BF"); }
+}
+
+/* =============================================================================
+   INDIGO MODERN — component character
+   ========================================================================== */
+:where(html[data-skin="indigo"]) {
+  .page-header__title { font-weight: 800; letter-spacing: -.015em; }
+  .los-panel__title, .los-chart-card__title, .los-dt__title { font-weight: 700; letter-spacing: -.01em; }
+
+  // Soft cards: shadow instead of a border (light mode)
+  #{$skin-cards} { border-color: transparent; box-shadow: var(--los-shadow); }
+  .los-panel--tinted .los-panel__head { border-bottom-color: transparent; }
+
+  // Secondary buttons: soft fill instead of an outline
+  .los-btn--secondary {
+    --los-btn-bg:       var(--los-primary-soft);
+    --los-btn-border:   var(--los-primary-soft);
+    --los-btn-hover-bg: var(--los-btn-tertiary-hover);
+    --los-btn-hover-border: var(--los-btn-tertiary-hover);
+  }
+
+  // Fields: filled and rounded, glow ring on focus
+  .los-field__label { font-size: .78rem; color: var(--los-text); }
+  .los-field__control {
+    background-color: var(--los-control-fill);
+    border-color: transparent;
+    border-radius: 10px;
+  }
+  .los-field__control:hover:not(:disabled) { border-color: var(--los-control-border); }
+  .los-field__control:focus {
+    background-color: var(--los-surface);
+    border-color: var(--los-primary);
+    box-shadow: 0 0 0 4px var(--los-primary-soft);
+  }
+  .los-field:where(:not(.los-field--search, .los-field--error)) select.los-field__control:where(:not(:disabled)) { background-image: chevron("4F46E5"); }
+
+  // Tables: quiet header
+  .los-table thead th { color: var(--los-text-muted); font-weight: 600; }
+
+  // Info boxes: rounder
+  .los-info-box { border-color: transparent; border-radius: 12px; }
+}
+
+// Dark: keep a hairline border (shadows don't read on dark surfaces)
+:where(html[data-skin="indigo"][data-bs-theme="dark"]) {
+  #{$skin-cards} { border-color: var(--los-surface-border); }
+  .los-info-box { border-color: var(--los-surface-border); }
+  .los-field:where(:not(.los-field--search, .los-field--error)) select.los-field__control:where(:not(:disabled)) { background-image: chevron("8B85FF"); }
+}
+
+/* =============================================================================
+   APPLICATION SUMMARY BAR (fixed gradient per skin; white text on top)
+   ========================================================================== */
+html[data-skin="ledger"] .los-app-summary {
+  --los-app-summary-bg: linear-gradient(100deg, #0F766E 0%, #0B5F58 100%);
+  --los-app-summary-accent: #F2C14E;
+  box-shadow: 0 2px 6px rgba(11, 95, 88, .18);
+}
+html[data-skin="ledger"][data-bs-theme="dark"] .los-app-summary {
+  --los-app-summary-bg: linear-gradient(100deg, #115E57 0%, #0B3F3A 100%);
+}
+html[data-skin="indigo"] .los-app-summary {
+  --los-app-summary-bg: linear-gradient(100deg, #4F46E5 0%, #3730A3 100%);
+  --los-app-summary-accent: #FFB4A8;
+}
+html[data-skin="indigo"][data-bs-theme="dark"] .los-app-summary {
+  --los-app-summary-bg: linear-gradient(100deg, #3F3A9E 0%, #2E2A78 100%);
+}

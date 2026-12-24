@@ -1,0 +1,467 @@
+// =============================================================================
+// COMPONENT / KIYA AI SPOTLIGHT  (.los-spotlight, SF-124 / SF-125)
+// Global search overlay (markup: js/shell.js spotlight(), behaviour: js/app.js
+// Search). A centred pill over a dimmed, blurred page; once the user types it
+// grows into a panel: suggestion chips, the answer, results and a preview.
+// =============================================================================
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+// Page behind the open overlay does not scroll
+html.los-spotlight-open { overflow: hidden; }
+
+.los-spotlight {
+  // Density: field height and row padding
+  --sp-bar-h: 3.6rem;
+  --sp-row-y: .5rem;
+
+  position: fixed;
+  inset: 0;
+  z-index: $los-z-header + 35;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 1rem 1rem;
+
+  &[hidden] { display: none; }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(15, 23, 42, .4);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity .15s ease;
+  }
+
+  &__box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(760px, 100%);
+    max-height: calc(100vh - 12vh - 1rem);
+    overflow: hidden;
+    color: var(--los-text);
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-surface-border);
+    border-radius: calc(var(--sp-bar-h) / 2);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .28), 0 2px 6px rgba(15, 23, 42, .12);
+    opacity: 0;
+    transform: translateY(-8px) scale(.98);
+    transition: opacity .15s ease, transform .15s ease, border-radius .15s ease;
+  }
+
+  &.is-open &__backdrop { opacity: 1; }
+  &.is-open &__box { opacity: 1; transform: none; }
+
+  // Panel open: a rounded rectangle instead of a pill
+  &.has-body &__box { border-radius: 22px; }
+
+  // ---- Field row -------------------------------------------------------------
+  &__bar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .75rem;
+    min-height: var(--sp-bar-h);
+    padding-inline: 1.35rem 1rem;
+  }
+
+  &__glass {
+    flex-shrink: 0;
+    font-size: var(--los-icon-lg);
+    color: var(--los-text-muted);
+  }
+
+  // Field + typing hint laid over it while the field is empty
+  &__field {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &__input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    font-size: 1.35rem;
+    color: var(--los-text);
+    background: transparent;
+    border: 0;
+    outline: 0;
+
+    &::placeholder { color: var(--los-text-muted); opacity: .8; }
+  }
+
+  &__field.is-hinting &__input::placeholder { color: transparent; }
+
+  &__hint {
+    position: absolute;
+    inset-inline: 0;
+    overflow: hidden;
+    font-size: 1.35rem;
+    color: var(--los-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+
+    &[hidden] { display: none; }
+  }
+
+  // "Esc" key: closes the overlay (touch sizes use the close button instead)
+  &__esc {
+    flex-shrink: 0;
+    padding: 0;
+    line-height: 1;
+    background: transparent;
+    border: 0;
+
+    kbd {
+      display: inline-block;
+      padding: .15rem .4rem;
+      font-family: inherit;
+      font-size: .7rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--los-text-muted);
+      background-color: var(--los-surface);
+      border: 1px solid var(--los-surface-border);
+      border-radius: 4px;
+      box-shadow: none;
+    }
+
+    &:hover kbd,
+    &:focus-visible kbd { color: var(--los-text); background-color: var(--los-primary-soft); }
+    &:focus-visible { outline: 0; }
+  }
+
+  &__logo {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+
+  // Touch close (desktop: Esc or the backdrop)
+  &__close {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--los-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+
+    .los-icon { font-size: var(--los-icon-sm); }
+    &:hover, &:focus-visible { color: var(--los-text); background-color: var(--los-primary-soft); }
+  }
+
+  // ---- Body ------------------------------------------------------------------
+  &__body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-top: 1px solid var(--los-surface-border);
+  }
+
+  &__chips {
+    display: flex;
+    flex-shrink: 0;
+    gap: .4rem;
+    padding: .65rem 1rem;
+    overflow-x: auto;
+    scrollbar-width: none; // scrolls (touch / shift + wheel) without a bar, like the reference
+
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  &__chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .75rem;
+    font-size: .8rem;
+    white-space: nowrap;
+    color: var(--los-text);
+    background-color: rgba(var(--los-primary-rgb), .06);
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    .los-icon { font-size: var(--los-icon-2xs); color: var(--los-text-muted); }
+
+    &:hover, &:focus-visible {
+      color: var(--los-primary);
+      background-color: var(--los-primary-soft);
+      border-color: rgba(var(--los-primary-rgb), .3);
+      outline: 0;
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  &__results {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: .25rem .6rem .6rem;
+    overflow-y: auto;
+    @include thin-scrollbar(rgba(var(--los-primary-rgb), .25));
+  }
+
+  // ---- Answer (question rules, SF-125) ----------------------------------------
+  &__answer {
+    display: flex;
+    gap: .85rem;
+    margin: .4rem .2rem .5rem;
+    padding: .85rem 1rem;
+    background: linear-gradient(135deg, rgba(var(--los-primary-rgb), .1), rgba(var(--los-primary-rgb), .02));
+    border: 1px solid rgba(var(--los-primary-rgb), .2);
+    border-radius: 14px;
+
+    &[hidden] { display: none; }
+  }
+
+  &__answer-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--los-primary), #8b5cf6);
+    border-radius: 12px;
+
+    .los-icon { font-size: var(--los-icon-lg); }
+  }
+
+  &__answer-text { min-width: 0; }
+
+  &__answer-label {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--los-primary);
+  }
+
+  &__answer-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__answer-title { font-size: .85rem; }
+
+  &__answer-note {
+    margin-top: .15rem;
+    font-size: .72rem;
+    color: var(--los-text-muted);
+  }
+
+  // ---- Result rows -----------------------------------------------------------
+  &__group {
+    padding: .6rem .65rem .25rem;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--los-text-muted);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: var(--sp-row-y) .65rem;
+    cursor: pointer;
+    border-radius: 12px;
+
+    mark {
+      padding: 0;
+      color: inherit;
+      background-color: rgba(var(--los-primary-rgb), .18);
+      border-radius: 2px;
+    }
+
+    &.is-active { background-color: var(--los-primary-soft); }
+  }
+
+  &__ico {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    color: var(--los-primary);
+    background-color: rgba(var(--los-primary-rgb), .1);
+    border-radius: 9px;
+
+    .los-icon { font-size: var(--los-icon-md); }
+
+    &--lead { color: #0d9488; background-color: rgba(13, 148, 136, .12); }
+    &--screen { color: var(--los-text-muted); background-color: rgba(127, 127, 127, .12); }
+  }
+
+  &__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: .95rem;
+    @include truncate;
+  }
+
+  &__meta {
+    font-size: .78rem;
+    color: var(--los-text-muted);
+    @include truncate;
+  }
+
+  &__go {
+    flex-shrink: 0;
+    color: var(--los-text-muted);
+
+    .los-icon { font-size: var(--los-icon-sm); }
+  }
+
+  [dir="rtl"] &__go .los-icon { transform: scaleX(-1); }
+
+  // Best match: larger, like the top hit in the reference
+  &__item--top {
+    gap: 1rem;
+    padding-block: calc(var(--sp-row-y) + .35rem);
+
+    .los-spotlight__ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+
+      .los-icon { font-size: var(--los-icon-xl); }
+    }
+
+    .los-spotlight__title { font-size: 1.1rem; }
+  }
+
+  &__empty {
+    padding: 1.5rem 1rem;
+    font-size: .85rem;
+    text-align: center;
+    color: var(--los-text-muted);
+  }
+
+  // ---- Preview (application / lead) ------------------------------------------
+  &__preview {
+    display: flex;
+    flex: 0 0 280px;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1rem;
+    overflow-y: auto;
+    border-inline-start: 1px solid var(--los-surface-border);
+
+    &[hidden] { display: none; }
+  }
+
+  &__pv-head {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  &__pv-titles {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__pv-type {
+    font-size: .72rem;
+    color: var(--los-text-muted);
+  }
+
+  &__pv-name {
+    font-size: 1rem;
+    font-weight: 700;
+    @include truncate;
+  }
+
+  &__pv-facts {
+    display: grid;
+    gap: .45rem;
+    margin: 0;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: .75rem;
+      font-size: .8rem;
+    }
+
+    dt { font-weight: 400; color: var(--los-text-muted); }
+    dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
+  }
+
+  &__open { align-self: flex-start; }
+
+  &__foot {
+    flex-shrink: 0;
+    padding: .4rem 1rem;
+    font-size: .7rem;
+    color: var(--los-text-muted);
+    border-top: 1px solid var(--los-surface-border);
+  }
+
+  // ---- Phone: full width at the top, preview under the list --------------------
+  @media (max-width: 767.98px) {
+    --sp-bar-h: 3.1rem;
+    padding: .75rem .5rem;
+
+    &__box { max-height: calc(100vh - 1.5rem); }
+    &__input,
+    &__hint { font-size: 1.05rem; }
+    &__logo,
+    &__esc { display: none; }
+    &__close { display: inline-flex; }
+    &__foot { display: none; }
+
+    &__main { flex-direction: column; overflow-y: auto; }
+    &__results { flex: 0 0 auto; overflow: visible; }
+    &__preview {
+      flex: 0 0 auto;
+      overflow: visible;
+      border-inline-start: 0;
+      border-top: 1px solid var(--los-surface-border);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__backdrop, &__box { transition: none; }
+  }
+}
+
+// Density
+[data-density="compact"] .los-spotlight { --sp-bar-h: 3.2rem; --sp-row-y: .35rem; }
+[data-density="spacious"] .los-spotlight { --sp-bar-h: 4rem; --sp-row-y: .7rem; }
+
+// Dark: deeper shadow, lighter chips
+[data-bs-theme="dark"] .los-spotlight {
+  &__backdrop { background-color: rgba(0, 0, 0, .55); }
+  &__box { box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+  &__chip { background-color: rgba(255, 255, 255, .06); }
+}

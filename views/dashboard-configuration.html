@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="dc.pageTitle">Dashboard Configuration · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body data-page="dashboard-configuration" data-active-menu="misc.dashboardConfig">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <h1 class="visually-hidden" data-i18n="nav.misc.dashboardConfig">Dashboard Configuration</h1>
+      <!-- Breadcrumb: shown under the page name (js/components/greeting.js) -->
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+          <li class="breadcrumb-item" data-i18n="nav.misc">Miscellaneous</li>
+          <li class="breadcrumb-item active" aria-current="page" data-i18n="nav.misc.dashboardConfig">Dashboard Configuration</li>
+        </ol>
+      </nav>
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: InfoBox strip (system summary)                         -->
+      <!-- =============================================================== -->
+      <section class="dash-summary" aria-labelledby="dcSummaryTitle">
+        <h2 class="visually-hidden" id="dcSummaryTitle" data-i18n="dash.summary">Summary</h2>
+
+        <div class="los-info-box los-info-box--primary">
+          <span class="los-info-box__label" data-i18n="dc.activeUsers">Active Users</span>
+          <span class="los-info-box__value" data-summary="activeUsers">50</span>
+        </div>
+        <div class="los-info-box los-info-box--success">
+          <span class="los-info-box__label" data-i18n="dc.currentLogins">Current Logins</span>
+          <span class="los-info-box__value" data-summary="currentLogins">01</span>
+        </div>
+        <div class="los-info-box los-info-box--warning">
+          <span class="los-info-box__label" data-i18n="dc.totalBranches">Total Branches</span>
+          <span class="los-info-box__value" data-summary="branches">810</span>
+        </div>
+        <div class="los-info-box los-info-box--info">
+          <span class="los-info-box__label" data-i18n="dc.activeProducts">Total Active Products</span>
+          <span class="los-info-box__value" data-summary="products">71</span>
+        </div>
+        <div class="los-info-box los-info-box--danger">
+          <span class="los-info-box__label" data-i18n="dc.activeSchemes">Active Schemes</span>
+          <span class="los-info-box__value" data-summary="schemes">556</span>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- Toolbar: collapse + customize + team viewer                       -->
+      <!-- =============================================================== -->
+      <div class="dash-toolbar">
+        <button type="button" class="dash-link dash-link--collapse" id="dcCollapseBtn" data-bs-toggle="collapse"
+          data-bs-target="#dcCharts" aria-expanded="true" aria-controls="dcCharts">
+          <span data-i18n="dash.collapse">Collapse</span>
+          <span class="los-icon dash-link__chevron" data-icon="expand_more" aria-hidden="true"></span>
+        </button>
+
+        <div class="dash-toolbar__actions">
+          <button type="button" class="dash-link" data-bs-toggle="modal" data-bs-target="#dcCustomizeModal">
+            <span class="los-icon" data-icon="settings" aria-hidden="true"></span>
+            <span data-i18n="dash.customize">Customize Dashboard</span>
+          </button>
+          <div class="dropdown">
+            <button type="button" class="dash-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="los-icon" data-icon="groups" aria-hidden="true"></span>
+              <span data-i18n="dash.teamViewer">Team Viewer</span>
+              <span class="los-icon dash-link__chevron" data-icon="expand_more" aria-hidden="true"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dash-team-menu" id="dcTeamMenu">
+              <li><a class="dropdown-item" href="#" data-scope="all" data-i18n="dc.team.all">All</a></li>
+              <li><a class="dropdown-item" href="#" data-scope="user1" data-i18n="dc.team.user1">User 1</a></li>
+              <li><a class="dropdown-item" href="#" data-scope="user2" data-i18n="dc.team.user2">User 2</a></li>
+              <li><a class="dropdown-item" href="#" data-scope="creditOfficer" data-i18n="dc.team.creditOfficer">Credit
+                  Officer 1</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: ChartCard grid (Chart.js — js/components/charts.js)    -->
+      <!-- =============================================================== -->
+      <div class="collapse show" id="dcCharts">
+        <div class="los-chart-grid">
+
+          <article class="los-chart-card" data-widget="schemeExpiry">
+            <h2 class="los-chart-card__title" data-i18n="dc.chart.schemeExpiry">Schemes Expiry Status (Days)</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartSchemeExpiry"></canvas></div>
+            <div class="los-chart-legend" data-legend-for="chartSchemeExpiry"></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="recordSummary">
+            <h2 class="los-chart-card__title" data-i18n="dc.chart.recordSummary">Record Creation Summary - YTD</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartRecordSummary"></canvas></div>
+            <div class="los-chart-legend" data-legend-for="chartRecordSummary"></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="reportBucket">
+            <h2 class="los-chart-card__title" data-i18n="dc.chart.reportBucket">Report Bucket Status - T-1</h2>
+            <div class="los-chart-card__canvas">
+              <canvas id="chartReportBucket"></canvas>
+              <div class="los-chart-card__center" aria-hidden="true">
+                <strong id="dcReportTotal">500</strong>
+                <span data-i18n="dc.reports">Reports</span>
+              </div>
+            </div>
+            <div class="los-chart-legend" data-legend-for="chartReportBucket"></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="eodTime">
+            <h2 class="los-chart-card__title" data-i18n="dc.chart.eodTime">EOD Process Time</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartEodTime"></canvas></div>
+          </article>
+
+          <article class="los-chart-card" data-widget="notifications">
+            <h2 class="los-chart-card__title" data-i18n="dc.chart.notifications">Notification Summary - T-1</h2>
+            <div class="los-chart-card__canvas"><canvas id="chartNotifications"></canvas></div>
+            <div class="los-chart-legend" data-legend-for="chartNotifications"></div>
+          </article>
+
+        </div>
+      </div>
+      <!-- /#dcCharts — only the charts collapse; the request list below stays visible -->
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: Datatable — configuration requests                     -->
+      <!-- =============================================================== -->
+      <section class="dash-worklist" aria-labelledby="dcRequestsTitle">
+        <h2 class="visually-hidden" id="dcRequestsTitle" data-i18n="dc.requests">Configuration Requests</h2>
+        <!-- Rendered by js/components/datatable.js -->
+        <div id="dcRequestTable"></div>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- Customize Dashboard -->
+  <div class="modal fade" id="dcCustomizeModal" tabindex="-1" aria-labelledby="dcCustomizeTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dcCustomizeTitle" data-i18n="dash.customize">Customize Dashboard</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-body-secondary mb-3" data-i18n="dash.customizeHint">Choose the widgets to show on your
+            dashboard.</p>
+          <div class="d-grid gap-2" id="dcCustomizeList">
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="schemeExpiry" checked><span class="los-switch__track"></span><span
+                data-i18n="dc.chart.schemeExpiry">Schemes Expiry Status (Days)</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="recordSummary" checked><span class="los-switch__track"></span><span
+                data-i18n="dc.chart.recordSummary">Record Creation Summary - YTD</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="reportBucket" checked><span class="los-switch__track"></span><span
+                data-i18n="dc.chart.reportBucket">Report Bucket Status - T-1</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="eodTime" checked><span class="los-switch__track"></span><span
+                data-i18n="dc.chart.eodTime">EOD Process Time</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="notifications" checked><span class="los-switch__track"></span><span
+                data-i18n="dc.chart.notifications">Notification Summary - T-1</span></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="los-btn-group">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="dcCustomizeReset"
+              data-i18n="dash.reset">Show all</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal"
+              data-i18n="dash.done">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Lead / application data (global search; summary bar on application pages) -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/charts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/dashboard-configuration-page.js"></script>
+</body>
+
+</html>

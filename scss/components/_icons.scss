@@ -1,0 +1,93 @@
+// =============================================================================
+// ICONS (SF-133): Google Material Symbols Rounded, one family app-wide
+//
+//   <span class="los-icon" data-icon="home" aria-hidden="true"></span>
+//   <span class="los-icon los-icon--sm los-icon--success los-icon--filled" data-icon="check_circle" aria-hidden="true"></span>
+//   JS: LOS.icon("delete", { size: "sm", tone: "danger" })   (js/icons.js)
+//
+// The glyph comes from data-icon (::before), so icon names are never text
+// content. The box is 1em square: set the size with a size class or with
+// font-size / --los-icon-size on the icon or any ancestor. Colour is
+// currentColor. The font request (weights, fill axis, glyph subset) is built
+// in js/icons.js.
+//
+// Size scale (use by context, not by taste):
+//   2xs 14 dense inline (trend arrows, chips) · xs 16 table / small buttons ·
+//   sm 18 buttons, menus, fields · md 20 default UI · lg 24 header, nav ·
+//   xl 28 · 2xl 32 · feature 40 · hero 48 (empty states, confirm dialogs)
+// =============================================================================
+
+:root {
+  --los-icon-2xs:     14px;
+  --los-icon-xs:      16px;
+  --los-icon-sm:      18px;
+  --los-icon-md:      20px;
+  --los-icon-lg:      24px;
+  --los-icon-xl:      28px;
+  --los-icon-2xl:     32px;
+  --los-icon-feature: 40px;
+  --los-icon-hero:    48px;
+}
+
+.los-icon {
+  --los-icon-fill: 0;
+  --los-icon-wght: 400;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  overflow: hidden; // a glyph that has not loaded yet never pushes the layout
+  font-family: "Material Symbols Rounded";
+  font-size: var(--los-icon-size, var(--los-icon-md));
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  vertical-align: middle;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" var(--los-icon-fill), "wght" var(--los-icon-wght), "GRAD" 0, "opsz" 24;
+  user-select: none;
+  pointer-events: none;
+
+  &::before { content: attr(data-icon); }
+
+  // Sizes
+  &--2xs     { font-size: var(--los-icon-2xs); }
+  &--xs      { font-size: var(--los-icon-xs); }
+  &--sm      { font-size: var(--los-icon-sm); }
+  &--md      { font-size: var(--los-icon-md); }
+  &--lg      { font-size: var(--los-icon-lg); }
+  &--xl      { font-size: var(--los-icon-xl); }
+  &--2xl     { font-size: var(--los-icon-2xl); }
+  &--feature { font-size: var(--los-icon-feature); }
+  &--hero    { font-size: var(--los-icon-hero); }
+
+  // Small sizes read better with the 20px optical size
+  &--2xs, &--xs, &--sm { font-variation-settings: "FILL" var(--los-icon-fill), "wght" var(--los-icon-wght), "GRAD" 0, "opsz" 20; }
+
+  // Filled: active navigation, selected states, status marks
+  &--filled, &.is-active { --los-icon-fill: 1; }
+
+  // Tones (semantic colours from the theme; follow light / dark and skins)
+  &--primary { color: var(--los-primary); }
+  &--success { color: var(--los-success-text); }
+  &--warning { color: var(--los-warning-text); }
+  &--danger  { color: var(--los-danger-text); }
+  &--info    { color: var(--los-primary); }
+  &--muted   { color: var(--los-text-muted); }
+  &--inverse { color: #FFFFFF; }
+
+  &.is-disabled { color: var(--los-disabled-text); }
+}
+
+// Disabled controls dim their icons with the label
+:disabled > .los-icon,
+[aria-disabled="true"] > .los-icon { opacity: .55; }

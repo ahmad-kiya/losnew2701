@@ -1,0 +1,136 @@
+// =============================================================================
+// COMPONENT / AG GRID (inside .los-dt)
+//
+//   .los-dt__grid       AG Grid Community host rendered by js/components/datatable.js
+//                       Look: AG Grid's default Quartz theme, unchanged (light /
+//                       dark follows the app). Only the row and cell states the
+//                       pages set (rowClass / cellClass) are styled here.
+//   .ag-row.is-clickable / .is-selected / .is-exception    row states (rowClass)
+//   .ag-cell.is-alert                                     cell state (cellClass)
+//   .is-highlight                                         tinted column (column option highlight)
+//   .los-dt__clamp                                        text cut after n lines (column option wrap: n)
+// =============================================================================
+
+.los-dt__grid {
+  .ag-row.is-clickable { cursor: pointer; }
+  .ag-row.is-selected { background-color: var(--los-primary-soft); }
+
+  // Row flagged by the exception rules (reports, dedupe blacklist)
+  .ag-row.is-exception {
+    background-color: rgba(220, 38, 38, .07);
+    box-shadow: inset 3px 0 0 var(--los-danger-text);
+  }
+
+  .ag-cell.is-alert { color: var(--los-danger-text); }
+
+  // Centred column (column option center: true)
+  .ag-cell.is-center { text-align: center; }
+  .ag-header-cell.is-center .ag-header-cell-label { justify-content: center; }
+
+  // Highlighted column (column option highlight: true)
+  .ag-header-cell.is-highlight,
+  .ag-cell.is-highlight {
+    font-weight: 600;
+    color: var(--los-primary);
+    background-color: var(--los-primary-soft);
+  }
+
+  // Wrapped column (column option wrap: n): up to n lines, then "…"
+  .ag-cell-wrap-text { word-break: normal; }
+
+  .los-dt__clamp {
+    display: -webkit-box;
+    // Spacing as a border, not padding: overflow is clipped at the padding
+    // edge, so padding would show the top of the next line under the "…"
+    border-block: .45rem solid transparent;
+    overflow: hidden;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--los-clamp, 3);
+    line-clamp: var(--los-clamp, 3);
+  }
+}
+
+// Full text of a cut cell (js/components/datatable.js, showClampPopover)
+// Also used for cut field hints (.los-field__helper, js/components/ui.js)
+.los-dt-popover {
+  --bs-popover-max-width: min(420px, calc(100vw - 2rem));
+  --bs-popover-font-size: .8125rem;
+  --bs-popover-bg: var(--los-surface);
+  --bs-popover-border-color: var(--los-surface-border);
+  --bs-popover-body-color: var(--los-text);
+  --bs-popover-body-padding-y: .6rem;
+  --bs-popover-body-padding-x: .8rem;
+  white-space: pre-line;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .16);
+}
+
+[dir=rtl] .los-dt__grid .ag-row.is-exception { box-shadow: inset -3px 0 0 var(--los-danger-text); }
+
+// No rows: hide the empty grid body, show the LOS empty line instead
+.los-dt.is-empty .los-dt__grid .ag-body { display: none; }
+.los-dt__empty { display: block; }
+.los-dt__empty[hidden] { display: none; }
+
+// ------------------------------------------------------------ Column menu
+// ⋮ in every header (js/components/datatable.js); AG Grid's own column menu is
+// Enterprise-only. Always visible, stronger on hover / while open.
+.los-col-menu-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-inline-start: .25rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  opacity: .6;
+  cursor: pointer;
+
+  .los-icon { font-size: var(--los-icon-2xs); }
+
+  &:hover,
+  &[aria-expanded="true"] { opacity: 1; background-color: rgba(127, 127, 127, .16); }
+  &:focus-visible { opacity: 1; outline: 2px solid var(--los-primary); outline-offset: 1px; }
+}
+
+// The menu: a Bootstrap .dropdown-menu placed under the button (position: fixed)
+.los-col-menu {
+  z-index: 1080;
+  min-width: 12rem;
+  font-size: .8125rem;
+
+  .dropdown-item.is-active { font-weight: 600; color: var(--los-primary); }
+}
+
+// ---------------------------------------------------------------- Editing
+// Editable cells (data-entry tables only; rows that open a record never edit, SF-64)
+.los-dt__grid .ag-cell.is-editable { cursor: text; }
+
+// ---------------------------------------------------------------- Flag
+// Follow-up flag in a cell (Inbox, SF-63): outline = not flagged, filled = flagged
+.los-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--los-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+
+  .los-icon { font-size: var(--los-icon-xs); }
+
+  &:hover { color: var(--los-text); background-color: var(--los-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 1px; }
+  &[aria-pressed="true"] { color: var(--los-danger); }
+}

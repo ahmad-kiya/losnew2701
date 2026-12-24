@@ -1,0 +1,121 @@
+// =============================================================================
+// BASE / THEME
+// Runtime design tokens as CSS custom properties.
+// Toggled via <html data-bs-theme="light|dark"> (Bootstrap 5.3 colour modes).
+// Components must consume var(--los-*) only, never raw hex values.
+// =============================================================================
+@use "../abstracts/variables" as *;
+
+:root,
+[data-bs-theme="light"] {
+  // Layout
+  --los-header-h:               #{$los-header-height};
+  --los-sidebar-w-collapsed:    #{$los-sidebar-width-collapsed};
+  --los-sidebar-w-expanded:     #{$los-sidebar-width-expanded};
+  --los-sidebar-w:              var(--los-sidebar-w-collapsed);
+  --los-transition:             #{$los-transition-speed} #{$los-transition-ease};
+
+  // Surfaces
+  --los-body-bg:                #{$los-gray-100};
+  --los-surface:                #FFFFFF;
+  --los-surface-border:         #E3E8EF;
+  --los-text:                   #{$los-gray-900};
+  --los-text-muted:             #{$los-gray-500};
+
+  // Brand
+  --los-primary:                #{$los-primary};
+  --los-primary-rgb:            0, 99, 186;
+  --los-primary-soft:           #{$los-primary-soft};
+
+  // Header
+  --los-header-bg:              #FFFFFF;
+  --los-header-shadow:          0 1px 4px rgba(16, 24, 40, .08);
+  --los-header-icon-filter:     none;
+  --los-select-bg:              #{$los-primary-soft};
+  --los-select-border:          #7FB3E0;
+
+  // Sidebar
+  --los-sidebar-bg:             #{$los-primary};
+  --los-sidebar-sub-bg:         rgba(0, 0, 0, .12);
+  --los-sidebar-text:           #FFFFFF;
+  --los-sidebar-text-muted:     #{$los-primary-light};
+  --los-sidebar-hover:          rgba(255, 255, 255, .12);
+  --los-sidebar-active:         rgba(255, 255, 255, .22);
+
+  // Footer
+  --los-footer-bg:              #FFFFFF;
+  --los-footer-text:            #{$los-gray-700};
+
+  // Controls & component tokens
+  --los-control-border:         #9DA3AF;
+  --los-placeholder:            #9DA3AF;
+  --los-disabled-bg:            #E5E5E5;
+  --los-disabled-border:        #C4C4C4;
+  --los-disabled-text:          #8E939C;
+  --los-switch-off:             #B5B5B5;
+  --los-btn-tertiary-bg:        #CFE2F3;
+  --los-btn-tertiary-hover:     #B7D3EE;
+  --los-danger:                 #C8161D;
+  --los-danger-text:            #DC2626;
+  --los-success-text:           #16A34A;
+  --los-warning-text:           #B45309;
+  --los-panel-head-bg:          #E8F1FB; // tinted panel header strip
+  --los-panel-head-fg:          #0B4F94;
+  --los-panel-head-border:      #D3E3F5;
+  --los-table-head-bg:          #F1F1F1;
+  --los-table-end-border:       #C9CDD3;
+  --los-table-hover:            #F6F9FC;
+  --los-table-stripe:           #FAFBFC;
+}
+
+[data-bs-theme="dark"] {
+  --los-body-bg:                #12161D;
+  --los-surface:                #1B212B;
+  --los-surface-border:         #2A3240;
+  --los-text:                   #E5E9F0;
+  --los-text-muted:             #9AA3B2;
+
+  --los-primary:                #4DA3F0;
+  --los-primary-rgb:            77, 163, 240;
+  --los-primary-soft:           #1D2A3A;
+
+  --los-header-bg:              #1B212B;
+  --los-header-shadow:          0 1px 4px rgba(0, 0, 0, .5);
+  // Brightens the brand-blue SVG <img> icons so they read on dark surfaces
+  --los-header-icon-filter:     brightness(1.9) saturate(.85);
+  --los-select-bg:              #1D2A3A;
+  --los-select-border:          #33506F;
+
+  --los-sidebar-bg:             #0F2742;
+  --los-sidebar-sub-bg:         rgba(0, 0, 0, .25);
+  --los-sidebar-hover:          rgba(255, 255, 255, .08);
+  --los-sidebar-active:         rgba(77, 163, 240, .28);
+
+  --los-footer-bg:              #1B212B;
+  --los-footer-text:            #9AA3B2;
+
+  --los-control-border:         #4A5466;
+  --los-placeholder:            #6B7385;
+  --los-disabled-bg:            #262D38;
+  --los-disabled-border:        #353E4C;
+  --los-disabled-text:          #6B7385;
+  --los-switch-off:             #4A5466;
+  --los-btn-tertiary-bg:        #1F3550;
+  --los-btn-tertiary-hover:     #284466;
+  --los-danger:                 #DC2626;
+  --los-danger-text:            #F87171;
+  --los-success-text:           #4ADE80;
+  --los-warning-text:           #FBBF24;
+  --los-panel-head-bg:          #1F3550;
+  --los-panel-head-fg:          #FFFFFF;
+  --los-panel-head-border:      #1F3550;
+  --los-table-head-bg:          #222A36;
+  --los-table-end-border:       #3A4454;
+  --los-table-hover:            #212936;
+  --los-table-stripe:           #1E2530;
+}
+
+// Sidebar width follows the expanded state (desktop only; set on <html>)
+@media (min-width: $los-sidebar-breakpoint) {
+  html.is-sidebar-expanded { --los-sidebar-w: var(--los-sidebar-w-expanded); }
+}

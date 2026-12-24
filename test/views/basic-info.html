@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="bi.pageTitle">Basic Details · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: restore theme / direction / sidebar state (keep identical on every page) -->
+  <script>
+    (function () {
+      var ls = window.localStorage, root = document.documentElement;
+      var theme = ls.getItem("los.theme") ||
+        (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      var lang = ls.getItem("los.lang") || "en";
+      root.setAttribute("data-bs-theme", theme);
+      root.setAttribute("lang", lang);
+      root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+      if (lang === "ar") {
+        var bs = document.getElementById("bootstrapCss");
+        bs.href = bs.getAttribute("data-href-rtl");
+      }
+      if (ls.getItem("los.sidebarExpanded") === "1") root.classList.add("is-sidebar-expanded");
+    })();
+  </script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- COMPONENT: Application summary + stage progress (rendered from LOS_APPLICATION, js/components/application.js) -->
+      <section class="los-app-summary" data-los-app-summary></section>
+
+      <!-- COMPONENT: Application section menu (rendered from LOS_APP_NAV, js/components/application.js) -->
+      <nav class="los-app-nav" data-los-app-nav data-active="basic"
+           data-i18n-attr="aria-label:app.sections" aria-label="Application sections"></nav>
+
+      <!-- =============================================================== -->
+      <!-- Basic details form                                                -->
+      <!-- =============================================================== -->
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div class="d-flex align-items-center gap-3">
+            <!-- COMPONENT: Section nav toggle (form-sections.js) — the left step list starts hidden -->
+            <button type="button" class="los-section-nav-toggle" data-los-section-nav-toggle
+                    aria-controls="biSectionNav" aria-expanded="false"
+                    data-i18n-attr="aria-label:fm.sections;title:fm.sections" aria-label="Sections" title="Sections">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 5.5l4.5 4.5L8 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page" data-i18n="app.nav.basic">Basic Details</li>
+              </ol>
+            </nav>
+            <!-- Title hidden visually; the breadcrumb carries it -->
+            <h1 class="visually-hidden" data-i18n="app.nav.basic">Basic Details</h1>
+          </div>
+          <div class="page-header__actions">
+            <!-- Checks run on saved data: enabled after the first successful Save -->
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="biQuickInfo" disabled data-i18n="bi.quickInfo">Quick Info</button>
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="biEligibility" disabled data-i18n="bi.eligibility">Eligibility</button>
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="biAml" disabled data-i18n="bi.aml">AML Check</button>
+            <!-- COMPONENT: page-level Collapse / Expand All (form-sections.js); form= scopes it to #biForm -->
+            <button type="button" class="los-panels-toggle" data-los-panels-toggle form="biForm" aria-expanded="true">
+              <span data-i18n="fm.collapseAll">Collapse All</span>
+              <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <a href="dashboard.html" class="los-btn los-btn--secondary los-btn--sm los-btn--icon" data-bs-toggle="tooltip"
+               data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+              <img class="los-btn__icon los-icon--directional" src="../assets/images/svg/left.svg" alt="">
+            </a>
+            <button type="submit" class="los-btn los-btn--primary los-btn--sm los-btn--icon" form="biForm" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pd.save;aria-label:pd.save" data-bs-title="Save" aria-label="Save">
+              <img class="los-btn__icon" src="../assets/images/svg/check.svg" alt="">
+            </button>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pm.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <img src="../assets/images/svg/quest-help.svg" alt="">
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <form id="biForm" novalidate>
+
+          <!-- COMPONENT: Section nav (sticky jump links → collapsible panels) -->
+          <div class="los-section-layout is-nav-hidden">
+            <nav class="los-section-nav" id="biSectionNav" data-los-section-nav data-i18n-attr="aria-label:fm.sections" aria-label="Sections">
+              <ul class="los-section-nav__list">
+                <li><a class="los-section-nav__link is-active" href="#biPersonal" aria-current="true" data-i18n="pi.title">Personal Details</a></li>
+                <li><a class="los-section-nav__link" href="#biEmployment" data-i18n="bi.sec.employment">Employment Details</a></li>
+                <li><a class="los-section-nav__link" href="#biIdentification" data-i18n="bi.sec.identification">Identification Details</a></li>
+                <li><a class="los-section-nav__link" href="#biContact" data-i18n="bi.sec.contact">Contact Details</a></li>
+                <li><a class="los-section-nav__link" href="#biProduct" data-i18n="bi.sec.product">Product Information</a></li>
+                <li><a class="los-section-nav__link" href="#biReferral" data-i18n="bi.sec.referral">Referral Source</a></li>
+              </ul>
+            </nav>
+
+            <div class="los-section-layout__body">
+
+              <!-- ======================================================= Personal -->
+              <section id="biPersonal" class="los-panel los-panel--tinted mb-2" aria-labelledby="biPersonalTitle">
+                <header class="los-panel__head">
+                  <h2 class="los-panel__title" id="biPersonalTitle" data-i18n="pi.title">Personal Details</h2>
+                  <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#biPersonalBody" aria-expanded="true" aria-controls="biPersonalBody">
+                    <span data-i18n="pd.hide">Hide</span>
+                    <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="collapse show" id="biPersonalBody">
+                  <div class="los-panel__body">
+                    <div class="row gx-4">
+                      <!-- COMPONENT: Customer photo -->
+                      <div class="col-md-4 col-xl-3">
+                        <div class="los-photo">
+                          <div class="los-photo__avatar" id="biAvatar"><span id="biInitials" aria-hidden="true" hidden>PN</span><img src="../assets/images/icons/user3.png" alt="Priya Nair"></div>
+                          <button type="button" class="los-btn los-btn--secondary los-btn--sm" data-bs-toggle="modal" data-bs-target="#biPhotoModal" data-i18n="bi.photo">Upload / Capture Photo</button>
+                        </div>
+                      </div>
+
+                      <div class="col-md-8 col-xl-9">
+                        <div class="row gx-4">
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biApplicantType"><span data-i18n="bi.applicantType">Applicant Type</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="biApplicantType" name="applicantType" disabled>
+                                <option value="individual" data-i18n="bi.individual" selected>Individual</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biBorrowerType" data-i18n="pi.col.borrower">Borrower Type</label>
+                              <select class="los-field__control" id="biBorrowerType" name="borrowerType" disabled>
+                                <option value="primary" data-i18n="pi.primary" selected>Primary Applicant</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biTitle"><span data-i18n="bi.title">Title</span><span class="los-field__req">*</span></label>
+                              <select class="los-field__control" id="biTitle" name="title" required>
+                                <option value="" data-i18n="pd.select">Select</option>
+                                <option value="mr" data-i18n="bi.title.mr">Mr</option>
+                                <option value="mrs" data-i18n="bi.title.mrs">Mrs</option>
+                                <option value="ms" data-i18n="bi.title.ms" selected>Ms</option>
+                                <option value="miss" data-i18n="bi.title.miss">Miss</option>
+                                <option value="dr" data-i18n="bi.title.dr">Dr</option>
+                              </select>
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biFirstName"><span data-i18n="bi.firstName">First Name</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="biFirstName" name="firstName" maxlength="50" required autocomplete="off" data-los-ph="bi.firstName" placeholder="Enter First Name" value="Priya">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biMiddleName" data-i18n="bi.middleName">Middle Name</label>
+                              <input class="los-field__control" id="biMiddleName" name="middleName" maxlength="50" autocomplete="off" data-los-ph="bi.middleName" placeholder="Enter Middle Name">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biThirdName"><span data-i18n="bi.thirdName">Third Name</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="biThirdName" name="thirdName" maxlength="50" required autocomplete="off" data-los-ph="bi.thirdName" placeholder="Enter Third Name">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biFamilyName" data-i18n="bi.familyName">Family Name</label>
+                              <input class="los-field__control" id="biFamilyName" name="familyName" maxlength="50" autocomplete="off" data-los-ph="bi.familyName" placeholder="Enter Family Name" value="Nair">
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biDob"><span data-i18n="bi.dob">Date of Birth</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="biDob" name="dob" type="date" required value="1995-09-18">
+                              <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                            </div>
+                          </div>
+                          <div class="col-sm-6 col-xl-4">
+                            <div class="los-field">
+                              <label class="los-field__label" for="biAge"><span data-i18n="bi.age">Age</span><span class="los-field__req">*</span></label>
+                              <input class="los-field__control" id="biAge" name="age" disabled>
+                              <div class="los-field__meta"><span class="los-field__helper" data-i18n="bi.ageHelp">Calculated from date of birth</span></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biResident" data-i18n="bi.resident">Resident Status</label>
+                          <select class="los-field__control" id="biResident" name="resident">
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="resident" data-i18n="bi.resident.yes">Resident</option>
+                            <option value="nonResident" data-i18n="bi.resident.no">Non-Resident</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biNationality"><span data-i18n="bi.nationality">Nationality</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biNationality" name="nationality" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="IN" data-i18n="bi.nat.in">Indian</option>
+                            <option value="US" data-i18n="bi.nat.us">American</option>
+                            <option value="CA" data-i18n="bi.nat.ca">Canadian</option>
+                            <option value="LK" data-i18n="bi.nat.lk">Sri Lankan</option>
+                            <option value="AU" data-i18n="bi.nat.au">Australian</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biGender"><span data-i18n="bi.gender">Gender</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biGender" name="gender" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="male" data-i18n="bi.gender.male">Male</option>
+                            <option value="female" data-i18n="bi.gender.female" selected>Female</option>
+                            <option value="transgender" data-i18n="bi.gender.transgender">Transgender</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biMarital"><span data-i18n="bi.marital">Marital Status</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biMarital" name="marital" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="single" data-i18n="bi.marital.single">Single</option>
+                            <option value="married" data-i18n="bi.marital.married">Married</option>
+                            <option value="divorced" data-i18n="bi.marital.divorced">Divorced</option>
+                            <option value="widowed" data-i18n="bi.marital.widowed">Widowed</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biDependents"><span data-i18n="bi.dependents">No. of Dependents</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biDependents" name="dependents" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5+</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biEducation"><span data-i18n="bi.education">Educational Level</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biEducation" name="education" list="biEducationList" maxlength="80" required autocomplete="off" data-los-ph="bi.education" placeholder="Enter Educational Level">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ===================================================== Employment -->
+              <section id="biEmployment" class="los-panel los-panel--tinted mb-2" aria-labelledby="biEmploymentTitle">
+                <header class="los-panel__head">
+                  <h2 class="los-panel__title" id="biEmploymentTitle" data-i18n="bi.sec.employment">Employment Details</h2>
+                  <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#biEmploymentBody" aria-expanded="true" aria-controls="biEmploymentBody">
+                    <span data-i18n="pd.hide">Hide</span>
+                    <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="collapse show" id="biEmploymentBody">
+                  <div class="los-panel__body">
+                    <div class="row gx-4">
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biEmpNature"><span data-i18n="bi.empNature">Nature of Employment</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biEmpNature" name="empNature" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="salaried" data-i18n="bi.emp.salaried" selected>Salaried</option>
+                            <option value="selfEmployed" data-i18n="bi.emp.selfEmployed">Self Employed</option>
+                            <option value="professional" data-i18n="bi.emp.professional">Professional</option>
+                            <option value="retired" data-i18n="bi.emp.retired">Retired</option>
+                            <option value="student" data-i18n="bi.emp.student">Student</option>
+                            <option value="homemaker" data-i18n="bi.emp.homemaker">Homemaker</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biDesignation"><span data-i18n="bi.designation">Designation</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biDesignation" name="designation" list="biDesignationList" maxlength="60" required autocomplete="off" data-los-ph="bi.designation" placeholder="Enter Designation">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biEmployer"><span data-i18n="bi.employer">Employer Name</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biEmployer" name="employer" maxlength="100" required autocomplete="off" data-los-ph="bi.employer" placeholder="Enter Employer Name">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biSector"><span data-i18n="bi.sector">Sector</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biSector" name="sector" list="biSectorList" maxlength="60" required autocomplete="off" data-los-ph="bi.sector" placeholder="Enter Sector">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biSubSector" data-i18n="bi.subSector">Sub Sector</label>
+                          <input class="los-field__control" id="biSubSector" list="biSubSectorList" name="subSector" maxlength="60" autocomplete="off" data-los-ph="bi.subSector" placeholder="Enter Sub Sector">
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biDoj"><span data-i18n="bi.doj">Date of Joining</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biDoj" name="doj" type="date" required>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biEmpYears"><span data-i18n="bi.empYears">No. of Years of Employment</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biEmpYears" name="empYears" disabled>
+                          <div class="los-field__meta"><span class="los-field__helper" data-i18n="bi.empYearsHelp">Calculated from date of joining</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ================================================= Identification -->
+              <section id="biIdentification" class="los-panel los-panel--tinted mb-2" aria-labelledby="biIdentificationTitle">
+                <header class="los-panel__head">
+                  <h2 class="los-panel__title" id="biIdentificationTitle" data-i18n="bi.sec.identification">Identification Details</h2>
+                  <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#biIdentificationBody" aria-expanded="true" aria-controls="biIdentificationBody">
+                    <span data-i18n="pd.hide">Hide</span>
+                    <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="collapse show" id="biIdentificationBody">
+                  <div class="los-panel__body">
+                    <div class="row gx-4">
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biIdType"><span data-i18n="bi.idType">ID Type</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biIdType" name="idType" disabled>
+                            <option value="pan" data-i18n="bi.idType.pan" selected>PAN Card</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biIdNumber"><span data-i18n="bi.idNumber">ID Number</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biIdNumber" name="idNumber" value="BQRPN4821K" disabled>
+                          <div class="los-field__meta"><span class="los-field__status los-field__status--success" data-i18n="bi.verified">Verified</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biIdIssue" data-i18n="bi.idIssue">ID Issue Date</label>
+                          <input class="los-field__control" id="biIdIssue" name="idIssue" type="date">
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biIdExpiry" data-i18n="bi.idExpiry">ID Expiry Date</label>
+                          <input class="los-field__control" id="biIdExpiry" name="idExpiry" type="date">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="bi.expiryAfterIssue">Expiry date must be after the issue date</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ======================================================== Contact -->
+              <section id="biContact" class="los-panel los-panel--tinted mb-2" aria-labelledby="biContactTitle">
+                <header class="los-panel__head">
+                  <h2 class="los-panel__title" id="biContactTitle" data-i18n="bi.sec.contact">Contact Details</h2>
+                  <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#biContactBody" aria-expanded="true" aria-controls="biContactBody">
+                    <span data-i18n="pd.hide">Hide</span>
+                    <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="collapse show" id="biContactBody">
+                  <div class="los-panel__body">
+                    <div class="row gx-4">
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biAddrType"><span data-i18n="bi.addrType">Address Type</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biAddrType" name="addrType" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="residential" data-i18n="bi.addr.residential">Residential Address</option>
+                            <option value="office" data-i18n="bi.addr.office">Office Address</option>
+                            <option value="permanent" data-i18n="bi.addr.permanent">Permanent Address</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biOccupancy"><span data-i18n="bi.occupancy">Occupancy Status</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biOccupancy" name="occupancy" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="owned" data-i18n="bi.occ.owned">Owned</option>
+                            <option value="rented" data-i18n="bi.occ.rented">Rented</option>
+                            <option value="family" data-i18n="bi.occ.family">Family Owned</option>
+                            <option value="company" data-i18n="bi.occ.company">Company Provided</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biPoBox"><span data-i18n="bi.poBox">PO Box</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biPoBox" name="poBox" maxlength="10" required autocomplete="off" data-los-ph="bi.poBox" placeholder="Enter PO Box">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biBuilding" data-i18n="bi.building">Building No.</label>
+                          <input class="los-field__control" id="biBuilding" name="building" maxlength="20" autocomplete="off" data-los-ph="bi.building" placeholder="Enter Building No.">
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biStreet" data-i18n="bi.street">Street Name</label>
+                          <input class="los-field__control" id="biStreet" name="street" maxlength="100" autocomplete="off" data-los-ph="bi.street" placeholder="Enter Street Name">
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biUnit" data-i18n="bi.unit">Unit No.</label>
+                          <input class="los-field__control" id="biUnit" name="unit" maxlength="20" autocomplete="off" data-los-ph="bi.unit" placeholder="Enter Unit No.">
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biAddress1"><span data-i18n="bi.address1">Address 1</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biAddress1" name="address1" maxlength="150" required autocomplete="off" data-los-ph="bi.address1" placeholder="Enter Address 1">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biAddress2"><span data-i18n="bi.address2">Address 2</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biAddress2" name="address2" maxlength="150" required autocomplete="off" data-i18n-attr="placeholder:bi.address2Ph" placeholder="Enter District / Neighbourhood">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biPin"><span data-i18n="bi.pin">PIN / ZIP Code</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biPin" list="biPinList" name="pin" maxlength="10" inputmode="numeric" required autocomplete="off" data-los-ph="bi.pin" placeholder="Enter PIN / ZIP Code">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biCity"><span data-i18n="bi.city">City</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biCity" name="city" list="biCityList" maxlength="60" required autocomplete="off" data-los-ph="bi.city" placeholder="Enter City">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biDistrict"><span data-i18n="bi.district">District</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biDistrict" list="biDistrictList" name="district" maxlength="60" required autocomplete="off" data-los-ph="bi.district" placeholder="Enter District">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biState"><span data-i18n="bi.state">State / Province</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biState" name="state" list="biStateList" maxlength="60" required autocomplete="off" data-los-ph="bi.state" placeholder="Enter State / Province">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biCountry"><span data-i18n="bi.country">Country</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biCountry" name="country" list="biCountryList" maxlength="60" required autocomplete="off" data-los-ph="bi.country" placeholder="Enter Country" value="India">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biMobile"><span data-i18n="bi.mobile">Mobile No.</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biMobile" name="mobile" type="tel" maxlength="15" required autocomplete="off" data-los-ph="bi.mobile" placeholder="Enter Mobile No.">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biAltMobile" data-i18n="bi.altMobile">Alternate No.</label>
+                          <input class="los-field__control" id="biAltMobile" name="altMobile" type="tel" maxlength="15" autocomplete="off" data-los-ph="bi.altMobile" placeholder="Enter Alternate No.">
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biEmail"><span data-i18n="bi.email">Email</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biEmail" name="email" type="email" maxlength="100" required autocomplete="off" data-los-ph="bi.email" placeholder="Enter Email">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="bi.emailInvalid">Enter a valid email address</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biLatLng" data-i18n="bi.latLng">Latitude / Longitude</label>
+                          <input class="los-field__control" id="biLatLng" name="latLng" maxlength="40" autocomplete="off" data-los-ph="bi.latLng" placeholder="Enter Latitude / Longitude">
+                          <div class="los-field__meta"><a href="#" class="los-field__action" id="biLocate" data-i18n="bi.useLocation">Use my location</a></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ======================================================== Product -->
+              <section id="biProduct" class="los-panel los-panel--tinted mb-2" aria-labelledby="biProductTitle">
+                <header class="los-panel__head">
+                  <h2 class="los-panel__title" id="biProductTitle" data-i18n="bi.sec.product">Product Information</h2>
+                  <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#biProductBody" aria-expanded="true" aria-controls="biProductBody">
+                    <span data-i18n="pd.hide">Hide</span>
+                    <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="collapse show" id="biProductBody">
+                  <div class="los-panel__body">
+                    <div class="row gx-4">
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biProductName"><span data-i18n="app.product">Product</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biProductName" name="product" value="Home Loan" disabled>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biSubProduct"><span data-i18n="bi.subProduct">Sub Product</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biSubProduct" name="subProduct" value="Home Improvement" disabled>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biScheme"><span data-i18n="bi.scheme">Scheme</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biScheme" name="scheme" list="biSchemeList" maxlength="80" required autocomplete="off" data-los-ph="bi.scheme" placeholder="Enter Scheme">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biRateType"><span data-i18n="bi.rateType">Rate Type</span><span class="los-field__req">*</span></label>
+                          <select class="los-field__control" id="biRateType" name="rateType" required>
+                            <option value="" data-i18n="pd.select">Select</option>
+                            <option value="fixed" data-i18n="bi.rate.fixed">Fixed</option>
+                            <option value="floating" data-i18n="bi.rate.floating">Floating</option>
+                          </select>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biPricing"><span data-i18n="bi.pricing">Pricing (Rate)</span><span class="los-field__req">*</span></label>
+                          <div class="los-field__group">
+                            <input class="los-field__control" id="biPricing" list="biPricingList" name="pricing" type="number" min="0" max="50" step="0.01" inputmode="decimal" required placeholder="0.00">
+                            <span class="los-field__addon">%</span>
+                          </div>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biAmount"><span data-i18n="app.amount">Requested Amount</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biAmount" name="amount" type="number" min="1" step="1" inputmode="numeric" required value="6200000" data-los-ph="app.amount" placeholder="Enter Requested Amount">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biTenure"><span data-i18n="bi.tenure">Tenure</span><span class="los-field__req">*</span></label>
+                          <div class="los-field__group">
+                            <input class="los-field__control" id="biTenure" name="tenure" type="number" min="1" max="360" step="1" inputmode="numeric" required data-los-ph="bi.tenure" placeholder="Enter Tenure">
+                            <span class="los-field__addon" data-i18n="bi.months">Months</span>
+                          </div>
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biIncome"><span data-i18n="bi.income">Income (Monthly)</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biIncome" name="income" type="number" min="0" step="1" inputmode="numeric" required data-los-ph="bi.income" placeholder="Enter Income (Monthly)">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biObligations"><span data-i18n="bi.obligations">Obligations (Monthly)</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biObligations" name="obligations" type="number" min="0" step="1" inputmode="numeric" required data-los-ph="bi.obligations" placeholder="Enter Obligations (Monthly)">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biPurpose"><span data-i18n="bi.purpose">Purpose of Finance</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biPurpose" name="purpose" list="biPurposeList" maxlength="80" required autocomplete="off" data-los-ph="bi.purpose" placeholder="Enter Purpose of Finance" value="Renovation">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field">
+                          <label class="los-field__label" for="biConsent" data-i18n="bi.consent">Consent Obtained for Credit Bureau</label>
+                          <select class="los-field__control" id="biConsent" name="consent">
+                            <option value="yes" data-i18n="fm.yes" selected>Yes</option>
+                            <option value="no" data-i18n="fm.no">No</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ======================================================= Referral -->
+              <section id="biReferral" class="los-panel los-panel--tinted" aria-labelledby="biReferralTitle">
+                <header class="los-panel__head">
+                  <h2 class="los-panel__title" id="biReferralTitle" data-i18n="bi.sec.referral">Referral Source</h2>
+                  <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#biReferralBody" aria-expanded="true" aria-controls="biReferralBody">
+                    <span data-i18n="pd.hide">Hide</span>
+                    <svg class="los-panel__chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </header>
+                <div class="collapse show" id="biReferralBody">
+                  <div class="los-panel__body">
+                    <div class="row gx-4">
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biSourcingType"><span data-i18n="bi.sourcingType">Sourcing Type</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biSourcingType" name="sourcingType" list="biSourcingTypeList" maxlength="80" required autocomplete="off" data-los-ph="bi.sourcingType" placeholder="Enter Sourcing Type">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                      <div class="col-sm-6 col-xl-3">
+                        <div class="los-field los-field--search">
+                          <label class="los-field__label" for="biSourcingStaff"><span data-i18n="bi.sourcingStaff">Sourcing Staff</span><span class="los-field__req">*</span></label>
+                          <input class="los-field__control" id="biSourcingStaff" name="sourcingStaff" list="biStaffList" maxlength="60" required autocomplete="off" data-los-ph="bi.sourcingStaff" placeholder="Enter Sourcing Staff">
+                          <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+          </div>
+
+          <!-- Suggestions for free-text lookups (replace with API-backed search) -->
+          <datalist id="biDesignationList"><option value="Software Engineer"><option value="Manager"><option value="Senior Manager"><option value="Accountant"><option value="Teacher"><option value="Doctor"></datalist>
+          <datalist id="biSectorList"><option value="Information Technology"><option value="Banking &amp; Finance"><option value="Healthcare"><option value="Education"><option value="Manufacturing"><option value="Government"></datalist>
+          <datalist id="biCityList"><option value="Mumbai"><option value="Navi Mumbai"><option value="Thane"><option value="Pune"><option value="Bengaluru"><option value="Chennai"></datalist>
+          <datalist id="biStateList"><option value="Maharashtra"><option value="Karnataka"><option value="Tamil Nadu"><option value="Gujarat"><option value="Delhi"></datalist>
+          <datalist id="biCountryList"><option value="India"><option value="United Arab Emirates"><option value="Saudi Arabia"><option value="United States"><option value="United Kingdom"></datalist>
+          <datalist id="biStaffList"><option value="Tony Smith"><option value="Priya Nair"><option value="Rahul Sharma"></datalist>
+          <datalist id="biSubSectorList"><option value="Software Services"><option value="Retail Banking"><option value="Hospitals &amp; Clinics"><option value="Schools &amp; Colleges"><option value="Automobile Manufacturing"><option value="Pharmaceuticals"></datalist>
+          <datalist id="biPinList"><option value="400001"><option value="400703"><option value="400601"><option value="411001"><option value="560001"><option value="600001"></datalist>
+          <datalist id="biDistrictList"><option value="Mumbai City"><option value="Mumbai Suburban"><option value="Thane"><option value="Pune"><option value="Bengaluru Urban"><option value="Chennai"></datalist>
+          <datalist id="biPricingList"><option value="8.25"><option value="8.50"><option value="8.75"><option value="9.00"><option value="9.25"><option value="9.50"></datalist>
+          <datalist id="biEducationList"><option value="High School"><option value="Diploma"><option value="Graduate"><option value="Post Graduate"><option value="Doctorate"></datalist>
+          <datalist id="biSchemeList"><option value="HL-STD – Standard Home Loan"><option value="HL-WMN – Women Borrower Scheme"><option value="HL-SAL – Salaried Professionals"></datalist>
+          <datalist id="biPurposeList"><option value="Home Purchase"><option value="Construction"><option value="Renovation"><option value="Balance Transfer"></datalist>
+          <datalist id="biSourcingTypeList"><option value="Branch Walk-in"><option value="Direct Selling Agent"><option value="Online"><option value="Customer Referral"></datalist>
+
+          <!-- Actions (bottom) -->
+          <div class="los-card__footer mt-3">
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <a href="dashboard.html" class="los-btn los-btn--secondary">
+                <span data-i18n="pd.back">Back</span>
+              </a>
+              <button type="submit" class="los-btn los-btn--primary" id="biSave">
+                <span data-i18n="pd.save">Save</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- COMPONENT: Floating application actions (rendered from LOS_APP_ACTIONS, js/components/application.js) -->
+  <div class="los-fab dropup" data-los-app-actions></div>
+
+  <!-- COMPONENT: Modal — Upload / capture customer photo -->
+  <div class="modal fade" id="biPhotoModal" tabindex="-1" aria-labelledby="biPhotoTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="biPhotoTitle" data-i18n="bi.photo">Upload / Capture Photo</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:wiz.cancel" aria-label="Cancel"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-6">
+              <!-- capture: opens the camera on phones / tablets, a file picker on desktop -->
+              <label class="los-photo-option">
+                <input type="file" accept="image/*" capture="user" class="visually-hidden" data-bi-photo>
+                <img src="../assets/images/svg/camera.svg" alt="">
+                <span data-i18n="bi.takePhoto">Take a Photo</span>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="los-photo-option">
+                <input type="file" accept="image/*" class="visually-hidden" data-bi-photo>
+                <img src="../assets/images/svg/gallery.svg" alt="">
+                <span data-i18n="bi.gallery">Upload from Gallery</span>
+              </label>
+            </div>
+          </div>
+          <p class="small text-body-secondary mt-3 mb-0" data-i18n="bi.photoHint">JPG or PNG, up to 5 MB.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT: Modal — Quick info -->
+  <div class="modal fade" id="biQuickInfoModal" tabindex="-1" aria-labelledby="biQuickInfoTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="biQuickInfoTitle" data-i18n="bi.quickInfo">Quick Info</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:wiz.cancel" aria-label="Cancel"></button>
+        </div>
+        <div class="modal-body"><dl class="los-kv" id="biQuickInfoBody"></dl></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT: Modal — Eligibility (indicative) -->
+  <div class="modal fade" id="biEligibilityModal" tabindex="-1" aria-labelledby="biEligibilityTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="biEligibilityTitle" data-i18n="bi.eligibility">Eligibility</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:wiz.cancel" aria-label="Cancel"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3" id="biEligibilityResult"></div>
+          <dl class="los-kv" id="biEligibilityBody"></dl>
+          <p class="small text-body-secondary mt-3 mb-0" data-i18n="bi.elig.note">Indicative only — based on a 50% FOIR limit. Final eligibility is decided at underwriting.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+  <script src="../js/components/application.js"></script>
+  <script src="../js/components/lookup.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/basic-info-page.js"></script>
+</body>
+</html>

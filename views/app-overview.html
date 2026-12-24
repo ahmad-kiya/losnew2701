@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="ov.pageTitle">Application Overview · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-active-menu="sales.general.inbox">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb -->
+            <div class="page-header__crumbs">
+              <a href="inbox.html" class="page-header__back" data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item" data-i18n="nav.sales">Sales</li>
+                  <li class="breadcrumb-item"><a href="inbox.html" data-i18n="nav.sales.inbox">Inbox</a></li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="ov.title">Overview</li>
+                </ol>
+              </nav>
+            </div>
+            <h1 class="page-header__title"><span data-i18n="ov.title">Overview</span> <span class="app-title-no" id="ovTitleNo"></span></h1>
+          </div>
+          <div class="page-header__actions">
+            <a href="app-summary.html" class="los-btn los-btn--primary los-btn--sm" id="ovOpen" data-i18n="ov.open">Open Application</a>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:ov.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- Not found / returned application (rendered by the page script) -->
+        <div id="ovAlerts"></div>
+
+        <div id="ovContent">
+
+          <!-- ============================================================= Overview -->
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="ovFactsTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="ovFactsTitle" data-i18n="ov.title">Overview</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#ovFactsBody" aria-expanded="true" aria-controls="ovFactsBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="ovFactsBody">
+              <div class="los-panel__body">
+                <!-- COMPONENT: read-only facts grid (.app-facts) -->
+                <dl class="app-facts" id="ovFacts"></dl>
+                <!-- Customer links (Core / LMS integration) -->
+                <div class="app-links">
+                  <a class="app-links__item" id="ovC360" href="customer-360.html">
+                    <span class="los-icon" data-icon="account_circle" aria-hidden="true"></span><span data-i18n="c360.title">Customer 360</span>
+                  </a>
+                  <button type="button" class="app-links__item" data-ov-pending="ov.groupExposure">
+                    <span class="los-icon" data-icon="bar_chart" aria-hidden="true"></span><span data-i18n="ov.groupExposure">Group Exposure</span>
+                  </button>
+                  <button type="button" class="app-links__item" data-ov-pending="ov.linkAnalysis">
+                    <span class="los-icon" data-icon="hub" aria-hidden="true"></span><span data-i18n="ov.linkAnalysis">Link Analysis</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =================================================== Progress of Application -->
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="ovProgressTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="ovProgressTitle" data-i18n="ov.progress">Progress of Application</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#ovProgressBody" aria-expanded="true" aria-controls="ovProgressBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="ovProgressBody">
+              <div class="los-panel__body">
+                <!-- Current status: stage, owner, % complete, estimated completion, next stage -->
+                <dl class="app-status" id="ovStatus"></dl>
+                <!-- COMPONENT: Stage pipeline as a segmented bar (.los-app-pipeline--bar, js/components/application.js) — one segment per workflow stage, status line under each name -->
+                <ol class="los-app-pipeline los-app-pipeline--bar los-app-pipeline--meta app-track" id="ovTrack" data-i18n-attr="aria-label:ov.progress" aria-label="Progress of Application"></ol>
+              </div>
+              <!-- App Tracker: stage-wise start / end / TAT / owner / status -->
+              <div class="los-panel__body los-panel__body--flush">
+                <div class="los-table-wrap" data-collapsible="false">
+                  <table class="los-table los-table--compact app-tracker">
+                    <caption class="visually-hidden" data-i18n="ov.tracker">App Tracker</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="ov.col.stage">Stage</th>
+                        <th scope="col" data-i18n="ov.processingStage">Processing Stage</th>
+                        <th scope="col" data-i18n="ov.col.start">Start Time</th>
+                        <th scope="col" data-i18n="ov.col.end">Completed On</th>
+                        <th scope="col" data-i18n="ov.col.tat">Turn Around Time</th>
+                        <th scope="col" data-i18n="inbox.col.allocatedTo">Allocated To</th>
+                        <th scope="col" data-i18n="ov.col.status">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ovTracker"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- COMPONENT: Modal — Group Exposure / Link Analysis / Loan Agreement (content from app-overview-page.js) -->
+  <div class="modal fade" id="ovModal" tabindex="-1" aria-labelledby="ovModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="ovModalTitle"></h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:lookup.close" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="ovModalBody"></div>
+        <div class="modal-footer">
+          <div class="los-btn-group">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="ovModalPrint" data-i18n="ov.print">Print</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal" data-i18n="ov.close">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/application.js"></script>
+  <script src="../js/pages/app-overview-page.js"></script>
+</body>
+</html>

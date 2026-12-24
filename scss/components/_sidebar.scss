@@ -1,0 +1,317 @@
+// =============================================================================
+// COMPONENT / SIDEBAR  (.app-sidebar + .app-nav)
+//
+// One markup, three presentations:
+//   • Desktop collapsed  → 48px icon rail (labels hidden); hovering a module
+//                          icon slides its submenu out beside the rail as a
+//                          flyout panel (.app-nav__item.is-flyout)
+//   • Desktop expanded   → 216px panel with a 3-level accordion
+//   • Mobile/tablet      → Bootstrap .offcanvas-lg drawer (always expanded)
+//
+// Note: Bootstrap forces `background: transparent !important` on .offcanvas-lg
+// at ≥lg, so the background lives on .app-sidebar__inner instead.
+// =============================================================================
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+.app-sidebar {
+  --bs-offcanvas-width: 240px;
+  --bs-offcanvas-bg: var(--los-sidebar-bg);
+  color: var(--los-sidebar-text);
+
+  @include desktop {
+    position: fixed;
+    inset-block: var(--los-header-h) 0;
+    inset-inline-start: 0;
+    z-index: $los-z-sidebar;
+    width: var(--los-sidebar-w);
+    transition: width var(--los-transition);
+  }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    background-color: var(--los-sidebar-bg);
+  }
+
+  // Off-canvas header: only visible on mobile (Bootstrap hides it at ≥lg)
+  &__header {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+
+    .offcanvas-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--los-sidebar-text);
+    }
+  }
+
+  &__scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-block: .5rem;
+    @include thin-scrollbar;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Navigation tree
+// -----------------------------------------------------------------------------
+.app-nav,
+.app-nav__submenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav {
+  &__item { position: relative; }
+
+  &__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 36px;
+    padding-block: .4rem;
+    padding-inline: .8rem .75rem;
+    color: var(--los-sidebar-text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 0;
+    transition: background-color .15s, color .15s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--los-sidebar-text);
+      background-color: var(--los-sidebar-hover);
+      outline: none;
+    }
+  }
+
+  &__icon {
+    font-size: var(--los-icon-md);
+    opacity: .95;
+  }
+
+  // Active module: filled icon (SF-133)
+  &__link.is-active &__icon,
+  &__item.is-active-trail > &__link &__icon { --los-icon-fill: 1; }
+
+  &__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: .82rem;
+    font-weight: 500;
+    @include truncate;
+    transition: opacity var(--los-transition);
+  }
+
+  // CSS chevron: points "inline-end" when closed, down when open.
+  &__chevron {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--los-transition);
+    opacity: .8;
+  }
+
+  [aria-expanded="true"] > &__chevron { transform: rotate(45deg); }
+
+  // ---- Level 2 & 3 ----------------------------------------------------------
+  &__submenu {
+    display: none; // jQuery slideDown/slideUp animates these
+    background-color: var(--los-sidebar-sub-bg);
+
+    .app-nav__link {
+      min-height: 30px;
+      padding-block: .3rem;
+      font-size: .78rem;
+    }
+
+    .app-nav__label { font-size: .78rem; font-weight: 400; }
+  }
+
+  &__item.is-open > &__submenu { display: block; }
+
+  &__submenu--l2 > .app-nav__item > .app-nav__link { padding-inline-start: 2.4rem; }
+  &__submenu--l3 > .app-nav__item > .app-nav__link { padding-inline-start: 3.1rem; }
+
+  // Bullet for level-3 leaves
+  &__submenu--l3 .app-nav__link::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 2.45rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: .6;
+  }
+
+  // ---- Active trail -----------------------------------------------------------
+  &__item.is-active-trail > &__link { color: var(--los-sidebar-text); }
+
+  &__link.is-active {
+    color: var(--los-sidebar-text);
+    font-weight: 600;
+    background-color: var(--los-sidebar-active);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      width: 3px;
+      background-color: #fff;
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Desktop collapsed rail
+// -----------------------------------------------------------------------------
+// Module title shown at the top of a flyout panel (rail mode only)
+.app-nav__flyout-title { display: none; }
+
+@include desktop {
+  // The 48px icon rail never widens. Hovering / focusing a module icon slides
+  // its level-2 submenu out beside the rail as a flyout panel. app.js toggles
+  // .is-flyout on the hovered level-1 .app-nav__item.
+  html:not(.is-sidebar-expanded) {
+    // Level-1 icons: icon only, centred
+    .app-nav > .app-nav__item > .app-nav__link {
+      justify-content: center;
+      padding-inline: 0;
+      gap: 0;
+      min-height: 38px;
+
+      > .app-nav__label,
+      > .app-nav__chevron { display: none; }
+    }
+
+    // Highlight the module that contains the current page / the open flyout
+    .app-nav > .app-nav__item.is-active-trail > .app-nav__link,
+    .app-nav > .app-nav__item.is-flyout > .app-nav__link {
+      background-color: var(--los-sidebar-active);
+    }
+
+    // ---- Flyout panel (level-2 submenu of a level-1 item) ----
+    // z-index -1 (inside the sidebar's stacking context) lets the panel slide
+    // out from *behind* the rail.
+    .app-nav > .app-nav__item > .app-nav__submenu {
+      display: block !important; // overrides jQuery's inline display:none
+      position: fixed;
+      z-index: -1;
+      inset-block: var(--los-header-h) 0;
+      inset-inline-start: var(--los-sidebar-w-collapsed);
+      width: $los-sidebar-flyout-width;
+      height: auto !important;   // cancel any leftover slide animation height
+      padding: .5rem .55rem 1rem;
+      overflow-x: hidden;
+      overflow-y: auto;
+      background-color: var(--los-sidebar-bg);
+      background-image: linear-gradient(rgba(0, 0, 0, .22), rgba(0, 0, 0, .22));
+      box-shadow: 4px 0 16px rgba(0, 0, 0, .18);
+      @include thin-scrollbar;
+
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-100%);
+      transition:
+        transform .25s cubic-bezier(.2, .8, .2, 1),
+        opacity .2s ease,
+        visibility 0s linear .25s;
+    }
+
+    .app-nav > .app-nav__item.is-flyout > .app-nav__submenu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition:
+        transform .25s cubic-bezier(.2, .8, .2, 1),
+        opacity .2s ease,
+        visibility 0s;
+    }
+
+    .app-nav__flyout-title {
+      display: block;
+      padding: .45rem .35rem .55rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--los-sidebar-text);
+      @include truncate;
+    }
+
+    // Level-2 items render as rounded "cards" (as in the design)
+    .app-nav__submenu--l2 > .app-nav__item {
+      margin-bottom: .4rem;
+      border-radius: 4px;
+      overflow: hidden;
+      background-color: var(--los-sidebar-bg);
+    }
+
+    .app-nav__submenu--l2 > .app-nav__item > .app-nav__link {
+      min-height: 30px;
+      padding-inline: .75rem .7rem;
+      color: var(--los-sidebar-text);
+
+      .app-nav__label { font-size: .75rem; font-weight: 600; }
+    }
+
+    .app-nav__submenu--l3 { background-color: var(--los-sidebar-sub-bg); }
+    .app-nav__submenu--l3 > .app-nav__item > .app-nav__link { padding-inline-start: 1.6rem; }
+    .app-nav__submenu--l3 .app-nav__link::before { inset-inline-start: .85rem; }
+
+    // Rotate the level-2 chevron "down" like an accordion header
+    .app-nav__submenu--l2 > .app-nav__item > .app-nav__link > .app-nav__chevron {
+      transform: rotate(45deg);
+    }
+    .app-nav__submenu--l2 > .app-nav__item > [aria-expanded="true"] > .app-nav__chevron {
+      transform: rotate(-135deg);
+    }
+  }
+
+  [dir="rtl"]:not(.is-sidebar-expanded) {
+    .app-nav > .app-nav__item > .app-nav__submenu {
+      transform: translateX(100%);
+      box-shadow: -4px 0 16px rgba(0, 0, 0, .18);
+    }
+    .app-nav > .app-nav__item.is-flyout > .app-nav__submenu { transform: none; }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Rail tooltip (collapsed mode). Positioned by app.js; a custom element is used
+// instead of Bootstrap tooltips so placement mirrors live on LTR ↔ RTL switch.
+// -----------------------------------------------------------------------------
+.rail-tooltip {
+  position: fixed;
+  z-index: $los-z-header + 5;
+  padding: .3rem .6rem;
+  font-size: .75rem;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  background-color: #1F2937;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity .12s;
+
+  &.is-visible { opacity: 1; }
+}
+
+// RTL: the chevron's borders are logical, so mirror the rotation as well
+[dir="rtl"] .app-nav__chevron { transform: rotate(45deg); }
+[dir="rtl"] .app-nav [aria-expanded="true"] > .app-nav__chevron { transform: rotate(-45deg); }

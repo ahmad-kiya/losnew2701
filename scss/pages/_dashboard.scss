@@ -1,0 +1,1142 @@
+// =============================================================================
+// PAGE / DASHBOARD (views/dashboard.html)
+// Summary strip, action toolbar and the section grid (charts, insights,
+// alerts, broadcast). Charts use components/_chart-card.scss,
+// the coloured boxes use components/_info-box.scss.
+// =============================================================================
+
+// Title row: text on the start side, Quick launch on the end side. Dashboard:
+// greeting with date and time. Inside pages: the page name alone, vertically
+// centred; the breadcrumb stays in the page card's header (js/components/greeting.js).
+.dash-greeting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .6rem;
+  min-height: 2.6rem; // same height with a date (Dashboard) or a breadcrumb under the name
+  margin-bottom: .6rem;
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--los-text);
+  }
+
+  &__meta {
+    margin: 0;
+    font-size: .6rem;
+    color: var(--los-text-muted);
+  }
+
+  &__date {
+    font-weight: 600;
+  }
+
+  .breadcrumb {
+    --bs-breadcrumb-divider: "›";
+    margin: 0;
+    font-size: .8rem;
+
+    a { text-decoration: none; }
+
+    .breadcrumb-item.active {
+      font-weight: 600;
+      color: var(--los-primary);
+    }
+  }
+}
+
+// Quick launch (Dashboard and every inside page's greeting row, js/components/greeting.js):
+// round icons, name in the tooltip. All links share one fixed blue (#0063BA, Classic Blue
+// primary), the same in every colour theme and in dark mode: a gradient
+// circle with a white icon, and a lift + glow on hover. Links not built yet look the same (message on click).
+// On phones they move to their own row under the greeting.
+// The Back chevron before the breadcrumb does not make the row taller
+.dash-greeting .page-header__back {
+  margin-block: -0.4rem;
+}
+
+.dash-quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+
+  &__item {
+    --dash-tone: #0063BA;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    border-radius: 50%;
+    transition: transform var(--los-transition), box-shadow var(--los-transition);
+
+    &:hover {
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--dash-tone, var(--los-primary)) 35%, transparent);
+      transform: translateY(-1px);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--dash-tone, var(--los-primary));
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &:hover { transform: none; }
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    color: #fff;
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--dash-tone, var(--los-primary)) 72%, #FFFFFF), var(--dash-tone, var(--los-primary)));
+    border-radius: 50%;
+
+    .los-icon {
+      font-size: var(--los-icon-xs);
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+
+// Phones (dashboard.html): the page actions and quick launch become round icon
+// buttons beside the greeting; Quick launch and Other links open a menu.
+// The toolbar and the quick launch row are hidden there (base/_responsive.scss).
+.dash-mbar {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+  gap: .35rem;
+
+  // Phones only, on the Dashboard and inside pages (js/components/greeting.js);
+  // wider screens show the .dash-quick row instead
+  @media (max-width: 575.98px) { display: flex; }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: var(--los-primary);
+    text-decoration: none;
+    background: var(--los-primary-soft);
+    border: 0;
+    border-radius: 50%;
+    transition: background-color var(--los-transition), color var(--los-transition);
+
+    .los-icon {
+      font-size: var(--los-icon-sm);
+      transition: transform var(--los-transition);
+    }
+
+    &:hover,
+    &.show {
+      color: #fff;
+      background: var(--los-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--los-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  // Small phones (320px): smaller buttons, so the greeting stays on one line
+  @media (max-width: 359.98px) {
+    gap: .2rem;
+
+    &__btn { width: 28px; height: 28px; }
+  }
+
+  // Chevron points up while the cards are open, down when collapsed
+  &__btn--collapse:not(.collapsed) .los-icon { transform: rotate(180deg); }
+
+  &__menu {
+    min-width: 13rem;
+    padding: .5rem;
+    font-size: .8rem;
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .4rem .5rem;
+      border-radius: var(--los-radius);
+
+      .los-icon { font-size: var(--los-icon-xs); color: var(--los-primary); }
+    }
+
+    .dropdown-item.active .los-icon { color: inherit; }
+  }
+
+  &__title {
+    margin: 0 0 .4rem;
+    padding-inline: .5rem;
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--los-text);
+
+    &--sub {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: .15rem;
+      font-weight: 600;
+
+      .los-icon { font-size: var(--los-icon-xs); color: var(--los-primary); }
+    }
+  }
+
+  &__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: .15rem .5rem .3rem;
+  }
+
+  // Team Viewer choices sit under their heading
+  &__menu .dash-mbar__scope { padding-inline-start: 2rem; }
+}
+
+.dash-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: .5rem;
+
+  // Inbox summary tiles: a little more air between them
+  &:has(> .dash-kpi) { gap: .75rem; }
+}
+
+// Toolbar row under the Work Queue tiles (in .dash-blocks__tools)
+.dash-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.5rem;
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 2.5rem;
+    margin-inline-start: auto;
+  }
+}
+
+// Small text-link button with optional icon (Collapse / New Applications …)
+.dash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .3rem .1rem;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--los-primary);
+  text-decoration: none;
+  background: none;
+  border: 0;
+
+  &:hover { color: var(--los-primary); text-decoration: underline; }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; border-radius: 2px; }
+
+  .los-icon { flex-shrink: 0; font-size: var(--los-icon-xs); }
+
+  &__chevron { transition: transform var(--los-transition); }
+
+  // Collapse toggle: chevron points up when open, down when collapsed
+  &--collapse { gap: .25rem; }
+
+  // Both icons are drawn pointing down; flip to "up" when the region is open
+  &--collapse:not(.collapsed) &__chevron,
+  &.dropdown-toggle[aria-expanded="true"] &__chevron { transform: rotate(180deg); }
+
+  // Bootstrap adds a caret to .dropdown-toggle — we draw our own chevron
+  &.dropdown-toggle::after { display: none; }
+}
+
+// Sections (SF-62): Stats / Charts / AI / Insights / Alerts / Broadcast in the
+// user's order, with the toolbar under the Stats. Narrow screens: one column. From xl: the
+// charts (--main) take the left column over four rows; AI, Insights, Alerts and
+// Broadcast (--side) stack in the right column at their own height (no
+// stretching, so no empty space inside the cards); every other section spans
+// both. `dense` lets a side section fill the slot next to the charts after a
+// reorder. dashboard-page.js fitSide() gives the last side row the spare height.
+.dash-blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row dense;
+  gap: .75rem;
+
+  // Toolbar + Rearrange hint: full width, a little tighter than the section gap
+  > .dash-blocks__tools { grid-column: 1 / -1; min-width: 0; margin-block: -.3rem; }
+
+  @media (min-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr) 340px;
+
+    > .dash-block { grid-column: 1 / -1; }
+    > .dash-block--main { grid-column: 1; grid-row: span 4; }
+    > .dash-block--side { grid-column: 2; align-self: start; }
+    // Broadcast fills the rest of the column when it is the last side card (fitSide gives its row 1fr)
+    > .dash-block--side[data-block="broadcast"] { align-self: stretch; }
+
+    // Charts collapsed: their head takes the full width and the side sections
+    // sit two by two in equal columns under it
+    &:has(> .dash-block--main > .dash-card > .collapse:not(.show):not(.collapsing)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > .dash-block--main { grid-column: 1 / -1; grid-row: auto; }
+      > .dash-block--side { grid-column: auto; align-self: stretch; }
+    }
+  }
+}
+
+// A section's card fills its grid cell (side cards sit at their own height from xl)
+.dash-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  > .dash-card { flex: 1 1 auto; }
+}
+
+// Charts fill their grid area too, so no empty band shows under the cards
+// when the side column is taller (rows of cards stretch instead)
+.dash-analytics,
+.dash-broadcast {
+  display: flex;
+  flex-direction: column;
+
+  > .dash-card__collapse.show,
+  > .dash-card__collapse.show > .dash-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+.dash-analytics .dash-charts { flex: 1 1 auto; }
+
+// AI Daily Briefing card (side column, above Today's Insights): bulb icon,
+// a heading, the focus line in primary and the detail (no tinted background)
+.dash-ai-card {
+  // Title with "AI Powered" under it; Kiya AI logo at the top end
+  .dash-card__head {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__titles {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+    min-width: 0;
+  }
+
+  // Lines up with the title text (after the 18px icon + gap)
+  &__badge {
+    padding-inline-start: calc(18px + .45rem);
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--los-primary);
+  }
+
+  &__logo {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+  }
+
+  // The logo opens the Kiya AI Spotlight search (SF-123): lift + glow on hover
+  &__logo-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: 3px;
+    margin: -3px;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+
+    &:hover {
+      background-color: var(--los-primary-soft);
+      box-shadow: 0 4px 14px rgba(var(--los-primary-rgb), .35);
+      transform: translateY(-2px) scale(1.08);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--los-primary);
+      outline-offset: 2px;
+    }
+
+    &:active { transform: scale(.97); }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      &:hover, &:active { transform: none; }
+    }
+  }
+
+  &__panel {
+    display: flex;
+    gap: .75rem;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    color: var(--los-primary);
+    background-color: rgba(var(--los-primary-rgb), .1);
+    border-radius: 8px;
+
+    .los-icon { font-size: var(--los-icon-lg); }
+  }
+
+  &__text { min-width: 0; }
+
+  &__heading {
+    margin: 0 0 .2rem;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--los-text);
+  }
+
+  &__focus {
+    margin: 0 0 .55rem;
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--los-primary);
+  }
+
+  &__detail {
+    margin: 0;
+    font-size: .78rem;
+    line-height: 1.5;
+    color: var(--los-text-muted);
+  }
+}
+
+// Work-queue stat tiles (section "stats"): each tile is its own card, no
+// wrapping card. Soft tint of the tile's tone fading to the surface, gradient
+// icon circle with a glow ring, value in the tone, label, meta as a pill at
+// the end (mocks/dashboard-stat-tiles.html, option B, compact).
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .75rem;
+}
+
+.dash-stat {
+  --dash-tone-soft: color-mix(in srgb, var(--dash-tone, var(--los-primary)) 9%, var(--los-surface));
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
+  padding: .75rem .9rem;
+  background-color: var(--los-surface);
+  background-image: linear-gradient(135deg, var(--dash-tone-soft) 0%, var(--los-surface) 70%);
+  border: 1px solid color-mix(in srgb, var(--dash-tone, var(--los-primary)) 18%, var(--los-surface-border));
+  border-radius: 8px;
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .15rem;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  &__value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    color: var(--dash-tone, var(--los-text));
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label { font-size: .75rem; font-weight: 600; color: var(--los-text); }
+
+  // Meta text (no background): grey by default, green with a trend, red on Critical Priority
+  &__meta {
+    flex-shrink: 0;
+    max-width: 8rem;
+    font-size: .68rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--los-text-muted);
+    text-align: end;
+
+    &:has(.dash-trend) { color: var(--los-success-text); }
+
+    .dash-tone-danger & { color: var(--los-danger-text); }
+
+    // Second line under a trend (e.g. "vs. last week")
+    &-sub { display: block; }
+
+    // Inline, so the arrow stays next to the text when it wraps
+    .dash-trend {
+      display: inline;
+      font-size: inherit;
+
+      .los-icon { margin-inline-end: .2rem; vertical-align: -.1em; }
+    }
+  }
+}
+
+// Inbox summary cards (js/components/loan-summary.js): separate tiles in a deep blue →
+// green series, white text; label (+ trend vs. yesterday) at the start, a large light
+// number with its unit (currency / Percent) beside it at the end; as high as the
+// Work Queue tiles of dashboard.html. Same colours in every
+// theme and in dark mode (fixed series, white text on each).
+.dash-kpi {
+  --kpi-bg: #2C4FA3;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 40px;
+  padding: .55rem .7rem;
+  color: #fff;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--kpi-bg) 88%, #FFFFFF), var(--kpi-bg));
+  border-radius: 10px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--kpi-bg) 28%, transparent);
+
+  &--1 { --kpi-bg: #2C4FA3; }
+  &--2 { --kpi-bg: #33689F; }
+  &--3 { --kpi-bg: #418790; }
+  &--4 { --kpi-bg: #52A585; }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .3rem;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  // Frosted pill: round white badge with the trending arrow, then the figure
+  &__trend {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: 0 6px 0 0;
+    font-size: .64rem;
+    font-weight: 600;
+    line-height: 1;
+    background-color: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 999px;
+  }
+
+  &__trend-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    color: #15803D;
+    background-color: #fff;
+    border-radius: 50%;
+
+    .los-icon { font-size: var(--los-icon-2xs); }
+  }
+
+  &__trend.is-down &__trend-ico { color: #DC2626; }
+
+  // RTL: the line rises towards the start side
+  [dir="rtl"] &__trend-ico .los-icon { transform: scaleX(-1); }
+
+  &__figure {
+    display: flex;
+    align-items: baseline;
+    gap: .3rem;
+    flex-shrink: 0;
+  }
+
+  &__value {
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+
+  &__suffix {
+    margin-inline: .1em;
+    font-size: .5em;
+    vertical-align: .75em;
+  }
+
+  &__unit {
+    font-size: .68rem;
+    font-weight: 500;
+    opacity: .9;
+  }
+}
+
+// Chart cards: wrap like a flex row so the last row's cards widen to fill it
+.dash-charts {
+  display: flex;
+  flex-wrap: wrap;
+
+  > .los-chart-card { flex: 1 1 240px; }
+
+  // Grows with a tall row, but not so far that a doughnut dwarfs its neighbours
+  .los-chart-card__canvas {
+    height: 180px;
+    max-height: 320px;
+  }
+
+  .los-chart-legend {
+    min-height: 0;
+    margin-top: .6rem;
+  }
+}
+
+// Section card (Insights / Alerts / Broadcast): same surface as .los-chart-card
+.dash-card {
+  min-width: 0;
+  padding: .9rem 1rem 1rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .75rem;
+    margin-bottom: .75rem;
+  }
+
+  &__title {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--los-text);
+
+    .los-icon { flex-shrink: 0; font-size: var(--los-icon-sm); color: var(--los-primary); }
+  }
+
+  &__tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .5rem;
+    margin-inline-start: auto;
+  }
+
+  // Collapsible card (every section except the Work Queue tiles): the head stays, the body
+  // folds. The gap under the head lives in the body so it folds too.
+  &__head:has(+ .dash-card__collapse) { margin-bottom: 0; }
+  &__body { padding-top: .75rem; }
+
+  // Chevron points up when open, down when collapsed
+  &__toggle {
+    &.dash-icon-btn { border-color: transparent; }
+
+    .los-icon { transform: rotate(-90deg); transition: transform var(--los-transition); }
+    &.collapsed .los-icon { transform: rotate(90deg); }
+  }
+}
+
+// A collapsed card keeps its height to the head instead of filling the section
+.dash-block > .dash-card:has(> .dash-card__collapse:not(.show):not(.collapsing)) { flex: 0 0 auto; }
+
+// Arrows and chevrons point the reading direction
+[dir="rtl"] .dash-flip { transform: scaleX(-1); }
+
+// Tone for icons, counters and alerts
+.dash-tone-primary { --dash-tone: var(--los-primary); }
+.dash-tone-success { --dash-tone: var(--los-success-text); }
+.dash-tone-warning { --dash-tone: var(--los-warning-text); }
+.dash-tone-danger  { --dash-tone: var(--los-danger-text); }
+.dash-tone-violet  { --dash-tone: #6D4AC2; }
+.dash-tone-teal    { --dash-tone: #0E7C86; }
+[data-bs-theme="dark"] .dash-tone-violet { --dash-tone: #A78BFA; }
+[data-bs-theme="dark"] .dash-tone-teal   { --dash-tone: #4FD1D9; }
+
+// Icon tile
+.dash-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  color: var(--dash-tone, var(--los-primary));
+  background-color: color-mix(in srgb, var(--dash-tone, var(--los-primary)) 12%, transparent);
+  border-radius: 8px;
+
+  .los-icon { font-size: var(--los-icon-md); }
+
+  &--sm {
+    width: 32px;
+    height: 32px;
+
+    .los-icon { font-size: var(--los-icon-sm); }
+  }
+
+  // Round icon (Work Queue stat tiles): small circle, large solid icon
+  // Round gradient icon with a glow ring (Work Queue stat tiles)
+  &--round {
+    width: 40px;
+    height: 40px;
+    color: #FFFFFF;
+    background-color: var(--dash-tone, var(--los-primary));
+    background-image: linear-gradient(135deg, color-mix(in srgb, var(--dash-tone, var(--los-primary)) 72%, #FFFFFF), var(--dash-tone, var(--los-primary)));
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--dash-tone, var(--los-primary)) 13%, transparent);
+
+    .los-icon { font-size: var(--los-icon-md); }
+  }
+}
+
+// Round icon link (agenda row chevron)
+.dash-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--los-primary);
+  text-decoration: none;
+  background: none;
+  border: 1px solid var(--los-surface-border);
+  border-radius: 50%;
+  transition: background-color var(--los-transition);
+
+  &:hover { color: var(--los-primary); background-color: var(--los-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+
+  .los-icon { font-size: var(--los-icon-xs); }
+}
+
+// Trend text (green up / red down)
+.dash-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  font-size: .65rem;
+  font-weight: 600;
+  color: var(--los-success-text);
+
+  &--down { color: var(--los-danger-text); }
+
+  .los-icon { flex-shrink: 0; font-size: var(--los-icon-2xs); }
+}
+
+// Today's Insights: counters, week strip, agenda
+.dash-counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+  margin-bottom: .5rem;
+}
+
+.dash-counter {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  min-width: 0;
+  padding: .35rem .5rem;
+  line-height: 1.2;
+  background-color: var(--los-body-bg);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 6px;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+
+    .los-icon { flex-shrink: 0; font-size: var(--los-icon-xs); color: var(--dash-tone); }
+  }
+
+  &__value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dash-tone, var(--los-text));
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label { font-size: .72rem; color: var(--los-text); }
+}
+
+.dash-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .2rem;
+  margin: 0 0 .4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: .2rem 0;
+  font-size: .68rem;
+  line-height: 1.2;
+  color: var(--los-text-muted);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition: background-color var(--los-transition);
+
+  strong { font-size: .9rem; color: var(--los-text); }
+
+  &.is-today { border-color: var(--los-primary); }
+  &:hover { background-color: var(--los-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 1px; }
+
+  &[aria-pressed="true"] {
+    color: #fff;
+    background-color: var(--los-primary);
+
+    strong { color: inherit; }
+  }
+}
+
+.dash-agenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .3rem 0;
+    border-top: 1px solid var(--los-surface-border);
+  }
+
+  &__time {
+    flex: 0 0 auto;
+    min-width: 3.2rem;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--los-text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  &__title {
+    overflow: hidden;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--los-text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta { font-size: .7rem; color: var(--los-text-muted); }
+
+  &__empty {
+    padding: .6rem 0;
+    font-size: .75rem;
+    color: var(--los-text-muted);
+    text-align: center;
+    border-top: 1px solid var(--los-surface-border);
+  }
+}
+
+// Key Alerts
+.dash-alerts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dash-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  padding: .5rem 0;
+  border-top: 1px solid var(--los-surface-border);
+
+  &:first-child { padding-top: 0; border-top: 0; }
+
+  > .los-icon { flex-shrink: 0; font-size: var(--los-icon-sm); margin-top: .1rem; color: var(--dash-tone); }
+
+  &__body { flex: 1; min-width: 0; line-height: 1.3; }
+  &__title { display: block; font-size: .8rem; font-weight: 600; color: var(--los-text); }
+  &__meta { font-size: .72rem; color: var(--los-text-muted); }
+
+  &__time {
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--los-text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Company Broadcast (side card, last under Key Alerts): head like the other
+// cards, the message, then the date, dots and All Broadcasts pinned to the
+// bottom. From xl it stretches to the bottom of the charts.
+.dash-broadcast {
+  // Message centred in the tinted panel when the card is stretched
+  &__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: .7rem .8rem;
+    background-color: var(--los-primary-soft);
+    border-inline-start: 3px solid var(--los-primary);
+    border-radius: 6px;
+  }
+
+  &__title {
+    margin: 0 0 .2rem;
+    font-size: .875rem;
+    font-weight: 700;
+    color: var(--los-text);
+  }
+
+  &__text { margin: 0; font-size: .78rem; color: var(--los-text-muted); }
+
+  &__end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .75rem;
+    margin-top: .75rem;
+  }
+
+  &__date { margin-inline-end: auto; font-size: .75rem; font-weight: 600; color: var(--los-text); }
+  .dash-dots { order: 1; }
+  .los-btn { order: 2; }
+}
+
+.dash-dots { display: flex; gap: .35rem; }
+
+.dash-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  background: none;
+  border: 1.5px solid var(--los-text-muted);
+  border-radius: 50%;
+
+  &[aria-current="true"] { background-color: var(--los-primary); border-color: var(--los-primary); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+}
+
+// Worklist-style card (tabs + datatable) — used by Dashboard Configuration
+.dash-worklist {
+  padding: .25rem 1rem .75rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+}
+
+.dash-team-menu {
+  min-width: 13rem;
+  font-size: .8125rem;
+
+  .dropdown-item.active { font-weight: 600; }
+}
+
+@media (max-width: 575.98px) {
+  .dash-toolbar__actions { gap: .25rem 1.25rem; margin-inline-start: 0; }
+}
+
+// -----------------------------------------------------------------------------
+// Rearrange mode (SF-61, SF-62): sections get a bar (grip + name), chart cards a
+// grip; both get a dashed outline and can be dragged; tooltips are paused so a
+// drag never opens one. Order logic lives in js/components/dash-layout.js;
+// wiring in js/pages/dashboard-page.js.
+// -----------------------------------------------------------------------------
+.dash-arrange-hint {
+  margin: .4rem 0 0;
+  padding: .4rem .75rem;
+  font-size: .75rem;
+  color: var(--los-text-muted);
+  background-color: var(--los-surface);
+  border: 1px dashed var(--los-surface-border);
+  border-radius: 6px;
+}
+
+.los-chart-grid.is-arranging {
+  > .los-chart-card {
+    position: relative;
+    cursor: grab;
+    outline: 1px dashed var(--los-primary);
+    outline-offset: -1px;
+  }
+
+  // Room for the grip next to the centred title
+  .los-chart-card__title { padding-inline: 2rem; }
+
+  .los-chart-card__canvas,
+  .los-chart-legend { pointer-events: none; }
+
+  > .is-dragging {
+    cursor: grabbing;
+    opacity: .45;
+  }
+}
+
+.dash-blocks.is-arranging {
+  > .dash-block {
+    padding: .5rem;
+    outline: 1px dashed var(--los-primary);
+    outline-offset: -1px;
+    border-radius: 10px;
+  }
+
+  > .is-dragging { opacity: .45; }
+}
+
+// Section bar: shown only while arranging; the bar (not the section) is
+// draggable, so the worklist grid keeps its own column / row drag
+.dash-block__bar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--los-text);
+  cursor: grab;
+
+  &[hidden] { display: none; }
+}
+
+// Grip on a chart card: top corner at the start of the reading direction
+.los-chart-card > .dash-grip {
+  position: absolute;
+  top: .45rem;
+  inset-inline-start: .45rem;
+}
+
+.dash-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--los-primary);
+  cursor: grab;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 6px;
+
+  .los-icon { font-size: var(--los-icon-xs); }
+
+  &:hover { background-color: var(--los-primary-soft); }
+
+  &:focus-visible {
+    outline: 2px solid var(--los-primary);
+    outline-offset: 2px;
+  }
+
+  // display: inline-flex above would otherwise beat the [hidden] attribute
+  &[hidden] { display: none; }
+}
+
+// Customize dialog: Sections and Charts lists, each row with Move up / Move down
+.dash-custom-heading {
+  margin: 0 0 .4rem;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--los-text-muted);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+}
+
+.dash-order-row__name { font-size: .875rem; }
+
+.dash-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+
+  &__move {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: .25rem;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    color: var(--los-primary);
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-surface-border);
+    border-radius: 6px;
+
+    .los-icon { font-size: var(--los-icon-xs); }
+
+    &--down .los-icon { transform: rotate(180deg); }
+
+    &:hover:not(:disabled) { background-color: var(--los-primary-soft); }
+
+    &:focus-visible {
+      outline: 2px solid var(--los-primary);
+      outline-offset: 2px;
+    }
+
+    &:disabled { opacity: .35; }
+  }
+}

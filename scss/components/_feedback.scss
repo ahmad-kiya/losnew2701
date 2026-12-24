@@ -1,0 +1,291 @@
+// =============================================================================
+// COMPONENT / STATUS BADGE, CREDIT SCORE, ALERT, TOAST, SPINNER
+// =============================================================================
+
+// ------------------------------------------------------------ Status badge
+// <span class="los-status los-status--success">Approved</span>
+.los-status {
+  --los-status-color: var(--los-text-muted);
+  --los-status-bg:    rgba(106, 113, 129, .12);
+
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .25rem .6rem;
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--los-status-color);
+  white-space: nowrap;
+  background-color: var(--los-status-bg);
+  border-radius: 50rem;
+
+  // Text optically centred: trim the font's uneven space above the capitals and
+  // below the baseline; the padding makes up the trimmed height (pill size unchanged).
+  // text-box needs a block container, so the pill is an inline-block here.
+  @supports (text-box: trim-both cap alphabetic) {
+    display: inline-block;
+    vertical-align: middle;
+    padding-block: .58em;
+    text-box: trim-both cap alphabetic;
+
+    &::before {
+      display: inline-block;
+      margin-inline-end: .35rem;
+      vertical-align: .08em;
+    }
+  }
+
+  &::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+
+  &--success { --los-status-color: var(--los-success-text); --los-status-bg: rgba(22, 163, 74, .12); }
+  &--warning { --los-status-color: var(--los-warning-text); --los-status-bg: rgba(217, 119, 6, .14); }
+  &--danger  { --los-status-color: var(--los-danger-text);  --los-status-bg: rgba(220, 38, 38, .12); }
+  &--info    { --los-status-color: var(--los-primary);      --los-status-bg: rgba(var(--los-primary-rgb), .12); }
+  &--plain::before { display: none; }
+  // Same width for a short set of labels in a column (Inbox Priority: Low / Medium / High)
+  &--fixed { min-width: 4.75rem; justify-content: center; text-align: center; }
+
+  // In an inline list (e.g. Required IDs) a long label wraps instead of running past a phone screen
+  .list-inline-item > & { max-width: 100%; white-space: normal; }
+}
+
+// ------------------------------------------------------- Credit score pill
+// <span class="los-score los-score--good">742</span>
+.los-score {
+  display: inline-block;
+  min-width: 46px;
+  padding: .2rem .5rem;
+  font-size: .75rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  border-radius: 4px;
+
+  &--excellent { background-color: #15803D; }
+  &--good      { background-color: #65A30D; }
+  &--fair      { background-color: #D97706; }
+  &--poor      { background-color: #DC2626; }
+}
+
+// ------------------------------------------------------------------ Alert
+// <div class="los-alert los-alert--success" role="alert"> <span class="los-icon los-alert__icon" aria-hidden="true"></span> <div>…</div> <button class="btn-close"></button></div>
+.los-alert {
+  --los-alert-color: var(--los-primary);
+
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  font-size: .8125rem;
+  color: var(--los-text);
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-inline-start: 4px solid var(--los-alert-color);
+  border-radius: 6px;
+
+  & + & { margin-top: .6rem; }
+
+  // The tone picks the glyph (SF-133): <span class="los-icon los-alert__icon" aria-hidden="true"></span>
+  &__icon { --los-icon-fill: 1; font-size: var(--los-icon-md); flex-shrink: 0; margin-top: 1px; color: var(--los-alert-color); }
+  &__icon::before { content: "info"; }
+  &--success &__icon::before { content: "check_circle"; }
+  &--warning &__icon::before { content: "warning"; }
+  &--danger &__icon::before  { content: "error"; }
+  &__body { flex: 1; min-width: 0; }
+  &__title { display: block; font-weight: 700; color: var(--los-alert-color); margin-bottom: .1rem; }
+
+  .btn-close { font-size: .65rem; margin-top: .2rem; }
+
+  &--success { --los-alert-color: var(--los-success-text); }
+  &--warning { --los-alert-color: var(--los-warning-text); }
+  &--danger  { --los-alert-color: var(--los-danger-text); }
+  &--info    { --los-alert-color: var(--los-primary); }
+}
+
+// ------------------------------------------------------------------ Verdict banner
+// One loud result in the page flow (Dedupe Search): tone badge, kicker, headline, sub text, the next
+// step on the end side, then one line per reason. Tone: --success (clear) | --warning (review) | --danger (blocked).
+.los-verdict {
+  --los-verdict-tone: var(--los-primary);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  padding: 1.1rem 1.35rem;
+  color: var(--los-text);
+  background-color: color-mix(in srgb, var(--los-verdict-tone) 8%, var(--los-surface));
+  border: 1.5px solid color-mix(in srgb, var(--los-verdict-tone) 45%, transparent);
+  border-inline-start-width: 6px;
+  border-inline-start-color: var(--los-verdict-tone);
+  border-radius: 10px;
+  animation: los-verdict-in .35s ease-out;
+
+  &--success { --los-verdict-tone: var(--los-success-text); }
+  &--warning { --los-verdict-tone: var(--los-primary); }   // review: theme colour, not amber
+  &--danger  { --los-verdict-tone: var(--los-danger-text); }
+
+  &__badge {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    color: #fff;
+    background-color: var(--los-verdict-tone);
+    border-radius: 50%;
+
+    .los-icon { --los-icon-fill: 1; font-size: 32px; }
+    .los-icon::before { content: "info"; }
+  }
+  &--success &__badge .los-icon::before { content: "task_alt"; }
+  &--warning &__badge .los-icon::before { content: "person_search"; }
+  &--danger  &__badge .los-icon::before { content: "block"; }
+
+  &__kicker {
+    margin: 0;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--los-verdict-tone);
+  }
+  &__title { margin: .1rem 0 .15rem; font-size: 1.45rem; font-weight: 700; line-height: 1.25; }
+  &__sub   { margin: 0; font-size: .95rem; color: var(--los-text-muted); }
+  &__action:empty { display: none; }
+
+  &__reasons {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: .55rem;
+    margin: 0;
+    padding: .9rem 0 0;
+    list-style: none;
+    border-top: 1px solid color-mix(in srgb, var(--los-verdict-tone) 25%, transparent);
+  }
+  &__reason {
+    --los-verdict-reason: var(--los-primary);
+
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    font-size: 1rem;
+    line-height: 1.45;
+
+    strong { color: var(--los-verdict-reason); }
+    &--warning { --los-verdict-reason: var(--los-warning-text); }
+    &--danger  { --los-verdict-reason: var(--los-danger-text); }
+  }
+  &__reason-icon { --los-icon-fill: 1; font-size: var(--los-icon-md); margin-top: 1px; color: var(--los-verdict-reason); }
+  &__reason-icon::before { content: "info"; }
+  &__reason--warning &__reason-icon::before { content: "warning"; }
+  &__reason--danger  &__reason-icon::before { content: "error"; }
+
+  // Phones: badge + text on one row, the action full width under them
+  @media (max-width: 575.98px) {
+    grid-template-columns: auto minmax(0, 1fr);
+    &__badge { width: 44px; height: 44px; .los-icon { font-size: 26px; } }
+    &__title { font-size: 1.25rem; }
+    &__action { grid-column: 1 / -1; .los-btn { width: 100%; } }
+  }
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+
+// Title above the records that follow a verdict
+.los-verdict-records {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .5rem;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+@keyframes los-verdict-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+// ------------------------------------------------------------------ Toast
+// Created by LOS.toast({ type, title, message }) — see js/components/ui.js
+.los-toast-stack {
+  position: fixed;
+  inset-block-start: calc(var(--los-header-h) + .75rem);
+  inset-inline-end: 1rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  width: min(360px, calc(100vw - 2rem));
+}
+
+.los-toast {
+  box-shadow: 0 10px 30px rgba(16, 24, 40, .18);
+  animation: los-toast-in .25s ease-out;
+}
+
+@keyframes los-toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+// ---------------------------------------------------------------- Spinner
+.los-spinner {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(var(--los-primary-rgb), .2);
+  border-top-color: var(--los-primary);
+  border-radius: 50%;
+  animation: los-spin .8s linear infinite;
+
+  &--sm { width: 18px; height: 18px; border-width: 2px; }
+}
+
+// Progress bar
+.los-progress {
+  height: 8px;
+  overflow: hidden;
+  background-color: var(--los-primary-soft);
+  border-radius: 50rem;
+
+  &__bar {
+    height: 100%;
+    background-color: var(--los-primary);
+    border-radius: inherit;
+    transition: width .4s;
+  }
+
+  &--success .los-progress__bar { background-color: var(--los-success-text); }
+  &--warning .los-progress__bar { background-color: var(--los-warning-text); }
+}
+
+/* "Soon" — menu entries / sections without a screen in the prototype.
+   Inherits the text colour, so it works on the blue sidebar and in white menus. */
+.los-soon {
+  display: inline-block;
+  margin-inline-start: .4rem;
+  padding: 0 .4rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: .6rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+  opacity: .75;
+}
+
+.app-nav__item.is-soon > .app-nav__link,
+.los-app-nav__link.is-soon,
+.dropdown-item.is-soon {
+  opacity: .62;
+}

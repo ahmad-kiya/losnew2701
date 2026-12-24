@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard · Work Queue stat tiles – mockup (options A / B / C)</title>
+<style>
+  :root {
+    --bg: #EEF2F7; --surface: #FFFFFF; --border: #E3E8EF; --text: #1A2233; --muted: #6A7181;
+    --primary: #0B63C5; --danger: #D63B4A; --warning: #C26A0A; --success: #17894B;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 22px 26px 26px; font-family: Inter, "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+  h2 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  h2 span { font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 26px; }
+  .tone-primary { --tone: var(--primary); --tone2: #3B8BEB; }
+  .tone-danger  { --tone: var(--danger);  --tone2: #F0657A; }
+  .tone-warning { --tone: var(--warning); --tone2: #F2A23A; }
+  .tone-success { --tone: var(--success); --tone2: #34C27A; }
+  svg.i { width: 22px; height: 22px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .chip svg { width: 10px; height: 10px; }
+  .chip--up { color: var(--success); background: rgba(23,137,75,.1); }
+  .chip--alert { color: var(--danger); background: rgba(214,59,74,.1); }
+  .chip--calm { color: var(--muted); background: #F1F4F8; }
+
+  /* ---------- A: accent edge + gradient icon + chip + sparkline ---------- */
+  .a { position: relative; overflow: hidden; padding: 14px 16px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 12px rgba(16,24,40,.04); }
+  .a::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, var(--tone2), var(--tone)); }
+  .a__top { display: flex; align-items: center; justify-content: space-between; }
+  .a__label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .a__ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: #fff; background: linear-gradient(135deg, var(--tone2), var(--tone)); box-shadow: 0 4px 10px color-mix(in srgb, var(--tone) 35%, transparent); }
+  .a__ico svg { width: 19px; height: 19px; }
+  .a__mid { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 6px; }
+  .a__value { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .a__spark { width: 84px; height: 30px; color: var(--tone); }
+  .a__foot { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border); display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+
+  /* ---------- B: soft tinted gradient card ---------- */
+  .b { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--tone) 18%, var(--border));
+       background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 9%, #fff) 0%, #fff 70%); }
+  .b__ico { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--tone2), var(--tone)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 12%, transparent); }
+  .b__body { flex: 1; min-width: 0; }
+  .b__value { font-size: 28px; font-weight: 800; line-height: 1.05; color: var(--tone); letter-spacing: -.02em; }
+  .b__label { font-size: 12.5px; font-weight: 600; color: var(--text); margin-top: 2px; }
+  .b__meta { margin-top: 7px; }
+
+  /* ---------- C: value + progress meter ---------- */
+  .c { padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); }
+  .c__head { display: flex; align-items: center; gap: 10px; }
+  .c__ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; color: var(--tone); background: color-mix(in srgb, var(--tone) 13%, transparent); }
+  .c__ico svg { width: 18px; height: 18px; }
+  .c__label { flex: 1; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .c__value { margin: 10px 0 8px; font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .c__value small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+  .c__bar { height: 6px; border-radius: 99px; background: #EDF1F6; overflow: hidden; }
+  .c__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--tone2), var(--tone)); }
+  .c__meta { margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="users" viewBox="0 0 20 20"><g fill="currentColor"><circle cx="7.5" cy="6.5" r="3.3"/><path d="M1.5 16.6C1.9 13.3 4.4 11 7.5 11s5.6 2.3 6 5.6c.1.5-.3.9-.8.9H2.3c-.5 0-.9-.4-.8-.9z"/><path d="M13 3.3a3.2 3.2 0 0 1 0 6.4 4.6 4.6 0 0 0 0-6.4zM14.7 11.4c2.1.6 3.5 2.6 3.8 5.2.1.5-.3.9-.8.9h-2.4c.1-.3.1-.6.1-.9-.2-2-1-3.8-2.3-5 .5-.2 1.1-.3 1.6-.2z"/></g></symbol>
+  <symbol id="flag" viewBox="0 0 20 20"><path d="M4.5 18V3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M5.5 3h9.6c.6 0 1 .7.7 1.2L14 7.5l1.8 3.3c.3.5-.1 1.2-.7 1.2H5.5z" fill="currentColor"/></symbol>
+  <symbol id="clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2" fill="currentColor"/><path d="M10 5.6v4.6l3 2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="clockl" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4.2l2.8 1.8"/></g></symbol>
+  <symbol id="shield" viewBox="0 0 20 20"><path d="M10 1.8l6.8 2.6v5c0 4.3-2.9 7.6-6.8 8.9-3.9-1.3-6.8-4.6-6.8-8.9v-5L10 1.8z" fill="currentColor"/><path d="M7 10l2.1 2.1 3.9-4.1" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="shieldl" viewBox="0 0 20 20"><path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.9-6 8.1-3.4-1.2-6-4.2-6-8.1V4.8l6-2.3zM7.3 10l2 2 3.6-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="up" viewBox="0 0 12 12"><path d="M6 10V2M2.5 5.5L6 2l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="dot" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.2" fill="currentColor"/></symbol>
+  <symbol id="check" viewBox="0 0 12 12"><path d="M2.5 6.3l2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<h2>Option A <span>— accent edge, gradient icon, trend sparkline, meta as a footer chip</span></h2>
+<div class="row">
+  <div class="a tone-primary">
+    <div class="a__top"><span class="a__label">Assigned Cases</span><span class="a__ico"><svg><use href="#users"/></svg></span></div>
+    <div class="a__mid"><span class="a__value">8</span>
+      <svg class="a__spark" viewBox="0 0 84 30"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M0 24 L12 20 L24 22 L36 15 L48 17 L60 10 L72 12 L84 5 V30 H0Z" fill="url(#g1)"/><path d="M0 24 L12 20 L24 22 L36 15 L48 17 L60 10 L72 12 L84 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="a__foot"><span class="chip chip--up"><svg><use href="#up"/></svg>1 new</span>since yesterday</div>
+  </div>
+  <div class="a tone-danger">
+    <div class="a__top"><span class="a__label">Critical Priority</span><span class="a__ico"><svg><use href="#flag"/></svg></span></div>
+    <div class="a__mid"><span class="a__value">3</span>
+      <svg class="a__spark" viewBox="0 0 84 30"><path d="M0 20 L12 22 L24 16 L36 18 L48 12 L60 14 L72 9 L84 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="a__foot"><span class="chip chip--alert"><svg><use href="#dot"/></svg>Action</span>Flagged for immediate action</div>
+  </div>
+  <div class="a tone-warning">
+    <div class="a__top"><span class="a__label">TAT / SLA at Risk</span><span class="a__ico"><svg><use href="#clockl"/></svg></span></div>
+    <div class="a__mid"><span class="a__value">0</span>
+      <svg class="a__spark" viewBox="0 0 84 30"><path d="M0 8 L12 12 L24 10 L36 16 L48 18 L60 22 L72 24 L84 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="a__foot"><span class="chip chip--up"><svg><use href="#check"/></svg>Clear</span>None at risk now</div>
+  </div>
+  <div class="a tone-success">
+    <div class="a__top"><span class="a__label">Within SLA</span><span class="a__ico"><svg><use href="#shieldl"/></svg></span></div>
+    <div class="a__mid"><span class="a__value">62.5%</span>
+      <svg class="a__spark" viewBox="0 0 84 30"><path d="M0 22 L12 21 L24 18 L36 19 L48 14 L60 15 L72 10 L84 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="a__foot"><span class="chip chip--up"><svg><use href="#up"/></svg>2.1%</span>vs. last week</div>
+  </div>
+</div>
+
+<h2>Option B <span>— soft tinted card, glowing icon ring, coloured value, meta chip</span></h2>
+<div class="row">
+  <div class="b tone-primary"><span class="b__ico"><svg class="i"><use href="#users"/></svg></span>
+    <div class="b__body"><div class="b__value">8</div><div class="b__label">Assigned Cases</div><div class="b__meta"><span class="chip chip--up"><svg><use href="#up"/></svg>1 new since yesterday</span></div></div></div>
+  <div class="b tone-danger"><span class="b__ico"><svg class="i"><use href="#flag"/></svg></span>
+    <div class="b__body"><div class="b__value">3</div><div class="b__label">Critical Priority</div><div class="b__meta"><span class="chip chip--alert"><svg><use href="#dot"/></svg>Flagged for immediate action</span></div></div></div>
+  <div class="b tone-warning"><span class="b__ico"><svg class="i"><use href="#clockl"/></svg></span>
+    <div class="b__body"><div class="b__value">0</div><div class="b__label">TAT / SLA at Risk</div><div class="b__meta"><span class="chip chip--calm"><svg><use href="#check"/></svg>None at risk now</span></div></div></div>
+  <div class="b tone-success"><span class="b__ico"><svg class="i"><use href="#shieldl"/></svg></span>
+    <div class="b__body"><div class="b__value">62.5%</div><div class="b__label">Within SLA</div><div class="b__meta"><span class="chip chip--up"><svg><use href="#up"/></svg>2.1% vs. last week</span></div></div></div>
+</div>
+
+<h2>Option C <span>— value with a progress meter (share of the queue / SLA target)</span></h2>
+<div class="row">
+  <div class="c tone-primary"><div class="c__head"><span class="c__ico"><svg><use href="#users"/></svg></span><span class="c__label">Assigned Cases</span><span class="chip chip--up"><svg><use href="#up"/></svg>1 new</span></div>
+    <div class="c__value">8<small>open</small></div><div class="c__bar"><i style="width:100%"></i></div><div class="c__meta">1 new since yesterday</div></div>
+  <div class="c tone-danger"><div class="c__head"><span class="c__ico"><svg><use href="#flag"/></svg></span><span class="c__label">Critical Priority</span><span class="chip chip--alert">Act now</span></div>
+    <div class="c__value">3<small>of 8</small></div><div class="c__bar"><i style="width:37.5%"></i></div><div class="c__meta">Flagged for immediate action</div></div>
+  <div class="c tone-warning"><div class="c__head"><span class="c__ico"><svg><use href="#clockl"/></svg></span><span class="c__label">TAT / SLA at Risk</span><span class="chip chip--calm">Clear</span></div>
+    <div class="c__value">0<small>of 8</small></div><div class="c__bar"><i style="width:0%"></i></div><div class="c__meta">None at risk now</div></div>
+  <div class="c tone-success"><div class="c__head"><span class="c__ico"><svg><use href="#shield"/></svg></span><span class="c__label">Within SLA</span><span class="chip chip--up"><svg><use href="#up"/></svg>2.1%</span></div>
+    <div class="c__value">62.5%<small>target 90%</small></div><div class="c__bar"><i style="width:62.5%"></i></div><div class="c__meta">vs. last week</div></div>
+</div>
+</body>
+</html>

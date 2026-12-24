@@ -1,0 +1,66 @@
+// =============================================================================
+// BASE / USER PREFERENCES — font size + spacing density
+// -----------------------------------------------------------------------------
+// Set on <html> by the pre-paint script / Preferences flyout (saved in
+// localStorage "los.prefs"):
+//
+//   data-font="sm | md | lg"                         (md = default, no attribute needed)
+//   data-density="compact | comfortable | spacious"  (comfortable = default)
+//
+// Font size: every size in the app is in rem, so scaling the root font size
+// scales the whole UI. Percentages keep the user's browser font setting.
+// Body text is .875rem, so: sm 13px · md 14px · lg 16px.
+//
+// Density: components read the --los-space-* tokens below instead of fixed
+// values. "comfortable" equals the values used before preferences existed,
+// so the default look does not change.
+// =============================================================================
+
+// ---- Font size --------------------------------------------------------------
+html[data-font="sm"] { font-size: 92.857%; }  // 14.86px root → 13px body
+html[data-font="lg"] { font-size: 114.286%; } // 18.29px root → 16px body
+
+// ---- Density tokens ---------------------------------------------------------
+:root,
+[data-density="comfortable"] {
+  --los-space-field:        1.15rem;  // gap below each field (.los-field)
+  --los-space-control-h:    2.5rem;   // field control height (40px at default size)
+  --los-space-control-pt:   .55rem;   // field control padding top
+  --los-space-control-pb:   .4rem;    // field control padding bottom
+  --los-space-panel-head:   .75rem;   // panel header vertical padding (tinted: −.35rem)
+  --los-space-panel-body:   1.25rem;  // panel / card body padding
+  --los-space-panel-gap:    .5rem;    // gap between stacked panels
+  --los-space-cell-y:       .7rem;    // data table cell vertical padding (--compact tables: −.25rem)
+  --los-space-gutter-x:     1.5rem;   // horizontal gap between form columns (.row.gx-4)
+}
+
+[data-density="compact"] {
+  --los-space-field:        1rem;     // min. room for the helper / error line under a field
+  --los-space-control-h:    2.15rem;
+  --los-space-control-pt:   .4rem;
+  --los-space-control-pb:   .25rem;
+  --los-space-panel-head:   .5rem;
+  --los-space-panel-body:   .9rem;
+  --los-space-panel-gap:    .35rem;
+  --los-space-cell-y:       .45rem;
+  --los-space-gutter-x:     1rem;
+}
+
+[data-density="spacious"] {
+  --los-space-field:        1.6rem;
+  --los-space-control-h:    2.85rem;
+  --los-space-control-pt:   .7rem;
+  --los-space-control-pb:   .55rem;
+  --los-space-panel-head:   .95rem;
+  --los-space-panel-body:   1.6rem;
+  --los-space-panel-gap:    .85rem;
+  --los-space-cell-y:       .9rem;
+  --los-space-gutter-x:     2rem;
+}
+
+// ---- Bootstrap utilities that read the tokens --------------------------------
+// Form columns: .row.gx-4 (Bootstrap fixes 1.5rem; follow the density instead)
+.row.gx-4 { --bs-gutter-x: var(--los-space-gutter-x); }
+
+// Stacked panels use .mb-2 (Bootstrap marks it !important)
+.los-panel.mb-2 { margin-bottom: var(--los-space-panel-gap) !important; }

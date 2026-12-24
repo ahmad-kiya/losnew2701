@@ -1,0 +1,220 @@
+// =============================================================================
+// PAGE / LOGIN  (views/login.html)
+//
+// Two-pane layout: product/brand panel (start) + sign-in form (end).
+// Collapses to the form only below 992px. Uses theme tokens, so light/dark
+// and RTL work without overrides.
+// =============================================================================
+@use "../abstracts/variables" as *;
+
+.login-page {
+  min-height: 100vh;
+  background-color: var(--los-body-bg);
+}
+
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100vh;
+
+  @media (max-width: #{$los-sidebar-breakpoint - 1px}) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// ---- Brand panel ------------------------------------------------------------
+.login-brand {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, .14) 0, transparent 40%),
+    radial-gradient(circle at 10% 90%, rgba(255, 255, 255, .10) 0, transparent 45%),
+    linear-gradient(135deg, var(--los-sidebar-bg) 0%, #{$los-primary-dark} 100%);
+
+  @media (max-width: #{$los-sidebar-breakpoint - 1px}) { display: none; }
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 2.5rem 3rem;
+  }
+
+  &__content {
+    margin-block: auto;
+  }
+
+  // Illustration, centred in the panel (shrinks on short screens so the panel never scrolls)
+  &__banner {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    max-height: 40vh;
+    margin: 0 auto 2.5rem;
+    object-fit: contain;
+  }
+
+  &__title {
+    margin-bottom: 1rem;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__text {
+    max-width: 480px;
+    margin-bottom: 0;
+    font-size: .95rem;
+    line-height: 1.6;
+    color: var(--los-sidebar-text-muted);
+  }
+
+  &__copy {
+    margin: 0;
+    font-size: .75rem;
+    font-style: italic;
+    color: var(--los-sidebar-text-muted);
+  }
+}
+
+// ---- Form side --------------------------------------------------------------
+.login-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1.25rem 1.25rem;
+}
+
+.login-tools {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  .header-icon-btn .los-icon { font-size: var(--los-icon-md); }
+
+  &__theme { font-size: .8rem; color: var(--los-text-muted); }
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 1.5rem 2rem 1.25rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(16, 24, 40, .08);
+
+  &__logo {
+    display: block;
+    height: 40px;
+    width: auto;
+    margin: 0 auto .75rem;
+  }
+
+  &__title {
+    margin-bottom: 1.25rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--los-text);
+  }
+
+  &__alert { margin-bottom: 1rem; }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    font-size: .8125rem;
+  }
+
+  &__link {
+    font-weight: 600;
+    color: var(--los-primary);
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+
+  &__submit {
+    width: 100%;
+    height: 40px;
+
+    .los-spinner { border-color: rgba(255, 255, 255, .35); border-top-color: #fff; }
+  }
+}
+
+// Password field with show/hide button
+.login-password {
+  .los-field__control { padding-inline-end: 2.6rem; }
+  // Error icon sits left of the toggle
+  &.los-field--error .los-field__control { padding-inline-end: 4.4rem; background-position: right 2.4rem center; }
+
+  &__toggle {
+    position: absolute;
+    inset-block-start: 20px;
+    inset-inline-end: .3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 3px;
+    transform: translateY(-50%);
+    cursor: pointer;
+
+    .los-icon { font-size: var(--los-icon-sm); opacity: .7; }
+
+    &:hover { background-color: var(--los-primary-soft); }
+    &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: -2px; }
+  }
+}
+
+[dir="rtl"] .login-password.los-field--error .los-field__control { background-position: left 2.4rem center; }
+
+// Demo credentials box
+.login-demo {
+  margin-top: 1rem;
+  padding: .6rem .9rem;
+  font-size: .75rem;
+  background-color: var(--los-primary-soft);
+  border: 1px dashed var(--los-select-border);
+  border-radius: 8px;
+
+  &__title { display: block; margin-bottom: .25rem; color: var(--los-primary); }
+
+  &__list { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+
+  &__item {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    padding: .25rem .4rem;
+    font: inherit;
+    color: var(--los-text);
+    text-align: start;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+
+    code { font-size: .75rem; color: var(--los-text); }
+
+    &:hover, &:focus-visible { background-color: var(--los-surface); outline: none; }
+  }
+
+  &__role { color: var(--los-text-muted); }
+}
+

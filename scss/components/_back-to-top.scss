@@ -1,0 +1,61 @@
+// =============================================================================
+// COMPONENT / BACK TO TOP  (.back-to-top)
+// Injected by js/shell.js on every shell page (not login). Hidden until the
+// window scrolls past 300px, then fades in at the bottom-right corner
+// (bottom-left in RTL). On pages with the floating action menu (.los-fab)
+// it stacks above the FAB; z-index sits below the FAB so its menu covers it.
+// =============================================================================
+@use "../abstracts/variables" as *;
+
+$los-btt-size: 40px;
+$los-fab-size: 52px;
+
+.back-to-top {
+  position: fixed;
+  inset-inline-end: 1.25rem;
+  inset-block-end: calc(#{$los-footer-height} + .75rem); // clear the app footer
+  z-index: 1012;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $los-btt-size;
+  height: $los-btt-size;
+  padding: 0;
+  color: #FFFFFF;
+  background-color: var(--los-primary);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, .25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(.5rem);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s, box-shadow .2s ease;
+
+  &.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  &:hover { box-shadow: 0 6px 16px rgba(16, 24, 40, .35); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 3px; }
+
+  // The footer wraps to two lines on phones
+  @media (max-width: 575.98px) {
+    inset-inline-end: 1rem;
+    inset-block-end: 4.75rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+// Stack centred above the floating action menu
+body:has(.los-fab) .back-to-top {
+  inset-inline-end: calc(1.25rem + #{($los-fab-size - $los-btt-size) * .5});
+  inset-block-end: calc(#{$los-footer-height} + .75rem + #{$los-fab-size} + .75rem);
+
+  @media (max-width: 575.98px) {
+    inset-inline-end: calc(1rem + #{($los-fab-size - $los-btt-size) * .5});
+    inset-block-end: calc(4.75rem + #{$los-fab-size} + .75rem);
+  }
+}

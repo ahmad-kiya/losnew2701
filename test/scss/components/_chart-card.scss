@@ -1,0 +1,94 @@
+// =============================================================================
+// COMPONENT / CHART CARD  (.los-chart-card) + responsive grid (.los-chart-grid)
+// Wraps a Chart.js canvas with a title and an HTML legend (rendered by
+// js/components/charts.js so it is translatable, RTL-aware and theme-aware).
+//
+// <div class="los-chart-grid">
+//   <article class="los-chart-card">
+//     <h2 class="los-chart-card__title">Task Completion</h2>
+//     <div class="los-chart-card__canvas"><canvas id="chartTask"></canvas></div>
+//     <div class="los-chart-legend" data-legend-for="chartTask"></div>
+//   </article>
+// </div>
+// =============================================================================
+
+.los-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: .75rem;
+}
+
+.los-chart-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: .9rem 1rem 1rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+
+  &__title {
+    margin: 0 0 .75rem;
+    font-size: .95rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--los-text);
+  }
+
+  // Chart.js needs a sized, relatively positioned parent for responsive mode
+  &__canvas {
+    position: relative;
+    flex: 1 0 auto;
+    height: 220px;
+
+    canvas { display: block; }
+  }
+
+  &--tall &__canvas { height: 300px; }
+}
+
+// HTML legend ---------------------------------------------------------------
+.los-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .35rem .9rem;
+  min-height: 2.6rem;
+  margin-top: .9rem;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: 0;
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--los-text);
+    background: none;
+    border: 0;
+
+    &:disabled { cursor: default; opacity: 1; }
+    &:not(:disabled):hover .los-chart-legend__label { text-decoration: underline; }
+    &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; border-radius: 2px; }
+
+    // Hidden series (legend toggle)
+    &.is-off {
+      color: var(--los-text-muted);
+
+      .los-chart-legend__label { text-decoration: line-through; }
+      .los-chart-legend__swatch { opacity: .35; }
+    }
+  }
+
+  &__swatch {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    // Ring keeps very light swatches visible on the surface
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08);
+  }
+}

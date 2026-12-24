@@ -1,0 +1,195 @@
+// =============================================================================
+// COMPONENT / BUTTON  (.los-btn)
+//
+//   <button class="los-btn los-btn--primary">Primary</button>
+//   <a      class="los-btn los-btn--primary" href="#">Anchor</a>
+//   <button class="los-btn los-btn--secondary los-btn--sm">Small</button>
+//   <button class="los-btn los-btn--tertiary los-btn--square">Square</button>
+//   <button class="los-btn los-btn--primary"><img class="los-btn__icon" src=".../plus.svg" alt="">Add</button>
+//
+// Variants: primary | secondary | tertiary | danger
+// Sizes:    (default) | --sm          Shape: (pill) | --square
+// Disabled: [disabled] on <button>, .is-disabled + aria-disabled="true" on <a>
+// Future React: <Button variant size shape icon disabled />
+// =============================================================================
+@use "../abstracts/variables" as *;
+
+.los-btn {
+  // Variant tokens (overridden per modifier)
+  --los-btn-bg:            transparent;
+  --los-btn-color:         var(--los-primary);
+  --los-btn-border:        transparent;
+  --los-btn-hover-bg:      var(--los-primary-soft);
+  --los-btn-hover-color:   var(--los-btn-color);
+  --los-btn-hover-border:  var(--los-btn-border);
+  --los-btn-icon-filter:   var(--los-header-icon-filter);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-width: 110px;
+  height: 34px;
+  padding-inline: 1.25rem;
+  font-family: inherit;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--los-btn-color);
+  white-space: nowrap;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  background-color: var(--los-btn-bg);
+  border: 1px solid var(--los-btn-border);
+  border-radius: 50rem;
+  transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
+
+  &:hover {
+    color: var(--los-btn-hover-color);
+    background-color: var(--los-btn-hover-bg);
+    border-color: var(--los-btn-hover-border);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 .2rem rgba(var(--los-primary-rgb), .3);
+  }
+
+  &:active { transform: translateY(1px); }
+
+  // ---- Icon ---------------------------------------------------------------
+  &__icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    filter: var(--los-btn-icon-filter);
+    pointer-events: none;
+  }
+
+  // ---- Variants -----------------------------------------------------------
+  &--primary {
+    --los-btn-bg:           var(--los-primary);
+    --los-btn-color:        #fff;
+    --los-btn-border:       var(--los-primary);
+    --los-btn-hover-bg:     #{$los-primary-dark};
+    --los-btn-hover-border: #{$los-primary-dark};
+    --los-btn-icon-filter:  brightness(0) invert(1); // blue SVG → white
+  }
+
+  &--secondary {
+    --los-btn-bg:           var(--los-surface);
+    --los-btn-border:       var(--los-primary);
+    --los-btn-hover-bg:     var(--los-primary-soft);
+  }
+
+  &--tertiary {
+    --los-btn-bg:           var(--los-btn-tertiary-bg);
+    --los-btn-border:       var(--los-btn-tertiary-bg);
+    --los-btn-hover-bg:     var(--los-btn-tertiary-hover);
+    --los-btn-hover-border: var(--los-btn-tertiary-hover);
+  }
+
+  &--danger {
+    --los-btn-bg:           var(--los-danger);
+    --los-btn-color:        #fff;
+    --los-btn-border:       var(--los-danger);
+    --los-btn-hover-bg:     #A80F15;
+    --los-btn-hover-border: #A80F15;
+    --los-btn-icon-filter:  none; // use white SVGs (close-w.svg, check.svg…)
+  }
+
+  &--link {
+    min-width: 0;
+    padding-inline: .25rem;
+    --los-btn-hover-bg: transparent;
+    &:hover { text-decoration: underline; }
+  }
+
+  // ---- Sizes / shapes -----------------------------------------------------
+  &--sm {
+    min-width: 76px;
+    height: 27px;
+    padding-inline: .9rem;
+    font-size: .75rem;
+    gap: .35rem;
+
+    .los-btn__icon { width: 14px; height: 14px; }
+  }
+
+  &--square {
+    min-width: 72px;
+    height: 27px;
+    padding-inline: .75rem;
+    font-size: .75rem;
+    border-radius: 2px;
+    gap: .35rem;
+
+    .los-btn__icon { width: 14px; height: 14px; }
+  }
+
+  // Square icon-only button (toolbars, table row actions)
+  &--icon {
+    min-width: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 6px;
+  }
+
+  // Small icon-only pill — sits in a row of .los-btn--sm buttons
+  &--icon#{&}--sm {
+    width: 34px;
+    height: 27px;
+    border-radius: 999px;
+  }
+
+  &--block { width: 100%; }
+
+  // ---- Disabled -------------------------------------------------------------
+  &:disabled,
+  &.is-disabled,
+  &[aria-disabled="true"] {
+    --los-btn-bg:          var(--los-disabled-bg);
+    --los-btn-border:      var(--los-disabled-border);
+    --los-btn-color:       var(--los-disabled-text);
+    --los-btn-icon-filter: grayscale(1) opacity(.5);
+    pointer-events: none;
+    cursor: not-allowed;
+    background-color: var(--los-disabled-bg);
+    border-color: var(--los-disabled-border);
+    color: var(--los-disabled-text);
+  }
+
+  // ---- Loading ----------------------------------------------------------------
+  &.is-loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--los-btn-color);
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: los-spin .7s linear infinite;
+    }
+  }
+}
+
+// Horizontal group of buttons with consistent spacing
+.los-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+
+  &--center { justify-content: center; }
+  &--end    { justify-content: flex-end; }
+}
+
+@keyframes los-spin { to { transform: rotate(360deg); } }

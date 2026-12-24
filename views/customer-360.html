@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="c360.pageTitle">Customer 360 · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-active-menu="misc.customer360">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb; shown when opened from an application (?app=) -->
+            <div class="page-header__crumbs">
+              <a href="app-overview.html" class="page-header__back" id="c3Back" hidden data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item" data-i18n="nav.misc">Miscellaneous</li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="c360.title">Customer 360</li>
+                </ol>
+              </nav>
+            </div>
+            <h1 class="page-header__title" data-i18n="c360.title">Customer 360</h1>
+          </div>
+          <div class="page-header__actions">
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:c360.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- Customer picker: LMS customers (CIF) + new-to-MFL applicants -->
+        <div class="row gx-4">
+          <div class="col-md-6 col-xl-4">
+            <div class="los-field">
+              <label class="los-field__label" for="c3Customer" data-i18n="c360.customer">Customer</label>
+              <select class="los-field__control" id="c3Customer" data-los-select-search>
+                <option value="" data-i18n="pd.select">Select</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-body-secondary small" id="c3Empty" data-i18n="c360.empty">Select a customer to see their profile, facilities and exposure.</p>
+
+        <div id="c3Content" hidden>
+
+          <!-- ======================================================= Profile -->
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="c3ProfileTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="c3ProfileTitle" data-i18n="c360.profile">Customer Profile</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#c3ProfileBody" aria-expanded="true" aria-controls="c3ProfileBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="c3ProfileBody">
+              <div class="los-panel__body">
+                <div class="c360-profile">
+                  <div class="c360-profile__avatar" id="c3Initials" aria-hidden="true"></div>
+                  <div class="c360-profile__main">
+                    <p class="c360-profile__name" id="c3Name"></p>
+                    <p class="c360-profile__badges" id="c3Badges"></p>
+                    <dl class="app-facts" id="c3Facts"></dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Headline figures -->
+          <section class="dash-summary mb-2" aria-labelledby="c3KpiTitle">
+            <h2 class="visually-hidden" id="c3KpiTitle" data-i18n="dash.summary">Summary</h2>
+            <div class="los-info-box los-info-box--primary">
+              <span class="los-info-box__label" data-i18n="c360.kpi.active">Active Facilities</span>
+              <span class="los-info-box__value" data-c3-kpi="active"></span>
+            </div>
+            <div class="los-info-box los-info-box--info">
+              <span class="los-info-box__label" data-i18n="c360.kpi.sanctioned">Total Sanctioned</span>
+              <span class="los-info-box__value" data-c3-kpi="sanctioned"></span>
+            </div>
+            <div class="los-info-box los-info-box--warning">
+              <span class="los-info-box__label" data-i18n="c360.kpi.outstanding">Outstanding</span>
+              <span class="los-info-box__value" data-c3-kpi="outstanding"></span>
+            </div>
+            <div class="los-info-box los-info-box--danger">
+              <span class="los-info-box__label" data-i18n="c360.kpi.overdue">Overdue</span>
+              <span class="los-info-box__value" data-c3-kpi="overdue"></span>
+            </div>
+            <div class="los-info-box los-info-box--success">
+              <span class="los-info-box__label" data-i18n="c360.kpi.deposits">Deposits</span>
+              <span class="los-info-box__value" data-c3-kpi="deposits"></span>
+            </div>
+          </section>
+
+          <!-- COMPONENT: Tabs (.los-tabs + Bootstrap tab JS) -->
+          <ul class="los-tabs" role="tablist" id="c3Tabs">
+            <li role="presentation"><button type="button" class="los-tabs__link active" id="c3TabLoans" data-bs-toggle="tab" data-bs-target="#c3Loans" role="tab" aria-controls="c3Loans" aria-selected="true"><span data-i18n="c360.tab.loans">Loans &amp; Facilities</span> <span class="los-count" data-c3-count="facilities"></span></button></li>
+            <li role="presentation"><button type="button" class="los-tabs__link" id="c3TabDeposits" data-bs-toggle="tab" data-bs-target="#c3Deposits" role="tab" aria-controls="c3Deposits" aria-selected="false"><span data-i18n="c360.tab.deposits">Deposit Accounts</span> <span class="los-count" data-c3-count="deposits"></span></button></li>
+            <li role="presentation"><button type="button" class="los-tabs__link" id="c3TabHistory" data-bs-toggle="tab" data-bs-target="#c3History" role="tab" aria-controls="c3History" aria-selected="false"><span data-i18n="c360.tab.history">Repayment History</span></button></li>
+            <li role="presentation"><button type="button" class="los-tabs__link" id="c3TabCollateral" data-bs-toggle="tab" data-bs-target="#c3Collateral" role="tab" aria-controls="c3Collateral" aria-selected="false"><span data-i18n="c360.tab.collateral">Collateral</span> <span class="los-count" data-c3-count="collateral"></span></button></li>
+            <li role="presentation"><button type="button" class="los-tabs__link" id="c3TabParties" data-bs-toggle="tab" data-bs-target="#c3Parties" role="tab" aria-controls="c3Parties" aria-selected="false"><span data-i18n="c360.tab.parties">Guarantors / Related Parties</span> <span class="los-count" data-c3-count="parties"></span></button></li>
+          </ul>
+
+          <div class="tab-content c360-panes">
+            <div class="tab-pane fade show active" id="c3Loans" role="tabpanel" aria-labelledby="c3TabLoans" tabindex="0"><div class="los-table-wrap" data-collapsible="false" data-c3-table="facilities"></div></div>
+            <div class="tab-pane fade" id="c3Deposits" role="tabpanel" aria-labelledby="c3TabDeposits" tabindex="0"><div class="los-table-wrap" data-collapsible="false" data-c3-table="deposits"></div></div>
+            <div class="tab-pane fade" id="c3History" role="tabpanel" aria-labelledby="c3TabHistory" tabindex="0">
+              <div class="los-table-wrap" data-collapsible="false" data-c3-table="history"></div>
+              <!-- Legend for the repayment grid -->
+              <p class="c360-legend" aria-hidden="true">
+                <span><i class="c360-dot c360-dot--paid"></i><span data-i18n="c360.pay.paid">Paid on time</span></span>
+                <span><i class="c360-dot c360-dot--late"></i><span data-i18n="c360.pay.late">Paid late</span></span>
+                <span><i class="c360-dot c360-dot--missed"></i><span data-i18n="c360.pay.missed">Missed</span></span>
+              </p>
+            </div>
+            <div class="tab-pane fade" id="c3Collateral" role="tabpanel" aria-labelledby="c3TabCollateral" tabindex="0"><div class="los-table-wrap" data-collapsible="false" data-c3-table="collateral"></div></div>
+            <div class="tab-pane fade" id="c3Parties" role="tabpanel" aria-labelledby="c3TabParties" tabindex="0"><div class="los-table-wrap" data-collapsible="false" data-c3-table="parties"></div></div>
+          </div>
+
+          <p class="small text-body-secondary mt-2 mb-0" data-i18n="c360.source">Facilities, deposits and repayments come from Core / LMS; applications in process come from LOS.</p>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+
+  <!-- Page data first: the customer options must exist before select-search.js builds the picker -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/pages/customer-360-page.js"></script>
+  <script src="../js/components/select-search.js"></script>
+</body>
+</html>

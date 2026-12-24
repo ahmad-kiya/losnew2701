@@ -1,0 +1,42 @@
+// =============================================================================
+// LOS — MAIN STYLESHEET ENTRY
+//
+// Compile (only needed after editing SCSS; the page itself needs no build):
+//   npx sass scss/main.scss css/styles.css --no-source-map
+//   npx sass --watch scss/main.scss css/styles.css --no-source-map
+//
+// Each partial in /components maps 1:1 to a future React/Angular component.
+// =============================================================================
+
+// Base
+@use "base/theme";
+@use "base/bootstrap-overrides";
+@use "base/base";
+
+// Layout
+@use "layout/layout";
+
+// Components
+@use "components/header";
+@use "components/sidebar";
+@use "components/search";
+@use "components/page-header";
+@use "components/footer";
+
+// UI kit components (reusable across all screens)
+@use "components/buttons";
+@use "components/form-controls";
+@use "components/fields";
+@use "components/tabs";
+@use "components/datatable";
+@use "components/feedback";
+@use "components/stepper";
+@use "components/cards";
+@use "components/info-box";
+@use "components/chart-card";
+@use "components/section-nav";
+@use "components/application";
+
+// Page-specific
+@use "pages/components-kit";
+@use "pages/dashboard";

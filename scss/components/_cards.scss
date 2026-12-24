@@ -1,0 +1,184 @@
+// =============================================================================
+// COMPONENT / CARDS — section card with header, KPI stat card
+// =============================================================================
+
+// <section class="los-panel"><header class="los-panel__head">…</header><div class="los-panel__body">…</div></section>
+.los-panel {
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: var(--los-space-panel-head) 1.25rem;
+    border-bottom: 1px solid var(--los-surface-border);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: .9rem;
+    font-weight: 600;
+  }
+
+  &__body { padding: var(--los-space-panel-body); }
+}
+
+// KPI stat card
+// <div class="los-kpi"><span class="los-kpi__icon"><span class="los-icon" data-icon="…" aria-hidden="true"></span></span><div><div class="los-kpi__label">…</div><div class="los-kpi__value">…</div></div></div>
+.los-kpi {
+  --los-kpi-accent: var(--los-primary);
+
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+  padding: 1rem 1.25rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    background-color: var(--los-kpi-accent);
+    border-radius: 10px;
+
+    .los-icon { font-size: var(--los-icon-lg); color: #FFFFFF; }
+  }
+
+  &__label {
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--los-text-muted);
+  }
+
+  &__value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  &__delta {
+    font-size: .72rem;
+    font-weight: 600;
+
+    &--up   { color: var(--los-success-text); }
+    &--down { color: var(--los-danger-text); }
+  }
+
+  &--success { --los-kpi-accent: #16A34A; }
+  &--warning { --los-kpi-accent: #D97706; }
+  &--info    { --los-kpi-accent: #0891B2; }
+}
+
+// Key/value summary list (review screens)
+.los-kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr); // long values wrap instead of overflowing
+  gap: .4rem 1.25rem;
+  margin: 0;
+  font-size: .8125rem;
+
+  dt { font-weight: 500; color: var(--los-text-muted); }
+  dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+}
+
+// Label | figure rows with the figure at the end (e.g. Loan Simulator breakdown)
+.los-kv--split {
+  grid-template-columns: minmax(0, 1fr) auto; // labels wrap; figures never push the row wide
+  gap: .65rem 1rem;
+
+  dd { text-align: end; font-variant-numeric: tabular-nums; }
+}
+
+// Accordion brand polish (Bootstrap accordion)
+.accordion {
+  --bs-accordion-active-color: var(--los-primary);
+  --bs-accordion-active-bg: var(--los-primary-soft);
+  --bs-accordion-btn-focus-box-shadow: 0 0 0 .2rem rgba(var(--los-primary-rgb), .2);
+  --bs-accordion-bg: var(--los-surface);
+  --bs-accordion-border-color: var(--los-surface-border);
+
+  .accordion-button { font-size: .875rem; font-weight: 600; }
+  .accordion-body { font-size: .8125rem; }
+}
+
+// Modal polish
+.modal {
+  --bs-modal-bg: var(--los-surface);
+  --bs-modal-header-border-color: var(--los-surface-border);
+  --bs-modal-footer-border-color: var(--los-surface-border);
+
+  .modal-title { font-size: 1rem; font-weight: 600; }
+}
+
+// Panel variants ------------------------------------------------------------
+// Tinted header (e.g. "Signature" audit section) + flush body for tables.
+// <section class="los-panel los-panel--tinted">
+//   <header class="los-panel__head"><h2 class="los-panel__title">…</h2>
+//     <button class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#body"
+//             aria-expanded="true"><span>Hide</span><span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span></button>
+//   </header>
+//   <div class="collapse show" id="body"><div class="los-panel__body los-panel__body--flush">…</div></div>
+// </section>
+.los-panel {
+  &--tinted &__head {
+    padding: calc(var(--los-space-panel-head) - .35rem) 1rem; // .4rem at default density
+    color: var(--los-panel-head-fg);
+    background-color: var(--los-panel-head-bg);
+    border-bottom-color: var(--los-panel-head-border);
+    border-radius: 7px 7px 0 0; // sits inside the panel's 1px border
+  }
+
+  &--tinted &__title { font-size: .875rem; color: inherit; }
+
+  // Accordion form panels: the last row of .los-field already carries its own
+  // bottom margin (room for the error meta), so drop most of the body's
+  // bottom padding to avoid a double gap. Flush (table) bodies keep theirs.
+  &--tinted &__body:not(&__body--flush) { padding-bottom: .1rem; }
+
+  // Hide / Show All link on the brand strip
+  &--tinted &__toggle {
+    color: var(--los-panel-head-fg);
+    &:focus-visible { outline-color: var(--los-panel-head-fg); }
+  }
+
+  &__body--flush {
+    padding: 0 0 .75rem;
+
+    .los-dt__footer { padding-inline: 1.25rem; }
+  }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .2rem 0;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--los-primary);
+    background: none;
+    border: 0;
+
+    &:hover { text-decoration: underline; }
+    &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; border-radius: 2px; }
+  }
+
+  &__chevron {
+    font-size: var(--los-icon-xs);
+    transition: transform var(--los-transition);
+  }
+
+  // Chevron drawn pointing down; points up while the body is open
+  &__toggle[aria-expanded="true"] &__chevron { transform: rotate(180deg); }
+}
+
+// Collapsed: no bottom radius gap under the header
+.los-panel--tinted:has(.collapse:not(.show)) .los-panel__head { border-radius: 7px; border-bottom: 0; }

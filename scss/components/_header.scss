@@ -1,0 +1,515 @@
+// =============================================================================
+// COMPONENT / HEADER  (.app-header)
+// Fixed top bar: hamburger · logo · Home · context selects · search bar ·
+// utility icons · user profile.
+// =============================================================================
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+.app-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: $los-z-header;
+  height: var(--los-header-h);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding-inline: .75rem 1rem;
+  background-color: var(--los-header-bg);
+  box-shadow: var(--los-header-shadow);
+
+  // ---- Brand area ---------------------------------------------------------
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-shrink: 0;
+  }
+
+  &__logo {
+    display: inline-flex;
+    img { height: 28px; width: auto; }
+  }
+
+  // ---- Home + context selects, beside the logo (P§174) --------------------
+  &__center {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  &__context {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-inline-start: .75rem;
+  }
+
+  &__select {
+    height: 26px;
+    min-width: 96px;
+    padding-block: 0;
+    padding-inline-start: .45rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--los-text);
+    background-color: var(--los-select-bg);
+    border: 1px solid var(--los-select-border);
+    border-radius: 3px;
+    cursor: pointer;
+
+    &--wide { min-width: 152px; }
+
+    &:focus {
+      border-color: var(--los-primary);
+      box-shadow: 0 0 0 .15rem rgba(var(--los-primary-rgb), .2);
+    }
+  }
+
+  // ---- Right: utility icons -------------------------------------------------
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-inline-start: 1rem;
+  }
+
+  // ---- Right: search bar, pushed to the utility icons (P§173, P§174) -------
+  &__find {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+
+  &__search {
+    display: flex;
+    flex: 0 1 240px;
+    min-width: 0;
+  }
+
+  // Desktop: the search bar keeps a fixed 240px
+  @include desktop {
+    &__find { flex-shrink: 0; }
+    &__search { flex: 0 0 240px; width: 240px; }
+  }
+
+  // ---- User profile -----------------------------------------------------
+  &__user {
+    margin-inline-start: .75rem;
+  }
+}
+
+// Square icon button used in the header
+.header-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  color: var(--los-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  transition: background-color .15s;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"],
+  &[aria-current="page"] {
+    background-color: var(--los-primary-soft);
+  }
+
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 1px; }
+
+  // Hide Bootstrap's caret on icon-only dropdown toggles
+  &.dropdown-toggle::after { display: none; }
+
+  .los-icon { font-size: var(--los-icon-lg); }
+
+  &__badge {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 1px;
+    min-width: 15px;
+    height: 15px;
+    padding-inline: 3px;
+    font-size: .6rem;
+    font-weight: 700;
+    line-height: 15px;
+    color: #fff;
+    text-align: center;
+    background: $los-danger;
+    border-radius: 8px;
+  }
+}
+
+// Header search bar: opens the Kiya AI Spotlight (click, Ctrl K, "/"). While
+// .search-trigger--hint is set, app.js types sample searches into __anim.
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  min-width: 160px;
+  height: 32px;
+  padding-block: 0;
+  padding-inline: .4rem .35rem;
+  font: inherit;
+  font-size: .78rem;
+  color: var(--los-text-muted);
+  text-align: start;
+  cursor: pointer;
+  background-color: var(--los-select-bg);
+  border: 1px solid var(--los-select-border);
+  border-radius: 8px;
+  transition: border-color .15s, background-color .15s, box-shadow .15s;
+
+  &:hover {
+    background-color: var(--los-primary-soft);
+    border-color: rgba(var(--los-primary-rgb), .45);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--los-primary);
+    outline-offset: 1px;
+  }
+
+  .dash-ai-card__logo { width: 22px; height: 22px; }
+
+  &__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__lead { margin-inline-end: .3em; }
+
+  &__typed {
+    font-weight: 600;
+    color: var(--los-text);
+    unicode-bidi: plaintext;
+
+    &--mono { font-family: var(--bs-font-monospace); letter-spacing: .02em; }
+  }
+
+  &__caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    margin-inline-start: 1px;
+    vertical-align: -.15em;
+    background-color: var(--los-primary);
+    animation: los-search-caret 1s step-end infinite;
+  }
+
+  &__kbd {
+    flex-shrink: 0;
+    padding: .1rem .35rem;
+    font-family: inherit;
+    font-size: .65rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--los-text-muted);
+    white-space: nowrap;
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-surface-border);
+    border-radius: 4px;
+    box-shadow: none;
+  }
+
+  // Typing hint (--hint): only the text animates; the box stays as it is.
+  // __lead / __typed / __caret are also used by the Spotlight field hint.
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    .search-trigger__caret { animation: none; }
+  }
+}
+
+@keyframes los-search-caret { 50% { opacity: 0; } }
+
+// Hamburger (pure CSS, three staggered bars as in the design)
+.hamburger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+
+  &:hover { background-color: var(--los-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--los-primary); }
+
+  &__bar {
+    display: block;
+    height: 2px;
+    background-color: var(--los-primary);
+    border-radius: 2px;
+    transition: width var(--los-transition), transform var(--los-transition);
+
+    &:nth-child(1) { width: 24px; }
+    &:nth-child(2) { width: 14px; margin-inline-start: 8px; }
+    &:nth-child(3) { width: 24px; }
+  }
+
+  // Expanded state: the short bar slides to the leading edge
+  html.is-sidebar-expanded & .hamburger__bar:nth-child(2) {
+    width: 18px;
+    margin-inline-start: 0;
+  }
+}
+
+// User profile toggle
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .15rem .35rem;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  text-align: start;
+
+  &:hover { background-color: var(--los-primary-soft); }
+  &.dropdown-toggle::after { display: none; }
+
+  &__avatar {
+    font-size: var(--los-icon-2xl);
+    color: var(--los-primary);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  &__name {
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--los-primary);
+  }
+
+  &__branch {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--los-text);
+    @include truncate;
+    max-width: 170px;
+
+    span { color: var(--los-primary); }
+  }
+
+  // Inside pages: day, date and time instead of the branch (kept current by greeting.js)
+  &__date {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--los-text);
+    white-space: nowrap;
+  }
+}
+
+// Shared dropdown polish for header menus
+.app-header .dropdown-menu {
+  font-size: .82rem;
+  border-color: var(--los-surface-border);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, .12);
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding-block: .45rem;
+
+    .los-icon { font-size: var(--los-icon-sm); color: var(--los-primary); }
+    &.text-danger .los-icon { color: inherit; }
+  }
+
+  .dropdown-item.active,
+  .dropdown-item:active {
+    color: var(--los-primary);
+    background-color: var(--los-primary-soft);
+  }
+}
+
+// Chevron after the user name; turns while the menu is open
+.user-chip__caret {
+  font-size: var(--los-icon-sm);
+  color: var(--los-text-muted);
+  transition: transform .2s;
+
+  .user-chip[aria-expanded="true"] & { transform: rotate(180deg); }
+}
+
+// User menu (P3 "accent list"): primary top border, surface background, identity block,
+// Account / Session groups, items cascade in on open, a rail slides in beside the hovered item
+.user-menu {
+  width: 280px;
+  padding: 0 0 .35rem;
+  overflow: hidden;
+  background-color: var(--los-surface);
+  border-top: 3px solid var(--los-primary);
+  border-radius: 10px;
+  .app-header & { border-top-color: var(--los-primary); }   // beats the shared header-menu border colour
+  // Opens flush against the header's bottom edge (the user block is centred in the header),
+  // so no strip of page shows between the header and the menu
+  .app-header &[data-bs-popper] { top: calc(50% + var(--los-header-h) / 2); margin-top: 0; }
+
+  &.show { animation: los-menu-in .18s ease-out; }
+  &.show > li { animation: los-menu-item-in .22s ease-out both; }
+  @for $i from 1 through 9 {
+    &.show > li:nth-child(#{$i}) { animation-delay: #{$i * .025}s; }
+  }
+
+  &__id {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .75rem .9rem;
+  }
+  &__avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    font-size: .85rem;
+    font-weight: 700;
+    color: #fff;
+    background-color: var(--los-primary);
+    border-radius: 50%;
+  }
+  &__who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  &__name { font-size: .9rem; font-weight: 700; color: var(--los-text); }
+  &__role { font-size: .74rem; color: var(--los-text-muted); }
+  &__branch {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--los-primary);
+    @include truncate;
+
+    .los-icon { font-size: var(--los-icon-xs); }
+  }
+
+  &__group {
+    padding: .5rem .9rem .2rem;
+    font-size: .66rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--los-text-muted);
+  }
+
+  .dropdown-item {
+    position: relative;
+    padding-inline: .9rem;
+    cursor: pointer;
+
+    // Hover rail on the start edge
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 4px;
+      inset-inline-start: 0;
+      width: 3px;
+      background-color: var(--los-primary);
+      border-start-end-radius: 3px;
+      border-end-end-radius: 3px;
+      transform: scaleY(0);
+      transition: transform .15s;
+    }
+    &:hover::before,
+    &:focus-visible::before { transform: scaleY(1); }
+    &:hover { color: var(--los-primary); background-color: var(--los-primary-soft); }
+    &.text-danger::before { background-color: var(--los-danger-text); }
+    &.text-danger:hover { color: var(--los-danger-text) !important; background-color: color-mix(in srgb, var(--los-danger-text) 10%, transparent); }
+
+    // Trailing badge / switch line up at the end of the row
+    .los-soon,
+    .form-switch { margin-inline-start: auto; }
+  }
+  &__switch .form-switch { min-height: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    &.show, &.show > li { animation: none; }
+    .dropdown-item::before { transition: none; }
+  }
+}
+
+@keyframes los-menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes los-menu-item-in {
+  from { opacity: 0; transform: translateX(var(--los-menu-shift, 8px)); }
+  to   { opacity: 1; transform: none; }
+}
+[dir="rtl"] .user-menu { --los-menu-shift: -8px; }
+
+// Notifications panel
+.notif-menu {
+  width: 320px;
+  padding: 0;
+
+  &__head {
+    padding: .65rem 1rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--los-surface-border);
+  }
+
+  &__item {
+    white-space: normal !important;
+    align-items: flex-start !important;
+    border-bottom: 1px solid var(--los-surface-border);
+
+    small { display: block; color: var(--los-text-muted); }
+  }
+}
+
+// ---- Responsive trimming ------------------------------------------------------
+@media (max-width: 1199.98px) {
+  .app-header__context { display: none; }
+}
+
+@include mobile {
+  // Home stays in the bar on inside pages; the Dashboard has its own phone bar
+  .app-header__quick:has([aria-current="page"]),
+  .header-icon-btn--optional { display: none !important; }
+  .user-chip__meta { display: none; }
+  // Home sits on the right, flush beside the Kiya AI button: the Home block
+  // takes the auto margin, the search slot and the actions cancel the header gap
+  .app-header__center { margin-inline-start: auto; }
+  .app-header__find { margin-inline-start: -.75rem; }
+  .app-header__search { flex: 0 0 auto; }
+  .app-header__actions { margin-inline-start: -.75rem; }
+
+  // Only the Kiya AI logo, sized like the other header icons
+  .search-trigger {
+    justify-content: center;
+    width: 30px;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+    border-radius: 6px;
+
+    &__text,
+    &__kbd { display: none; }
+  }
+}

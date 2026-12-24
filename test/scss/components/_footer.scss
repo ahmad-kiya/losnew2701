@@ -1,0 +1,30 @@
+// =============================================================================
+// COMPONENT / FOOTER  (.app-footer)
+// Sits in the .app-main flex column after .app-content (flex: 1), so it is
+// pinned to the viewport bottom on short pages and follows the content on
+// long pages — it never overlaps content.
+// =============================================================================
+@use "../abstracts/variables" as *;
+
+.app-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  min-height: $los-footer-height;
+  padding: .5rem 1.25rem;
+  font-size: .75rem;
+  color: var(--los-footer-text);
+  background-color: var(--los-footer-bg);
+  border-top: 1px solid var(--los-surface-border);
+
+  &__powered {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+
+    img { height: 18px; width: auto; }
+  }
+}

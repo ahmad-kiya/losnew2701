@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="dp.pageTitle">Down Payment · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<!-- data-app-context: app-data.js puts the open application (?app= or the last opened) in the summary bar -->
+<body data-app-context>
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <!-- COMPONENT: Application summary + stage progress (rendered from LOS_APPLICATION, js/components/application.js) -->
+      <section class="los-app-summary los-app-summary--compact" data-los-app-summary data-los-progress="percent" data-los-stage-detail></section>
+
+      <!-- COMPONENT: Application section menu (rendered from LOS_APP_NAV, js/components/application.js) -->
+      <nav class="los-app-nav" data-los-app-nav data-active="offering.downPayment"
+           data-i18n-attr="aria-label:app.sections" aria-label="Application sections"></nav>
+
+      <!-- =============================================================== -->
+      <!-- Down Payment (BRD §17.2.2 Deposit Payment Status, §15.6.3) — deposit status and receipt -->
+      <!-- =============================================================== -->
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb -->
+            <div class="page-header__crumbs">
+              <a href="offer-details.html" class="page-header__back" id="dpBack" data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+                  <li class="breadcrumb-item" data-i18n="app.nav.offering">Offering</li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="app.nav.downPayment">Down Payment</li>
+                </ol>
+              </nav>
+            </div>
+            <!-- Page name: shown in the title row at the top (js/components/greeting.js) -->
+            <h1 class="visually-hidden" data-i18n="dp.title">Down Payment</h1>
+          </div>
+          <div class="page-header__actions">
+            <button type="submit" form="dpPageForm" class="los-btn los-btn--primary los-btn--sm los-btn--icon" id="dpSaveTop" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pd.save;aria-label:pd.save" data-bs-title="Save" aria-label="Save">
+              <span class="los-icon los-btn__icon" data-icon="save" aria-hidden="true"></span>
+            </button>
+            <!-- COMPONENT: page-level Collapse / Expand All (form-sections.js) -->
+            <button type="button" class="los-panels-toggle" data-los-panels-toggle form="dpPageForm" aria-expanded="true">
+              <span data-i18n="fm.collapseAll">Collapse All</span>
+              <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:dp.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <div id="dpAlerts"></div>
+
+        <form id="dpPageForm" novalidate>
+
+          <!-- Summary (page script) -->
+          <div id="dpNote"></div>
+
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="dpLoanTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="dpLoanTitle" data-i18n="dp.sec.loan">From Loan Details</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#dpLoanBody" aria-expanded="true" aria-controls="dpLoanBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="dpLoanBody">
+              <div class="los-panel__body pt-2">
+                <p class="small text-body-secondary mb-2"><span data-i18n="dp.loanNote">The amount and who receives it are set in Loan Details.</span> <a href="loan-details.html" id="dpLoanLink" data-i18n="dp.openLoan">Open Loan Details</a></p>
+                <div class="row gx-4" id="dpLoanFields"></div>
+              </div>
+            </div>
+          </section>
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="dpPayTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="dpPayTitle" data-i18n="dp.sec.payment">Payment</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#dpPayBody" aria-expanded="true" aria-controls="dpPayBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="dpPayBody">
+              <div class="los-panel__body pt-2">
+                <p class="small text-body-secondary mb-2" data-i18n="dp.payNote">Mark the down payment Received with the receipt details. A deposit paid to the dealer needs the dealer's receipt.</p>
+                <div class="row gx-4" id="dpPayFields"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Actions (bottom) -->
+          <div class="los-card__footer mt-3">
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <!-- Previous · Next · Mark Completed are added before Save (js/components/section-flow.js) -->
+              <button type="submit" class="los-btn los-btn--primary" id="dpSave" data-i18n="pd.save">Save</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- COMPONENT: Floating application actions (rendered from LOS_APP_ACTIONS, js/components/application.js) -->
+  <div class="los-fab dropup" data-los-app-actions></div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Lead / application data; employment & income (income-data.js) before app-data.js -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <!-- Repayment, Additional Info, References: masters, rules, store (before app-data.js) -->
+  <script src="../js/pages/extra-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <!-- Offering: offer, deposit, loan kit (before app-data.js) -->
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+  <script src="../js/components/fin-grid.js"></script>
+  <script src="../js/components/record-editor.js"></script>
+  <script src="../js/components/application.js"></script>
+  <script src="../js/components/section-flow.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/down-payment-page.js"></script>
+</body>
+</html>

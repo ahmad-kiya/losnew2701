@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="inbox.pageTitle">Inbox · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-active-menu="sales.general.inbox">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <!-- COMPONENT: Loan summary cards (js/components/loan-summary.js), above the table card -->
+      <section class="dash-summary mb-3" id="inboxSummary" data-i18n-attr="aria-label:dash.summary" aria-label="Summary"></section>
+
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card">
+          <div>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+                <li class="breadcrumb-item" data-i18n="nav.sales">Sales</li>
+                <li class="breadcrumb-item" data-i18n="nav.sales.general">General</li>
+                <li class="breadcrumb-item active" aria-current="page" data-i18n="nav.sales.inbox">Inbox</li>
+              </ol>
+            </nav>
+            <!-- Page name: shown in the title row at the top (js/components/greeting.js) -->
+            <h1 class="visually-hidden" data-i18n="nav.sales.inbox">Inbox</h1>
+          </div>
+          <!-- Table controls on the start side; Help and the collapse arrow stay on the end side -->
+          <div class="page-header__start">
+            <!-- Tile / Grid view switch (js/pages/inbox-page.js); always opens on Grid View -->
+            <div class="los-view-switch" role="group" id="inboxViewSwitch" data-i18n-attr="aria-label:inbox.view.label" aria-label="View">
+              <button type="button" class="los-view-switch__btn" data-inbox-view="grid" aria-pressed="true" data-i18n-attr="title:inbox.view.grid;aria-label:inbox.view.grid" title="Grid View" aria-label="Grid View">
+                <span class="los-icon" data-icon="table_rows" aria-hidden="true"></span>
+                <span data-i18n="inbox.view.grid">Grid View</span>
+              </button>
+              <button type="button" class="los-view-switch__btn" data-inbox-view="tiles" aria-pressed="false" data-i18n-attr="title:inbox.view.tiles;aria-label:inbox.view.tiles" title="Tile View" aria-label="Tile View">
+                <span class="los-icon" data-icon="grid_view" aria-hidden="true"></span>
+                <span data-i18n="inbox.view.tiles">Tile View</span>
+              </button>
+            </div>
+          </div>
+          <div class="page-header__actions">
+            <a href="lead-list.html" class="los-btn los-btn--secondary los-btn--sm" data-i18n="nav.sales.leadList">Lead List</a>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:inbox.help;aria-label:pm.help" data-bs-title="Click an application to open its Overview." aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- COMPONENT: Datatable (js/components/datatable.js) — click an application to open its Overview -->
+        <div id="inboxTable"></div>
+
+        <!-- Tile view: priority lanes of the same rows (the search and queue chips above apply) -->
+        <div class="inbox-tiles" id="inboxTiles" hidden></div>
+
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/loan-summary.js"></script>
+  <script src="../js/pages/inbox-page.js"></script>
+</body>
+</html>

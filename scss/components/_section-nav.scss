@@ -1,0 +1,189 @@
+// =============================================================================
+// COMPONENT / SECTION NAV  (.los-section-nav) — sticky jump links for long forms
+//
+//   <div class="los-section-layout">
+//     <nav class="los-section-nav" data-los-section-nav aria-label="Sections">
+//       <ul class="los-section-nav__list">
+//         <li><a class="los-section-nav__link is-active" href="#secA" aria-current="true">Section A</a></li>
+//         <li><a class="los-section-nav__link" href="#secB">Section B</a></li>
+//       </ul>
+//     </nav>
+//     <div class="los-section-layout__body">
+//       <section id="secA" class="los-panel">…</section>
+//       <section id="secB" class="los-panel">…</section>
+//     </div>
+//   </div>
+//
+// ≥ lg: fixed left column that sticks below the app header.
+// < lg: horizontal, scrollable strip that sticks above the content.
+// Behaviour (smooth scroll, scroll-spy, arrival flash): js/components/form-sections.js
+// =============================================================================
+
+.los-section-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  &__body { min-width: 0; }
+
+  // Nav hidden (toggled by [data-los-section-nav-toggle]): body takes the full width
+  // Show / hide animates: ≥ lg the left column slides to 0 width, < lg the strip
+  // folds up. .is-nav-animating (form-sections.js) clips the nav only while it
+  // moves, so the active link's nudge and focus rings are not cut off at rest.
+  transition: grid-template-columns .3s cubic-bezier(.4, 0, .2, 1), gap .3s cubic-bezier(.4, 0, .2, 1);
+
+  > .los-section-nav {
+    transition: opacity .3s cubic-bezier(.4, 0, .2, 1), visibility .3s, max-height .3s cubic-bezier(.4, 0, .2, 1), padding .3s cubic-bezier(.4, 0, .2, 1);
+
+    @media (max-width: 991.98px) { max-height: 5rem; }
+  }
+
+  &.is-nav-animating > .los-section-nav { overflow: hidden; }
+
+  &.is-nav-hidden {
+    gap: 0;
+
+    @media (min-width: 992px) { grid-template-columns: 0 minmax(0, 1fr); }
+
+    > .los-section-nav {
+      overflow: hidden;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+
+      @media (max-width: 991.98px) {
+        max-height: 0;
+        padding-block: 0;
+      }
+    }
+  }
+
+  // Keep the list at full width while the column narrows (no re-wrapping mid-slide)
+  @media (min-width: 992px) {
+    .los-section-nav__list { min-width: 11.5rem; }
+  }
+}
+
+// Round hamburger (menu) toggle for the section nav, e.g. beside the breadcrumb.
+// The open / closed state is carried by aria-expanded; the icon does not change.
+//   <button class="los-section-nav-toggle" data-los-section-nav-toggle
+//           aria-controls="navId" aria-expanded="false" aria-label="Sections"><svg>…</svg></button>
+.los-section-nav-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #fff;
+  background-color: var(--los-primary);
+  border: 1px solid var(--los-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: filter .15s;
+
+  .los-icon {
+    font-size: var(--los-icon-xs);
+  }
+
+  &:hover { filter: brightness(.9); }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+}
+
+.los-section-nav {
+  position: sticky;
+  inset-block-start: var(--los-header-h);
+  z-index: 3;
+  margin-inline: -.25rem;
+  padding: .5rem .25rem;
+  background-color: var(--los-surface);
+
+  @media (min-width: 992px) {
+    inset-block-start: calc(var(--los-header-h) + 1rem);
+    margin-inline: 0;
+    padding: 0;
+    background: none;
+  }
+
+  &__list {
+    display: flex;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    @media (min-width: 992px) {
+      flex-direction: column;
+      overflow: visible;
+    }
+  }
+
+  &__link {
+    display: block;
+    padding: .25rem .65rem;
+    font-size: .78rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--los-text);
+    white-space: nowrap;
+    text-decoration: none;
+    background-color: var(--los-body-bg);
+    border: 1px solid var(--los-surface-border);
+    border-radius: 6px;
+    transition: color var(--los-transition), background-color var(--los-transition), border-color var(--los-transition), transform var(--los-transition);
+
+    @media (min-width: 992px) { white-space: normal; }
+
+    &:hover {
+      color: var(--los-primary);
+      border-color: rgba(var(--los-primary-rgb), .35);
+    }
+
+    &:focus-visible {
+      outline: 2px solid rgba(var(--los-primary-rgb), .45);
+      outline-offset: 2px;
+    }
+
+    &.is-active {
+      font-weight: 600;
+      color: var(--los-primary);
+      background-color: var(--los-primary-soft);
+      border-color: rgba(var(--los-primary-rgb), .35);
+
+      @media (min-width: 992px) { transform: translateX(.15rem); }
+    }
+  }
+}
+
+[dir="rtl"] .los-section-nav__link.is-active {
+  @media (min-width: 992px) { transform: translateX(-.15rem); }
+}
+
+// Brief highlight on the panel the user jumped to
+.los-panel.is-section-target {
+  animation: los-section-flash 1.2s ease-out;
+}
+
+@keyframes los-section-flash {
+  0%   { box-shadow: 0 0 0 3px rgba(var(--los-primary-rgb), .35); }
+  100% { box-shadow: 0 0 0 3px rgba(var(--los-primary-rgb), 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .los-section-layout,
+  .los-section-layout > .los-section-nav,
+  .los-section-nav__link { transition: none; }
+  .los-section-nav__link.is-active { transform: none; }
+  .los-panel.is-section-target { animation: none; }
+}

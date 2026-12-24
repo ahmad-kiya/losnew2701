@@ -1,0 +1,38 @@
+// =============================================================================
+// BASE / GLOBAL ELEMENTS
+// =============================================================================
+@use "../abstracts/variables" as *;
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: $los-font-family;
+  font-size: $los-font-size-base;
+  background-color: var(--los-page-bg);
+  color: var(--los-text);
+  // Keeps the off-canvas → docked transition from flashing a horizontal bar
+  overflow-x: hidden;
+}
+
+// Arabic reads better slightly larger with more line height
+html[lang="ar"] body {
+  font-size: .9rem;
+  line-height: 1.7;
+}
+
+a {
+  color: var(--los-primary);
+}
+
+// Directional icons (chevrons / arrows) mirror in RTL. The icon itself: components/_icons.scss
+[dir="rtl"] .los-icon--directional {
+  transform: scaleX(-1);
+}
+
+// Prevent transitions firing while the page restores saved state on load
+.is-preload * {
+  transition: none !important;
+}

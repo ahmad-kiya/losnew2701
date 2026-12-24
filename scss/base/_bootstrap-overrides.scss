@@ -1,0 +1,53 @@
+// =============================================================================
+// BASE / BOOTSTRAP OVERRIDES
+// Bootstrap is loaded pre-compiled from CDN, so brand colours are applied by
+// re-pointing its CSS variables at our theme tokens (works in light + dark).
+// =============================================================================
+
+:root,
+[data-bs-theme] {
+  --bs-primary:            var(--los-primary);
+  --bs-primary-rgb:        var(--los-primary-rgb);
+  --bs-link-color:         var(--los-primary);
+  --bs-link-color-rgb:     var(--los-primary-rgb);
+  --bs-link-hover-color:   var(--los-primary);
+  --bs-body-bg:            var(--los-body-bg);
+  --bs-body-color:         var(--los-text);
+  --bs-border-color:       var(--los-surface-border);
+  --bs-font-sans-serif:    "Poppins", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.btn-primary {
+  --bs-btn-bg:                  var(--los-primary);
+  --bs-btn-border-color:        var(--los-primary);
+  --bs-btn-hover-bg:            #004F95;
+  --bs-btn-hover-border-color:  #004F95;
+  --bs-btn-active-bg:           #004F95;
+  --bs-btn-active-border-color: #004F95;
+}
+
+.btn-outline-primary {
+  --bs-btn-color:               var(--los-primary);
+  --bs-btn-border-color:        var(--los-primary);
+  --bs-btn-hover-bg:            var(--los-primary);
+  --bs-btn-hover-border-color:  var(--los-primary);
+  --bs-btn-active-bg:           var(--los-primary);
+  --bs-btn-active-border-color: var(--los-primary);
+}
+
+.form-check-input:checked {
+  background-color: var(--los-primary);
+  border-color: var(--los-primary);
+}
+
+// Every dropdown sits on the card surface (not the grey page background) and floats with a shadow
+.dropdown-menu {
+  --bs-dropdown-bg: var(--los-surface);
+  --bs-dropdown-color: var(--los-text);
+  --bs-dropdown-border-color: var(--los-surface-border);
+  --bs-dropdown-link-color: var(--los-text);
+  --bs-dropdown-link-hover-color: var(--los-primary);
+  --bs-dropdown-link-hover-bg: var(--los-primary-soft);
+  --bs-dropdown-link-active-bg: var(--los-primary);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, .12);
+}

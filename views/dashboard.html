@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="dash.pageTitle">Dashboard · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+    data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body data-page="dashboard" class="dash-split">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <h1 class="visually-hidden" data-i18n="dash.title">Dashboard</h1>
+
+      <!-- Greeting: name from the session, date and time in the current language -->
+      <section class="dash-greeting">
+        <div class="dash-greeting__text">
+        <p class="dash-greeting__title" id="dashGreeting"></p>
+        <p class="dash-greeting__meta">
+          <time class="dash-greeting__date" id="dashGreetingDate"></time>
+        </p>
+        </div>
+
+        <!-- Phones only: the page actions and quick launch as icons beside the greeting
+             (the toolbar and quick launch below are hidden there). Quick launch is copied
+             in by dashboard-page.js initPhoneBar; scope / collapse share their handlers. -->
+        <div class="dash-mbar">
+          <a href="lead-creation.html" class="dash-mbar__btn" data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:dash.newApps;aria-label:dash.newApps" data-bs-title="New Application" aria-label="New Application">
+            <span class="los-icon" data-icon="add" aria-hidden="true"></span>
+          </a>
+          <div class="dropdown">
+            <button type="button" class="dash-mbar__btn" data-bs-toggle="dropdown" aria-expanded="false" data-i18n-attr="aria-label:dash.quick" aria-label="Quick launch">
+              <span class="los-icon" data-icon="apps" aria-hidden="true"></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end dash-mbar__menu">
+              <p class="dash-mbar__title" data-i18n="dash.quick">Quick launch</p>
+              <div class="dash-mbar__quick" id="dashMbarQuick"></div>
+            </div>
+          </div>
+          <div class="dropdown">
+            <button type="button" class="dash-mbar__btn" data-bs-toggle="dropdown" aria-expanded="false" data-i18n-attr="aria-label:dash.otherLinks" aria-label="Other links">
+              <span class="los-icon" data-icon="link" aria-hidden="true"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dash-mbar__menu" id="dashMbarLinks">
+              <li><p class="dash-mbar__title" data-i18n="dash.otherLinks">Other links</p></li>
+              <li><a class="dropdown-item" href="inbox.html"><span class="los-icon" data-icon="visibility" aria-hidden="true"></span><span data-i18n="dash.viewApps">View Application</span></a></li>
+              <li><button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#dashCustomizeModal"><span class="los-icon" data-icon="settings" aria-hidden="true"></span><span data-i18n="dash.customize">Customize Dashboard</span></button></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><p class="dash-mbar__title dash-mbar__title--sub"><span class="los-icon" data-icon="groups" aria-hidden="true"></span><span data-i18n="dash.teamViewer">Team Viewer</span></p></li>
+              <li><a class="dropdown-item dash-mbar__scope" href="#" data-scope="self" data-i18n="dash.team.self">My Applications</a></li>
+              <li><a class="dropdown-item dash-mbar__scope" href="#" data-scope="team" data-i18n="dash.team.team">My Team</a></li>
+              <li><a class="dropdown-item dash-mbar__scope" href="#" data-scope="branch" data-i18n="dash.team.branch">Entire Branch</a></li>
+            </ul>
+          </div>
+          <button type="button" class="dash-mbar__btn dash-mbar__btn--collapse" id="dashMbarCollapse" aria-expanded="true"
+            aria-controls="dashTaskBody dashStatusBody dashProductBody dashRegionBody dashInsightsBody dashAiBody dashAlertsBody dashBroadcastBody"
+            data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:fm.collapseAll;aria-label:fm.collapseAll" data-bs-title="Collapse All" aria-label="Collapse All">
+            <span class="los-icon" data-icon="expand_more" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Page actions: Collapse All (every card below) + quick actions -->
+        <div class="dash-toolbar">
+          <!-- Collapse All / Expand All: every collapsible card below (dashboard-page.js initCollapse) -->
+          <button type="button" class="dash-link dash-link--collapse" id="dashCollapseBtn" aria-expanded="true"
+            aria-controls="dashTaskBody dashStatusBody dashProductBody dashRegionBody dashInsightsBody dashAiBody dashAlertsBody dashBroadcastBody">
+            <span data-i18n="fm.collapseAll">Collapse All</span>
+            <span class="los-icon dash-link__chevron" data-icon="expand_more" aria-hidden="true"></span>
+          </button>
+
+          <div class="dash-toolbar__actions">
+            <a href="lead-creation.html" class="dash-link">
+              <span class="los-icon" data-icon="add_circle" aria-hidden="true"></span>
+              <span data-i18n="dash.newApps">New Application</span>
+            </a>
+            <a href="inbox.html" class="dash-link">
+              <span class="los-icon" data-icon="visibility" aria-hidden="true"></span>
+              <span data-i18n="dash.viewApps">View Application</span>
+            </a>
+            <!-- SF-61 / SF-62: rearrange the sections and chart cards (drag, or arrow keys on a handle) -->
+            <button type="button" class="dash-link" id="dashArrangeBtn" aria-pressed="false" aria-controls="dashBlocks">
+              <span class="los-icon" data-icon="open_with" aria-hidden="true"></span>
+              <span data-i18n="dash.rearrange">Rearrange</span>
+            </button>
+            <button type="button" class="dash-link" id="dashArrangeReset" hidden>
+              <span class="los-icon" data-icon="restart_alt" aria-hidden="true"></span>
+              <span data-i18n="dash.resetLayout">Reset layout</span>
+            </button>
+            <button type="button" class="dash-link" data-bs-toggle="modal" data-bs-target="#dashCustomizeModal">
+              <span class="los-icon" data-icon="settings" aria-hidden="true"></span>
+              <span data-i18n="dash.customize">Customize Dashboard</span>
+            </button>
+            <div class="dropdown">
+              <button type="button" class="dash-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="los-icon" data-icon="groups" aria-hidden="true"></span>
+                <span data-i18n="dash.teamViewer">Team Viewer</span>
+                <span class="los-icon dash-link__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end dash-team-menu" id="dashTeamMenu">
+                <li><a class="dropdown-item" href="#" data-scope="self" data-i18n="dash.team.self">My Applications</a>
+                </li>
+                <li><a class="dropdown-item" href="#" data-scope="team" data-i18n="dash.team.team">My Team</a></li>
+                <li><a class="dropdown-item" href="#" data-scope="branch" data-i18n="dash.team.branch">Entire Branch</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick launch: icon-only shortcuts to common screens, name in the tooltip; Letters / Documents not built yet -->
+        <nav class="dash-quick" data-i18n-attr="aria-label:dash.quick" aria-label="Quick launch">
+          <a class="dash-quick__item" href="inbox.html" data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:nav.sales.inbox;aria-label:nav.sales.inbox" data-bs-title="Inbox" aria-label="Inbox">
+            <span class="dash-quick__icon"><span class="los-icon" data-icon="inbox" aria-hidden="true"></span></span>
+          </a>
+          <a class="dash-quick__item" href="customer-360.html" data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:nav.misc.customer360;aria-label:nav.misc.customer360" data-bs-title="Customer 360" aria-label="Customer 360">
+            <span class="dash-quick__icon"><span class="los-icon" data-icon="account_circle" aria-hidden="true"></span></span>
+          </a>
+          <a class="dash-quick__item" href="reports.html" data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:nav.reports;aria-label:nav.reports" data-bs-title="Reports" aria-label="Reports">
+            <span class="dash-quick__icon"><span class="los-icon" data-icon="analytics" aria-hidden="true"></span></span>
+          </a>
+          <a class="dash-quick__item" href="#" data-los-soon data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:dash.quickLetters;aria-label:dash.quickLetters" data-bs-title="Letters" aria-label="Letters">
+            <span class="dash-quick__icon"><span class="los-icon" data-icon="mail" aria-hidden="true"></span></span>
+          </a>
+          <a class="dash-quick__item" href="#" data-los-soon data-bs-toggle="tooltip" data-i18n-attr="data-bs-title:header.documents;aria-label:header.documents" data-bs-title="Documents" aria-label="Documents">
+            <span class="dash-quick__icon"><span class="los-icon" data-icon="description" aria-hidden="true"></span></span>
+          </a>
+        </nav>
+
+      </section>
+
+      <p class="visually-hidden" id="dashArrangeLive" aria-live="polite"></p>
+      <p class="dash-arrange-hint" id="dashArrangeHint" hidden data-i18n="dash.rearrangeHint">Drag a section or a chart
+          by its handle to move it, or focus a handle and use the arrow keys. Choose Done when finished.</p>
+
+      <!-- Sections on one screen from 1200px: Work Queue strip, charts 60% (2 x 2), the other
+           sections 40% (2 x 2). Order saved per user (js/components/dash-layout.js); places set by
+           dashboard-page.js fitSplit(), styles in scss/pages/_dashboard-split.scss -->
+      <div class="dash-blocks" id="dashBlocks" data-layout="split">
+        <div class="dash-block" data-block="stats">
+          <!-- Work-queue stat tiles: each tile is its own white card (no wrapping card); they stay visible on Collapse All.
+               Values from the Team Viewer scope (dashboard-page.js renderStats) -->
+          <div class="dash-stats" role="group" aria-labelledby="dashStatsTitle">
+            <h2 class="visually-hidden" id="dashStatsTitle" data-i18n="dash.block.stats">Work Queue</h2>
+            <div class="dash-stat dash-tone-primary">
+              <span class="dash-ico dash-ico--round"><span class="los-icon" data-icon="groups" aria-hidden="true"></span></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="assigned"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.assigned">Assigned Cases</span>
+              </span>
+              <span class="dash-stat__meta" data-stat-meta="assigned"></span>
+            </div>
+            <div class="dash-stat dash-tone-danger">
+              <span class="dash-ico dash-ico--round"><span class="los-icon" data-icon="flag" aria-hidden="true"></span></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="critical"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.critical">Critical Priority</span>
+              </span>
+              <span class="dash-stat__meta" data-i18n="dash.stat.criticalSub">Flagged for immediate action</span>
+            </div>
+            <div class="dash-stat dash-tone-warning">
+              <span class="dash-ico dash-ico--round"><span class="los-icon" data-icon="schedule" aria-hidden="true"></span></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="atRisk"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.atRisk">TAT / SLA at Risk</span>
+              </span>
+              <span class="dash-stat__meta" data-stat-meta="atRisk"></span>
+            </div>
+            <div class="dash-stat dash-tone-success">
+              <span class="dash-ico dash-ico--round"><span class="los-icon" data-icon="shield" aria-hidden="true"></span></span>
+              <span class="dash-stat__body">
+                <span class="dash-stat__value" data-stat="withinSla"></span>
+                <span class="dash-stat__label" data-i18n="dash.stat.withinSla">Within SLA</span>
+              </span>
+              <span class="dash-stat__meta" data-stat-meta="withinSla"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dash-block dash-block--main" data-block="charts">
+          <h2 class="visually-hidden" data-i18n="dash.analytics">Application Analytics</h2>
+          <!-- Chart cards (AG Charts, js/components/ag-charts.js); card order saved per user -->
+          <div class="los-chart-grid dash-charts" id="dashChartGrid">
+
+            <article class="los-chart-card" data-widget="task">
+              <div class="dash-card__head">
+                <h3 class="los-chart-card__title" id="dashTaskTitle" data-i18n="chart.taskCompletion">Task Completion</h3>
+                <span class="dash-card__tools">
+                    <select class="dash-period" data-period-for="chartTask" data-i18n-attr="aria-label:dash.period.label" aria-label="Period" aria-describedby="dashTaskTitle">
+                      <option value="daily" data-i18n="dash.period.daily">Daily</option>
+                      <option value="weekly" data-i18n="dash.period.weekly">Weekly</option>
+                      <option value="monthly" data-i18n="dash.period.monthly">Monthly</option>
+                      <option value="yearly" data-i18n="dash.period.yearly" selected>Yearly</option>
+                    </select>
+                    <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashTaskBody"
+                      aria-expanded="true" aria-controls="dashTaskBody" aria-describedby="dashTaskTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                      aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+                  </span>
+              </div>
+              <div class="collapse show dash-card__collapse" id="dashTaskBody">
+                <!-- Half-ring gauge (AG Charts) + tiles, split bar and total (dashboard-page.js taskGauge) -->
+                <div class="dash-chart-body is-sized">
+                  <div class="dash-task">
+                    <p class="dash-chart-desc" data-i18n="chart.taskDesc">Tasks completed within and beyond their TAT.</p>
+                    <div class="dash-gauge">
+                      <div class="dash-gauge__box">
+                        <div class="dash-gauge__clip"><div class="los-ag-chart" id="chartTask"></div></div>
+                        <div class="dash-gauge__value"><strong id="dashTaskPct"></strong><span data-i18n="chart.completedWithin">Completed Within TAT</span></div>
+                        <div class="dash-gauge__ends" aria-hidden="true"><span id="dashTaskMin"></span><span id="dashTaskMax"></span></div>
+                      </div>
+                    </div>
+                    <div class="dash-task__tiles" id="dashTaskTiles"></div>
+                    <div class="dash-task__bar" id="dashTaskBar" aria-hidden="true"></div>
+                    <p class="dash-task__total"><span class="los-icon" data-icon="assignment" aria-hidden="true"></span><span data-i18n="chart.totalTasks">Total Tasks Assigned:</span> <strong id="dashTaskTotal"></strong></p>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="los-chart-card" data-widget="status">
+              <div class="dash-card__head">
+                <h3 class="los-chart-card__title" id="dashStatusTitle" data-i18n="chart.appStatus">Application Status</h3>
+                <span class="dash-card__tools">
+                    <select class="dash-period" data-period-for="chartStatus" data-i18n-attr="aria-label:dash.period.label" aria-label="Period" aria-describedby="dashStatusTitle">
+                      <option value="daily" data-i18n="dash.period.daily">Daily</option>
+                      <option value="weekly" data-i18n="dash.period.weekly">Weekly</option>
+                      <option value="monthly" data-i18n="dash.period.monthly">Monthly</option>
+                      <option value="yearly" data-i18n="dash.period.yearly" selected>Yearly</option>
+                    </select>
+                    <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashStatusBody"
+                      aria-expanded="true" aria-controls="dashStatusBody" aria-describedby="dashStatusTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                      aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+                  </span>
+              </div>
+              <div class="collapse show dash-card__collapse" id="dashStatusBody">
+                <!-- Radial bars (AG Charts); names and counts in the free quarter (dashboard-page.js statusRings) -->
+                <div class="dash-chart-body">
+                  <div class="dash-rings">
+                    <div class="dash-rings__box">
+                      <div class="los-ag-chart" id="chartStatus"></div>
+                      <ul class="dash-rings__names" id="dashStatusNames" aria-hidden="true"></ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="los-chart-card" data-widget="product">
+              <div class="dash-card__head">
+                <h3 class="los-chart-card__title" id="dashProductTitle" data-i18n="chart.productStatus">Product-Wise Status</h3>
+                <span class="dash-card__tools">
+                    <select class="dash-period" data-period-for="chartProduct" data-i18n-attr="aria-label:dash.period.label" aria-label="Period" aria-describedby="dashProductTitle">
+                      <option value="daily" data-i18n="dash.period.daily">Daily</option>
+                      <option value="weekly" data-i18n="dash.period.weekly">Weekly</option>
+                      <option value="monthly" data-i18n="dash.period.monthly">Monthly</option>
+                      <option value="yearly" data-i18n="dash.period.yearly" selected>Yearly</option>
+                    </select>
+                    <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashProductBody"
+                      aria-expanded="true" aria-controls="dashProductBody" aria-describedby="dashProductTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                      aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+                  </span>
+              </div>
+              <div class="collapse show dash-card__collapse" id="dashProductBody">
+                <!-- Bars (AG Charts) between the product names and their shares (dashboard-page.js productBars) -->
+                <div class="dash-chart-body is-sized">
+                  <div class="dash-prod">
+                    <p class="dash-chart-desc" data-i18n="chart.productDesc">Applications by product category.</p>
+                    <div class="dash-prod__scroll">
+                      <div class="dash-prod__rows" id="dashProductRows">
+                        <ul class="dash-prod__list" id="dashProductNames" aria-hidden="true"></ul>
+                        <div class="dash-prod__chart"><div class="los-ag-chart" id="chartProduct"></div></div>
+                        <ul class="dash-prod__list dash-prod__list--share" id="dashProductShares" aria-hidden="true"></ul>
+                      </div>
+                    </div>
+                    <div class="dash-prod__foot">
+                      <span><span class="los-icon" data-icon="description" aria-hidden="true"></span><strong id="dashProductTotal"></strong> <span data-i18n="chart.totalApps">Total Applications</span></span>
+                      <span><span class="los-icon" data-icon="bar_chart" aria-hidden="true"></span><strong id="dashProductCount"></strong> <span data-i18n="chart.productCount">Product Categories</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="los-chart-card" data-widget="region">
+              <div class="dash-card__head">
+                <h3 class="los-chart-card__title" id="dashRegionTitle" data-i18n="chart.regionSales">Region-Wise Product Sales</h3>
+                <span class="dash-card__tools">
+                    <select class="dash-period" data-period-for="chartRegion" data-i18n-attr="aria-label:dash.period.label" aria-label="Period" aria-describedby="dashRegionTitle">
+                      <option value="daily" data-i18n="dash.period.daily">Daily</option>
+                      <option value="weekly" data-i18n="dash.period.weekly">Weekly</option>
+                      <option value="monthly" data-i18n="dash.period.monthly">Monthly</option>
+                      <option value="yearly" data-i18n="dash.period.yearly" selected>Yearly</option>
+                    </select>
+                    <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashRegionBody"
+                      aria-expanded="true" aria-controls="dashRegionBody" aria-describedby="dashRegionTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                      aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+                  </span>
+              </div>
+              <div class="collapse show dash-card__collapse" id="dashRegionBody">
+                <!-- Half rings (AG Charts) with the total, shares beside them (dashboard-page.js regionRings) -->
+                <div class="dash-chart-body is-sized">
+                  <p class="dash-chart-desc" data-i18n="chart.regionDesc">Product sales by region (share of total).</p>
+                  <div class="dash-region">
+                    <div class="dash-region__chart">
+                      <div class="dash-region__box">
+                        <div class="dash-gauge__clip"><div class="los-ag-chart" id="chartRegion"></div></div>
+                        <div class="dash-region__dots" id="dashRegionDots" aria-hidden="true"></div>
+                        <div class="dash-region__total"><span data-i18n="chart.totalSales">Total Sales</span><strong id="dashRegionTotal"></strong><span data-i18n="chart.units">Units</span></div>
+                      </div>
+                    </div>
+                    <ul class="dash-region__list" id="dashRegionList"></ul>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Worklist (AG Grid) removed for now: it comes back as a user preference -->
+
+        <div class="dash-block dash-block--side" data-block="insights">
+          <!-- Today's Insights: counters, week strip, agenda for the chosen day -->
+          <section class="dash-card" aria-labelledby="dashInsightsTitle">
+            <div class="dash-card__head">
+              <h2 class="dash-card__title" id="dashInsightsTitle"><span class="los-icon" data-icon="calendar_month" aria-hidden="true"></span><span data-i18n="dash.block.insights">Today's Insights</span></h2>
+              <span class="dash-card__tools">
+                <a href="#" data-los-soon class="dash-link"><span data-i18n="dash.viewAll">View All</span><span class="los-icon dash-flip" data-icon="arrow_forward" aria-hidden="true"></span></a>
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashInsightsBody"
+                  aria-expanded="true" aria-controls="dashInsightsBody" aria-describedby="dashInsightsTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashInsightsBody">
+              <div class="dash-card__body">
+                <div class="dash-counters" id="dashCounters"></div>
+                <ul class="dash-week" id="dashWeek" data-i18n-attr="aria-label:dash.thisWeek" aria-label="This week"></ul>
+                <ul class="dash-agenda" id="dashAgenda" aria-live="polite"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-block dash-block--side" data-block="ai">
+          <!-- AI Insights: demo rule over the open applications in scope (dashboard-page.js renderAiCard) -->
+          <section class="dash-card dash-ai-card" aria-labelledby="dashAiCardTitle">
+            <div class="dash-card__head">
+              <div class="dash-ai-card__titles">
+                <h2 class="dash-card__title" id="dashAiCardTitle"><span class="los-icon" data-icon="auto_awesome" aria-hidden="true"></span><span data-i18n="dash.aiBrief">AI Insights</span></h2>
+                <span class="dash-ai-card__badge" data-i18n="dash.ai.badge">AI Powered</span>
+              </div>
+              <span class="dash-card__tools">
+                <!-- Opens the Kiya AI Spotlight search (SF-123) -->
+                <button type="button" class="dash-ai-card__logo-btn" data-los-spotlight aria-haspopup="dialog" aria-controls="losSpotlight" data-bs-toggle="tooltip" data-i18n-attr="title:dash.ai.ask;aria-label:dash.ai.ask" title="Ask AI" aria-label="Ask AI"><img class="dash-ai-card__logo" src="../assets/images/logo/kiya-ai-search.png" alt=""></button>
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashAiBody"
+                  aria-expanded="true" aria-controls="dashAiBody" aria-describedby="dashAiCardTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashAiBody">
+            <div class="dash-card__body">
+            <div class="dash-ai-card__panel">
+              <div class="dash-ai-card__text">
+                <p class="dash-ai-card__focus" id="dashAiFocus"></p>
+              </div>
+            </div>
+            <ul class="dash-ai-facts" id="dashAiFacts"></ul>
+            </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-block dash-block--side" data-block="alerts">
+          <!-- Key Alerts -->
+          <section class="dash-card" aria-labelledby="dashAlertsTitle">
+            <div class="dash-card__head">
+              <h2 class="dash-card__title" id="dashAlertsTitle"><span class="los-icon" data-icon="notifications" aria-hidden="true"></span><span data-i18n="dash.block.alerts">Key Alerts</span></h2>
+              <span class="dash-card__tools">
+                <span class="los-status los-status--danger" id="dashAlertsCritical" hidden></span>
+                <a href="#" data-los-soon class="dash-link"><span data-i18n="dash.viewAll">View All</span><span class="los-icon dash-flip" data-icon="arrow_forward" aria-hidden="true"></span></a>
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashAlertsBody"
+                  aria-expanded="true" aria-controls="dashAlertsBody" aria-describedby="dashAlertsTitle" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashAlertsBody">
+              <div class="dash-card__body">
+                <ul class="dash-alerts" id="dashAlerts"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-block dash-block--side" data-block="broadcast">
+          <!-- Company Broadcast: one row per message (title + date); the full message is behind All Broadcasts (not built yet) -->
+          <section class="dash-card dash-broadcast" aria-labelledby="dashBcKicker">
+            <div class="dash-card__head">
+              <h2 class="dash-card__title" id="dashBcKicker"><span class="los-icon" data-icon="campaign" aria-hidden="true"></span><span data-i18n="dash.block.broadcast">Company Broadcast</span></h2>
+              <span class="dash-card__tools">
+                <a href="#" data-los-soon class="dash-link"><span data-i18n="dash.bc.all">All Broadcasts</span><span class="los-icon dash-flip" data-icon="arrow_forward" aria-hidden="true"></span></a>
+                <button type="button" class="dash-icon-btn dash-card__toggle" data-bs-toggle="collapse" data-bs-target="#dashBroadcastBody"
+                  aria-expanded="true" aria-controls="dashBroadcastBody" aria-describedby="dashBcKicker" data-i18n-attr="aria-label:dash.collapse;title:dash.collapse"
+                  aria-label="Collapse" title="Collapse"><span class="los-icon" data-icon="chevron_right" aria-hidden="true"></span></button>
+              </span>
+            </div>
+            <div class="collapse show dash-card__collapse" id="dashBroadcastBody">
+              <div class="dash-card__body">
+                <ul class="dash-bc" id="dashBcList" data-i18n-attr="aria-label:dash.block.broadcast" aria-label="Company Broadcast"></ul>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- Customize Dashboard -->
+  <div class="modal fade" id="dashCustomizeModal" tabindex="-1" aria-labelledby="dashCustomizeTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dashCustomizeTitle" data-i18n="dash.customize">Customize Dashboard</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-body-secondary mb-3" data-i18n="dash.customizeHint">Choose the widgets to show on your
+            dashboard and their order.</p>
+          <!-- SF-62: section order; rows (name + Move up / down) built by dashboard-page.js -->
+          <h3 class="dash-custom-heading" data-i18n="dash.sections">Sections</h3>
+          <div class="d-grid gap-2 mb-3" id="dashSectionList"></div>
+          <h3 class="dash-custom-heading" data-i18n="dash.charts">Charts</h3>
+          <div class="d-grid gap-2" id="dashCustomizeList">
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="task" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.taskCompletion">Task Completion</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="status" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.appStatus">Application Status</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="product" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.productStatus">Product-Wise Status</span></label>
+            <label class="los-switch"><input type="checkbox" role="switch" class="los-switch__input"
+                data-widget-toggle="region" checked><span class="los-switch__track"></span><span
+                data-i18n="chart.regionSales">Region-Wise Product Sales</span></label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="los-btn-group">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="dashCustomizeReset"
+              data-i18n="dash.reset">Show all</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal"
+              data-i18n="dash.done">Done</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-charts-community@11.3.2/dist/umd/ag-charts-community.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <!-- Lead / application data (global search; summary bar on application pages) -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Charts: palette (charts.js) + AG Charts wrapper -->
+  <script src="../js/components/charts.js"></script>
+  <script src="../js/components/ag-charts.js"></script>
+  <script src="../js/components/dash-layout.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/dashboard-page.js"></script>
+</body>
+
+</html>

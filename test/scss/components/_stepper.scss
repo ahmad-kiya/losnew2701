@@ -1,0 +1,106 @@
+// =============================================================================
+// COMPONENT / STEPPER  (.los-stepper) — loan stage / multi-step form progress
+//
+//   <ol class="los-stepper">
+//     <li class="los-stepper__step is-complete">
+//       <span class="los-stepper__marker"><img src=".../data entry.svg" alt=""></span>
+//       <span class="los-stepper__label">Data Entry</span>
+//     </li>
+//     <li class="los-stepper__step is-active">…</li>
+//     <li class="los-stepper__step">…</li>
+//   </ol>
+// =============================================================================
+
+.los-stepper {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: los-step;
+
+  &__step {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    min-width: 0;
+    text-align: center;
+    counter-increment: los-step;
+
+    // Connector line to the previous step
+    &:not(:first-child)::before {
+      content: "";
+      position: absolute;
+      inset-block-start: 15px;
+      inset-inline-end: calc(50% + 20px);
+      width: calc(100% - 40px);
+      height: 2px;
+      background-color: var(--los-surface-border);
+    }
+
+    &.is-complete:not(:first-child)::before,
+    &.is-active:not(:first-child)::before {
+      background-color: var(--los-primary);
+    }
+  }
+
+  &__marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--los-text-muted);
+    background-color: var(--los-surface);
+    border: 2px solid var(--los-surface-border);
+    border-radius: 50%;
+    transition: background-color .2s, border-color .2s;
+
+    img { width: 16px; height: 16px; display: none; }
+
+    // Numbered by default
+    &:empty::after { content: counter(los-step); }
+  }
+
+  &__label {
+    max-width: 100%;
+    font-size: .72rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--los-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // ---- States -----------------------------------------------------------------
+  &__step.is-complete &__marker,
+  &__step.is-active &__marker {
+    background-color: var(--los-primary);
+    border-color: var(--los-primary);
+    color: #fff;
+
+    img { display: block; }
+  }
+
+  &__step.is-active &__marker {
+    box-shadow: 0 0 0 3px rgba(var(--los-primary-rgb), .2);
+  }
+
+  &__step.is-complete &__label { color: var(--los-text); }
+  &__step.is-active &__label   { color: var(--los-primary); font-weight: 700; }
+
+  // Compact numbered variant used in modals
+  &--sm {
+    .los-stepper__marker { width: 26px; height: 26px; font-size: .7rem; }
+    .los-stepper__step:not(:first-child)::before { inset-block-start: 12px; inset-inline-end: calc(50% + 17px); width: calc(100% - 34px); }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .los-stepper__label { display: none; }
+}

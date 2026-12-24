@@ -1,0 +1,165 @@
+// =============================================================================
+// PAGE / REPORTS  (views/reports.html, views/report-view.html) · BRD §21.11
+//
+// Built from existing components (.los-card, .los-panel, .los-panel--tinted,
+// .los-kpi, .los-chart-card, datatable, .los-status, .los-soon); this file only
+// adds the grids, the catalogue card layout, exception-rule rows and the
+// exception row flag. Uses theme tokens, so light / dark, skins and RTL need
+// no overrides.
+// =============================================================================
+
+.rep-intro {
+  margin: 0 0 .75rem;
+  font-size: .8rem;
+  color: var(--los-text-muted);
+}
+
+.rep-search {
+  width: 15rem;
+  max-width: 100%;
+}
+
+// Catalogue: one section per area --------------------------------------------
+.rep-area {
+  margin-bottom: 1rem;
+
+  &__title {
+    margin: 0 0 .5rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--los-text-muted);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+}
+
+.rep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: .75rem;
+
+  &--cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+}
+
+.rep-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &__body { flex: 1 0 auto; }
+
+  &__desc {
+    margin: 0 0 .6rem;
+    font-size: .8rem;
+    color: var(--los-text-muted);
+  }
+
+  &__formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 1.25rem .9rem;
+  }
+}
+
+.rep-empty {
+  margin: 1rem 0;
+  text-align: center;
+  color: var(--los-text-muted);
+}
+
+// Viewer ---------------------------------------------------------------------
+.rep-help {
+  margin: 0 0 .5rem;
+  font-size: .75rem;
+  color: var(--los-text-muted);
+}
+
+// Control + icon button on one line (saved rule sets)
+.rep-inline {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+
+  .los-field__control { flex: 1 1 auto; min-width: 0; }
+}
+
+// Exception rule row: the remove button lines up with the controls
+.rep-rule__remove {
+  display: flex;
+  align-items: center;
+  padding-top: 1.35rem;
+}
+
+.rep-rule-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.rep-rule-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .5rem;
+  padding-top: .75rem;
+  border-top: 1px dashed var(--los-surface-border);
+
+  .los-field { flex: 0 1 16rem; margin-bottom: 0; }
+  .los-btn { margin-top: 1.35rem; }
+}
+
+.rep-meta {
+  margin: .25rem 0 .5rem;
+  font-size: .75rem;
+  color: var(--los-text-muted);
+}
+
+// Exceptions tile: danger accent, like the danger status colour
+.rep-kpi--exception {
+  border-color: var(--los-danger-text);
+
+  .los-kpi__value { color: var(--los-danger-text); }
+}
+
+.rep-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin-bottom: .75rem;
+
+  .los-chart-card__title { margin: 0; }
+}
+
+.rep-chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--los-text-muted);
+}
+
+// Datatable row flagged by the exception rules
+.los-table tbody tr.is-exception td {
+  background-color: rgba(220, 38, 38, .07);
+}
+.los-table tbody tr.is-exception td:first-child {
+  box-shadow: inset 3px 0 0 var(--los-danger-text);
+}
+[dir=rtl] .los-table tbody tr.is-exception td:first-child {
+  box-shadow: inset -3px 0 0 var(--los-danger-text);
+}

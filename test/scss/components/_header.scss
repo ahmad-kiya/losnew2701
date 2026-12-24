@@ -1,0 +1,262 @@
+// =============================================================================
+// COMPONENT / HEADER  (.app-header)
+// Fixed top bar: hamburger · logo · quick links · context selects ·
+// utility icons · user profile.
+// =============================================================================
+@use "../abstracts/variables" as *;
+@use "../abstracts/mixins" as *;
+
+.app-header {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: $los-z-header;
+  height: var(--los-header-h);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding-inline: .75rem 1rem;
+  background-color: var(--los-header-bg);
+  box-shadow: var(--los-header-shadow);
+
+  // Every SVG <img> in the header gets the theme filter (dark-mode legibility)
+  .los-icon { filter: var(--los-header-icon-filter); }
+
+  // ---- Brand area ---------------------------------------------------------
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-shrink: 0;
+  }
+
+  &__logo {
+    display: inline-flex;
+    img { height: 28px; width: auto; }
+  }
+
+  // ---- Centre: quick links + context selects ------------------------------
+  &__center {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-inline-start: auto;
+  }
+
+  &__context {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-inline-start: .75rem;
+  }
+
+  &__select {
+    height: 26px;
+    min-width: 96px;
+    padding-block: 0;
+    padding-inline-start: .45rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--los-text);
+    background-color: var(--los-select-bg);
+    border: 1px solid var(--los-select-border);
+    border-radius: 3px;
+    cursor: pointer;
+
+    &--wide { min-width: 152px; }
+
+    &:focus {
+      border-color: var(--los-primary);
+      box-shadow: 0 0 0 .15rem rgba(var(--los-primary-rgb), .2);
+    }
+  }
+
+  // ---- Right: utility icons -------------------------------------------------
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-inline-start: 1rem;
+  }
+
+  // ---- User profile -----------------------------------------------------
+  &__user {
+    margin-inline-start: .75rem;
+  }
+}
+
+// Square icon button used in the header
+.header-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  transition: background-color .15s;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded="true"],
+  &[aria-current="page"] {
+    background-color: var(--los-primary-soft);
+  }
+
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 1px; }
+
+  // Hide Bootstrap's caret on icon-only dropdown toggles
+  &.dropdown-toggle::after { display: none; }
+
+  &__badge {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-end: 1px;
+    min-width: 15px;
+    height: 15px;
+    padding-inline: 3px;
+    font-size: .6rem;
+    font-weight: 700;
+    line-height: 15px;
+    color: #fff;
+    text-align: center;
+    background: $los-danger;
+    border-radius: 8px;
+  }
+}
+
+// Hamburger (pure CSS, three staggered bars as in the design)
+.hamburger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+
+  &:hover { background-color: var(--los-primary-soft); }
+  &:focus-visible { outline: 2px solid var(--los-primary); }
+
+  &__bar {
+    display: block;
+    height: 2px;
+    background-color: var(--los-primary);
+    border-radius: 2px;
+    transition: width var(--los-transition), transform var(--los-transition);
+
+    &:nth-child(1) { width: 24px; }
+    &:nth-child(2) { width: 14px; margin-inline-start: 8px; }
+    &:nth-child(3) { width: 24px; }
+  }
+
+  // Expanded state: the short bar slides to the leading edge
+  html.is-sidebar-expanded & .hamburger__bar:nth-child(2) {
+    width: 18px;
+    margin-inline-start: 0;
+  }
+}
+
+// User profile toggle
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .15rem .35rem;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  text-align: start;
+
+  &:hover { background-color: var(--los-primary-soft); }
+  &.dropdown-toggle::after { display: none; }
+
+  &__avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  &__name {
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--los-primary);
+  }
+
+  &__branch {
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--los-text);
+    @include truncate;
+    max-width: 170px;
+
+    span { color: var(--los-primary); }
+  }
+}
+
+// Shared dropdown polish for header menus
+.app-header .dropdown-menu {
+  font-size: .82rem;
+  border-color: var(--los-surface-border);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, .12);
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding-block: .45rem;
+
+    .los-icon { width: 18px; height: 18px; }
+  }
+
+  .dropdown-item.active,
+  .dropdown-item:active {
+    color: var(--los-primary);
+    background-color: var(--los-primary-soft);
+  }
+}
+
+// Notifications panel
+.notif-menu {
+  width: 320px;
+  padding: 0;
+
+  &__head {
+    padding: .65rem 1rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--los-surface-border);
+  }
+
+  &__item {
+    white-space: normal !important;
+    align-items: flex-start !important;
+    border-bottom: 1px solid var(--los-surface-border);
+
+    small { display: block; color: var(--los-text-muted); }
+  }
+}
+
+// ---- Responsive trimming ------------------------------------------------------
+@media (max-width: 1199.98px) {
+  .app-header__context { display: none; }
+}
+
+@include mobile {
+  .app-header__quick,
+  .header-icon-btn--optional { display: none !important; }
+  .user-chip__meta { display: none; }
+  .app-header__actions { margin-inline-start: auto; }
+}

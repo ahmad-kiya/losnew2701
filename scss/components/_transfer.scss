@@ -1,0 +1,165 @@
+// =============================================================================
+// COMPONENT / DUAL LIST  (.los-transfer) — Available ⇄ Selected
+//
+//   <div class="los-field los-transfer" data-los-transfer
+//        data-available="spd.collAvailable" data-selected="spd.collSelected">
+//     <select class="los-field__control" name="collateral" multiple [required]> … </select>
+//     <div class="los-field__meta"><span class="los-field__error">…</span></div>
+//   </div>
+//
+// js/components/transfer.js hides the <select multiple> (it keeps the value)
+// and adds .los-transfer__grid: two panes (title + filter + native listbox)
+// with the move buttons between them. Below md the panes stack and the
+// arrows turn to point down / up.
+// Future React: <DualList availableLabel selectedLabel options value onChange />
+// =============================================================================
+
+.los-transfer {
+  // The real <select> stays in the form, invisible (still focusable by script)
+  &__native {
+    position: absolute !important;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: .75rem;
+    align-items: stretch;
+  }
+
+  &__pane {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--los-text);
+  }
+
+  &__count { font-weight: 400; color: var(--los-text-muted); }
+
+  &__filter,
+  &__list {
+    width: 100%;
+    font-family: inherit;
+    font-size: .8125rem;
+    color: var(--los-text);
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-control-border);
+    border-radius: 3px;
+    transition: border-color .15s, box-shadow .15s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--los-primary);
+      box-shadow: 0 0 0 .18rem rgba(var(--los-primary-rgb), .15);
+    }
+
+    &:disabled {
+      color: var(--los-disabled-text);
+      background-color: var(--los-disabled-bg);
+      border-color: var(--los-disabled-border);
+      cursor: not-allowed;
+    }
+  }
+
+  &__filter {
+    height: 2rem;
+    padding: .25rem .55rem;
+
+    &::placeholder { color: var(--los-placeholder); opacity: 1; }
+  }
+
+  &__list {
+    height: 11rem;
+    padding: .25rem 0;
+    overflow-y: auto;
+
+    option {
+      padding: .3rem .6rem;
+      white-space: normal;
+    }
+
+    option:checked {
+      color: var(--los-text);
+      background: var(--los-primary-soft) linear-gradient(0deg, var(--los-primary-soft), var(--los-primary-soft));
+    }
+
+    &:focus option:checked {
+      color: #fff;
+      background: var(--los-primary) linear-gradient(0deg, var(--los-primary), var(--los-primary));
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .4rem;
+    padding-block-start: 1.6rem; // line up with the lists, below title + filter
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--los-primary);
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-control-border);
+    border-radius: 3px;
+    transition: background-color .15s, border-color .15s;
+
+    .los-icon { font-size: var(--los-icon-xs); }
+
+    &:hover:not(:disabled) {
+      background-color: var(--los-primary-soft);
+      border-color: var(--los-primary);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 .18rem rgba(var(--los-primary-rgb), .25);
+    }
+
+    &:disabled {
+      color: var(--los-disabled-text);
+      background-color: var(--los-disabled-bg);
+      cursor: not-allowed;
+    }
+  }
+
+  // Validation: no item selected while required
+  &.los-field--error &__list[data-list="selected"] { border-color: var(--los-danger); }
+}
+
+// RTL: arrows point the other way
+[dir="rtl"] .los-transfer__btn .los-icon { transform: scaleX(-1); }
+
+// Narrow screens: stack the panes, buttons in a row, arrows down / up
+@media (max-width: 767.98px) {
+  .los-transfer__grid { grid-template-columns: minmax(0, 1fr); }
+
+  .los-transfer__actions {
+    flex-direction: row;
+    padding-block-start: 0;
+  }
+
+  .los-transfer__btn .los-icon,
+  [dir="rtl"] .los-transfer__btn .los-icon { transform: rotate(90deg); }
+}

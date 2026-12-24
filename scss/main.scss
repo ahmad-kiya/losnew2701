@@ -1,0 +1,65 @@
+// =============================================================================
+// LOS — MAIN STYLESHEET ENTRY
+//
+// Compile (only needed after editing SCSS; the page itself needs no build):
+//   npx sass scss/main.scss css/styles.css --no-source-map
+//   npx sass --watch scss/main.scss css/styles.css --no-source-map
+//
+// Each partial in /components maps 1:1 to a future React/Angular component.
+// =============================================================================
+
+// Base
+@use "base/theme";
+@use "base/preferences";
+@use "base/bootstrap-overrides";
+@use "base/base";
+
+// Icons (Material Symbols Rounded): before every component that sizes them
+@use "components/icons";
+
+// Layout
+@use "layout/layout";
+
+// Components
+@use "components/header";
+@use "components/sidebar";
+@use "components/spotlight";
+@use "components/page-header";
+@use "components/footer";
+@use "components/back-to-top";
+@use "components/prefs-panel";
+
+// UI kit components (reusable across all screens)
+@use "components/buttons";
+@use "components/form-controls";
+@use "components/fields";
+@use "components/select-search";
+@use "components/transfer";
+@use "components/tabs";
+@use "components/datatable";
+@use "components/ag-grid";
+@use "components/feedback";
+@use "components/stepper";
+@use "components/cards";
+@use "components/info-box";
+@use "components/chart-card";
+@use "components/range";
+@use "components/section-nav";
+@use "components/fin-grid";
+@use "components/section-flow";
+@use "components/application";
+
+// Page-specific
+@use "pages/components-kit";
+@use "pages/dashboard";
+@use "pages/dashboard-split";
+@use "pages/login";
+@use "pages/application-pages";
+@use "pages/reports";
+
+// Screen widths: rules that cut across components and pages
+@use "base/responsive";
+
+// Colour themes (Preferences → Theme). Must stay LAST: overrides use the same
+// specificity as the component rules and win by order.
+@use "base/skins";

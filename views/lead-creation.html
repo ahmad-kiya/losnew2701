@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="lc.pageTitle">Lead Creation · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-active-menu="sales.lead.creation">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <section class="los-card mb-3">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb -->
+            <div class="page-header__crumbs">
+              <a href="lead-list.html" class="page-header__back" data-lc-back data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item" data-i18n="nav.sales">Sales</li>
+                  <li class="breadcrumb-item"><a href="lead-list.html" data-i18n="nav.sales.lead">Lead</a></li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="nav.sales.leadCreation">Lead Creation</li>
+                </ol>
+              </nav>
+            </div>
+            <h1 class="visually-hidden" data-i18n="nav.sales.leadCreation">Lead Creation</h1>
+          </div>
+          <div class="page-header__actions">
+            <!-- Lead Id of a saved lead; dedupe search state -->
+            <span class="los-status los-status--plain los-status--info" id="lcLeadIdChip" hidden></span>
+            <span class="los-status" id="lcDedupeChip" data-lc-edit></span>
+            <button type="button" class="los-panels-toggle" data-los-panels-toggle form="lcForm" aria-expanded="true">
+              <span data-i18n="fm.collapseAll">Collapse All</span>
+              <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pm.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- Read-only / re-initiate banner (rejected or converted leads) -->
+        <div class="los-alert los-alert--warning mb-3" id="lcModeAlert" role="status" hidden>
+          <span class="los-icon los-alert__icon" aria-hidden="true"></span>
+          <div class="los-alert__body"><strong class="los-alert__title" id="lcModeTitle"></strong><span id="lcModeMsg"></span></div>
+        </div>
+
+        <form id="lcForm" novalidate>
+
+          <!-- =========================================================== -->
+          <!-- COMPONENT: Panel (tinted) — Lead Creation                     -->
+          <!-- =========================================================== -->
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="lcLeadTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="lcLeadTitle" data-i18n="nav.sales.leadCreation">Lead Creation</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#lcLeadBody" aria-expanded="true" aria-controls="lcLeadBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="lcLeadBody">
+              <div class="los-panel__body">
+                <div class="row gx-4">
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcAppType"><span data-i18n="lead.appType">Application Type</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcAppType" name="appType" required>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="new" data-i18n="lead.appType.new" selected>New Application</option>
+                        <option value="topUp" data-i18n="lead.appType.topUp">Top-Up Loan</option>
+                        <option value="tranche" data-i18n="lead.appType.tranche">Tranche Disbursement</option>
+                        <option value="restructure" data-i18n="lead.appType.restructure">Loan Reschedule &amp; Restructure</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcBranch"><span data-i18n="lead.branch">Branch</span><span class="los-field__req">*</span></label>
+                      <!-- Branch Master: active branches only -->
+                      <select class="los-field__control" id="lcBranch" name="branch" required data-los-select-search>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="1">1-City</option>
+                        <option value="2">2-Mumbai Fort</option>
+                        <option value="3">3-Pune</option>
+                        <option value="4">4-Bengaluru</option>
+                        <option value="5">5-Kolkata</option>
+                        <option value="6">6-Ahmedabad</option>
+                        <option value="7">7-Chennai</option>
+                        <option value="8">8-Jaipur</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcCategory"><span data-i18n="lead.category">Customer Category</span><span class="los-field__req">*</span></label>
+                      <!-- Individual → Customer Details; Corporate / Group → Business Details -->
+                      <select class="los-field__control" id="lcCategory" name="category" required>
+                        <option value="individual" data-i18n="lead.category.individual" selected>Individual</option>
+                        <option value="corporate" data-i18n="lead.category.corporate">Corporate</option>
+                        <option value="group" data-i18n="lead.category.group">Group</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcCustType"><span data-i18n="lead.custType">Customer Type</span><span class="los-field__req">*</span></label>
+                      <!-- A lead is always for the main applicant; joint applicants and guarantors are added in the application (gaps SF-05 / OQ-27) -->
+                      <select class="los-field__control" id="lcCustType" name="customerType" required aria-describedby="lcCustTypeNote">
+                        <option value="main" data-i18n="lead.custType.main" selected>Main Applicant</option>
+                        <option value="joint" data-i18n="lead.custType.joint" disabled>Joint Applicant</option>
+                        <option value="guarantor" data-i18n="lead.custType.guarantor" disabled>Guarantor</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__helper" id="lcCustTypeNote" data-i18n="lc.custTypeNote">Joint applicants and guarantors are added in the application.</span></div>
+                    </div>
+                  </div>
+
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcIdType"><span data-i18n="lead.idType">ID Type</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcIdType" name="idType" required data-lc-dedupe>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="PAN" data-i18n="lead.idType.PAN">PAN (Permanent Account Number)</option>
+                        <option value="AADHAAR" data-i18n="lead.idType.AADHAAR">Aadhaar</option>
+                        <option value="PASSPORT" data-i18n="lead.idType.PASSPORT">Passport</option>
+                        <option value="DL" data-i18n="lead.idType.DL">Driving Licence</option>
+                        <option value="VOTER" data-i18n="lead.idType.VOTER">Voter ID (EPIC)</option>
+                        <option value="CIN" data-i18n="lead.idType.CIN">Corporate Identification Number (CIN)</option>
+                        <option value="GSTIN" data-i18n="lead.idType.GSTIN">GSTIN (GST Number)</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcIdNumber"><span data-i18n="lead.idNumber">ID Number</span><span class="los-field__req">*</span></label>
+                      <!-- TIN: numbers only (special characters removed while typing), max 14 digits -->
+                      <input class="los-field__control" id="lcIdNumber" name="idNumber" maxlength="30" required autocomplete="off" data-lc-dedupe
+                             data-los-ph="lead.idNumber" placeholder="Enter ID Number">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcNationality"><span data-i18n="lead.nationality">Nationality</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcNationality" name="nationality" required>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="indRes" data-i18n="lead.nat.indRes">Resident Indian</option>
+                        <option value="indNri" data-i18n="lead.nat.indNri">Non-Resident Indian (NRI)</option>
+                        <option value="indOci" data-i18n="lead.nat.indOci">Overseas Citizen of India (OCI)</option>
+                        <option value="foreignDual" data-i18n="lead.nat.foreignDual">Foreign National With Dual Citizenship / Resident</option>
+                        <option value="other" data-i18n="lead.nat.other">Other</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcMobile"><span data-i18n="lead.mobile">Contact No</span><span class="los-field__req">*</span></label>
+                      <div class="los-field__group">
+                        <select class="los-field__control flex-grow-0 flex-shrink-0 w-25" id="lcMobileCc" name="mobileCc" data-lc-dedupe
+                                data-i18n-attr="aria-label:lead.countryCode" aria-label="Country code">
+                          <option value="+91">+91</option><option value="+971">+971</option><option value="+65">+65</option>
+                          <option value="+44">+44</option><option value="+1">+1</option><option value="+61">+61</option><option value="+94">+94</option>
+                        </select>
+                        <!-- Required + format checked by the page script (the group's first control is the country code) -->
+                        <input class="los-field__control" id="lcMobile" name="mobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" data-lc-dedupe
+                               data-lc-phone="required" data-los-ph="lead.mobileNo" placeholder="Enter Contact No">
+                      </div>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcEmail" data-i18n="lead.email">Email</label>
+                      <input class="los-field__control" id="lcEmail" name="email" type="email" maxlength="100" autocomplete="off" data-lc-dedupe
+                             data-los-ph="lead.email" placeholder="Enter Email">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="lead.err.email">Enter a valid email address</span></div>
+                    </div>
+                  </div>
+
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcProduct" data-i18n="lead.product">Product</label>
+                      <!-- Product Master: drives Sub Product -->
+                      <select class="los-field__control" id="lcProduct" name="product">
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="PF">Personal Finance</option>
+                        <option value="BF">Business Finance</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcSubProduct" data-i18n="lead.subProduct">Sub Product</label>
+                      <select class="los-field__control" id="lcSubProduct" name="subProduct">
+                        <option value="" data-i18n="pd.select">Select</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcScheme" data-i18n="lead.scheme">Scheme</label>
+                      <!-- Scheme Master: schemes mapped to the selected product + sub product -->
+                      <select class="los-field__control" id="lcScheme" name="scheme">
+                        <option value="" data-i18n="pd.select">Select</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcAmount"><span data-i18n="lead.amount">Required Amount</span><span class="los-field__req">*</span></label>
+                      <div class="los-field__group">
+                        <!-- Currency: region-pack list (LOS_LEAD.CURRENCIES), filled by the page script -->
+                        <select class="los-field__addon los-field__addon--select" id="lcCurrency" name="currency" data-i18n-attr="aria-label:lead.currency" aria-label="Currency">
+                          <option value="INR" selected>INR</option>
+                        </select>
+                        <input class="los-field__control" id="lcAmount" name="amount" type="number" min="1" step="0.01" inputmode="decimal" required
+                               data-los-ph="lead.amount" placeholder="Enter Required Amount">
+                      </div>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span><span class="los-field__helper" id="lcAmountHelp"></span></div>
+                    </div>
+                  </div>
+
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcTenure"><span data-i18n="lead.tenureShort">Tenure</span><span class="los-field__req">*</span></label>
+                      <div class="los-field__group">
+                        <input class="los-field__control" id="lcTenure" name="tenure" type="number" min="1" max="999" step="1" inputmode="numeric" required
+                               data-los-ph="lead.tenureShort" placeholder="Enter Tenure">
+                        <!-- Unit: limits stay in months (days = 30-day months) -->
+                        <select class="los-field__addon los-field__addon--select" id="lcTenureUnit" name="tenureUnit" data-i18n-attr="aria-label:lead.tenureUnit" aria-label="Tenure unit">
+                          <option value="days" data-i18n="lead.unit.days">Days</option>
+                          <option value="months" data-i18n="lead.unit.months" selected>Months</option>
+                          <option value="years" data-i18n="lead.unit.years">Years</option>
+                        </select>
+                      </div>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span><span class="los-field__helper" id="lcTenureHelp"></span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcSource"><span data-i18n="lead.leadSource">Lead Source</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcSource" name="source" required>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="dealer" data-i18n="lead.source.dealer">Dealer</option>
+                        <option value="direct" data-i18n="lead.source.direct">Direct</option>
+                        <option value="referral" data-i18n="lead.source.referral">Referral</option>
+                        <option value="campaign" data-i18n="lead.source.campaign">Campaign</option>
+                        <option value="onlineChannel" data-i18n="lead.source.onlineChannel">Online Channel</option>
+                        <option value="socialMedia" data-i18n="lead.source.socialMedia">Social Media</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <!-- Conditionally mandatory: Lead Source = Dealer -->
+                  <div class="col-sm-6 col-xl-3" data-lc-src="dealer" hidden>
+                    <div class="los-field los-field--search">
+                      <label class="los-field__label" for="lcDealer"><span data-i18n="lead.dealer">Dealer Name</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcDealer" name="dealer" list="lcDealerList" maxlength="30" required disabled autocomplete="off"
+                             data-los-ph="lead.dealer" placeholder="Enter Dealer Name">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <!-- Conditionally mandatory: Lead Source = Referral -->
+                  <div class="col-sm-6 col-xl-3" data-lc-src="referral" hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcReferralBy"><span data-i18n="lead.referralBy">Referral By</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcReferralBy" name="referralBy" required disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="employee" data-i18n="lead.ref.employee">Employee</option>
+                        <option value="others" data-i18n="lead.ref.others">Others</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ref="employee" hidden>
+                    <div class="los-field los-field--search">
+                      <label class="los-field__label" for="lcEmployee"><span data-i18n="lead.employee">Employee Name</span><span class="los-field__req">*</span></label>
+                      <!-- Employee Master -->
+                      <select class="los-field__control" id="lcEmployee" name="employee" required disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option>Suresh Pillai</option><option>Kavya Raj</option><option>Meera Iyer</option><option>Ravinesh Kumar</option>
+                        <option>Anjali Verma</option><option>Rohan Joshi</option><option>Priya Lal</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ref="others" hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcReferrer"><span data-i18n="lead.ref.othersName">Others</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcReferrer" name="referrerOther" maxlength="30" required disabled autocomplete="off"
+                             data-los-ph="lead.ref.refereeName" placeholder="Enter Referee Name">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <!-- Conditionally mandatory: Lead Source = Campaign (Scheme Master campaigns) -->
+                  <div class="col-sm-6 col-xl-3" data-lc-src="campaign" hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcCampaign"><span data-i18n="lead.campaign">Campaign Name</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcCampaign" name="campaign" required disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="Zero-Deposit">Zero-Deposit</option>
+                        <option value="No Campaign">No Campaign</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcNearestBranch" data-i18n="lead.nearestBranch">Nearest Branch</label>
+                      <select class="los-field__control" id="lcNearestBranch" name="nearestBranch" data-los-select-search>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="1">1-City</option>
+                        <option value="2">2-Mumbai Fort</option>
+                        <option value="3">3-Pune</option>
+                        <option value="4">4-Bengaluru</option>
+                        <option value="5">5-Kolkata</option>
+                        <option value="6">6-Ahmedabad</option>
+                        <option value="7">7-Chennai</option>
+                        <option value="8">8-Jaipur</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Dedupe search (mandatory before Save / Convert To App). Calculate EMI removed (2026-12-10); the Loan Simulator modal below is kept but not opened from this page. -->
+                <div class="los-btn-group los-btn-group--end mb-3" data-lc-edit>
+                  <!-- SF-53: Reset clears the whole page back to the start (an opened lead: its saved values) -->
+                  <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="lcReset" data-i18n="lead.reset">Reset</button>
+                  <button type="button" class="los-btn los-btn--primary los-btn--sm" id="lcSearch" data-i18n="lead.search">Search</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =========================================================== -->
+          <!-- COMPONENT: Verdict banner — Dedupe Search result (§13.2.3)    -->
+          <!-- In the page flow (no panel): one verdict, its reasons and the  -->
+          <!-- next step, then the matching records.                          -->
+          <!-- =========================================================== -->
+          <section class="mb-3" id="lcDedupePanel" aria-labelledby="lcDedupeTitle" hidden>
+            <!-- Verdict banner (rendered by the page script) -->
+            <div id="lcDedupeAlerts"></div>
+            <div id="lcDedupeRecords" class="mt-3">
+              <h2 class="los-verdict-records">
+                <span data-i18n="dd.records">Matching records</span>
+                <span class="los-count los-count--primary" id="lcDedupeCount"></span>
+              </h2>
+              <div id="lcDedupeTable"></div>
+            </div>
+          </section>
+
+          <!-- =========================================================== -->
+          <!-- COMPONENT: Panel (tinted) — Customer / Business Details       -->
+          <!-- Read-only (rejected / converted) leads only; never shown on a  -->
+          <!-- new, opened or re-initiated lead (values kept for the save)   -->
+          <!-- =========================================================== -->
+          <section class="los-panel los-panel--tinted mb-2" id="lcCustPanel" aria-labelledby="lcCustTitle" hidden>
+            <header class="los-panel__head">
+              <!-- Title follows Customer Category: Customer Details (Individual) / Business Details -->
+              <h2 class="los-panel__title" id="lcCustTitle" data-i18n="lc.custDetails">Customer Details</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#lcCustBody" aria-expanded="true" aria-controls="lcCustBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="lcCustBody">
+              <div class="los-panel__body">
+                <div class="row gx-4">
+                  <!-- ---- Individual -->
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcTitle"><span data-i18n="lead.nameTitle">Name Title</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcTitle" name="title" required>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="mr" data-i18n="lead.title.mr">Mr.</option>
+                        <option value="mrs" data-i18n="lead.title.mrs">Mrs.</option>
+                        <option value="ms" data-i18n="lead.title.ms">Ms.</option>
+                        <option value="miss" data-i18n="lead.title.miss">Miss.</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcSurname"><span data-i18n="lead.surname">Surname / Last Name</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcSurname" name="surname" maxlength="100" required autocomplete="off" data-lc-alpha
+                             data-los-ph="lead.surname" placeholder="Enter Surname / Last Name">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcFirstName"><span data-i18n="lead.firstName">First Name</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcFirstName" name="firstName" maxlength="100" required autocomplete="off" data-lc-alpha
+                             data-los-ph="lead.firstName" placeholder="Enter First Name">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcOtherName" data-i18n="lead.otherName">Other Name</label>
+                      <input class="los-field__control" id="lcOtherName" name="otherName" maxlength="100" autocomplete="off" data-lc-alpha
+                             data-los-ph="lead.otherName" placeholder="Enter Other Name">
+                      <div class="los-field__meta"><span class="los-field__error"></span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcAlias" data-i18n="lead.alias">Alias Name</label>
+                      <input class="los-field__control" id="lcAlias" name="alias" maxlength="100" autocomplete="off" data-lc-alpha
+                             data-los-ph="lead.alias" placeholder="Enter Alias Name">
+                      <div class="los-field__meta"><span class="los-field__error"></span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcGender"><span data-i18n="lead.gender">Gender</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcGender" name="gender" required>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="male" data-i18n="lead.gender.male">Male</option>
+                        <option value="female" data-i18n="lead.gender.female">Female</option>
+                        <option value="unknown" data-i18n="lead.gender.unknown">Unknown</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcDob"><span data-i18n="bi.dob">Date of Birth</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcDob" name="dob" type="date" required>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-ind>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcAge" data-i18n="bi.age">Age</label>
+                      <input class="los-field__control" id="lcAge" disabled>
+                      <div class="los-field__meta"><span class="los-field__helper" data-i18n="lead.ageHelp">Calculated from date of birth (18 – 70 years)</span></div>
+                    </div>
+                  </div>
+
+                  <!-- ---- Corporate / Group -->
+                  <div class="col-sm-6 col-xl-3" data-lc-biz hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcCompanyType"><span data-i18n="lead.companyType">Company Type</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcCompanyType" name="companyType" required disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="soleTrader">Sole Trader / Individual</option>
+                        <option value="partnership">Partnership / Firm</option>
+                        <option value="privateShares">Private Company Limited by Shares</option>
+                        <option value="publicShares">Public Company Limited by Shares</option>
+                        <option value="guarantee">Company Limited by Guarantee (Non-profit)</option>
+                        <option value="foreign">Foreign Company (Branch Office)</option>
+                        <option value="coop">Co-operative Society</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-biz hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcBusinessType"><span data-i18n="lead.businessType">Business Type</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcBusinessType" name="businessType" required disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="soleProp">Sole Proprietorship</option>
+                        <option value="partnership">Partnership</option>
+                        <option value="privateLtd">Private Limited Company</option>
+                        <option value="publicLtd">Public Limited Company</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-biz hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcCompanyName"><span data-i18n="lead.companyName">Company Name</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcCompanyName" name="companyName" maxlength="200" required disabled autocomplete="off"
+                             data-los-ph="lead.companyName" placeholder="Enter Company Name">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-biz hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcRegDate"><span data-i18n="lead.regDate">Date Of Registration / Incorporation</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcRegDate" name="regDate" type="date" required disabled>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-biz hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcRegCountry"><span data-i18n="lead.regCountry">Country Of Registration</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcRegCountry" name="regCountry" required disabled data-los-select-search>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option>India</option><option>Sri Lanka</option><option>Nepal</option><option>Bangladesh</option><option>Australia</option>
+                        <option>New Zealand</option><option>Singapore</option><option>Malaysia</option><option>China</option><option>Japan</option>
+                        <option>United Kingdom</option><option>United States</option><option>United Arab Emirates</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3" data-lc-biz hidden>
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcRegNo"><span data-i18n="lead.regNo">Registration No</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcRegNo" name="regNo" maxlength="50" required disabled autocomplete="off"
+                             data-los-ph="lead.regNo" placeholder="Enter Registration No">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+
+                  <!-- ---- Both -->
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcAltNo" data-i18n="lead.altNo">Alternate No</label>
+                      <div class="los-field__group">
+                        <select class="los-field__control flex-grow-0 flex-shrink-0 w-25" id="lcAltCc" name="altCc"
+                                data-i18n-attr="aria-label:lead.countryCode" aria-label="Country code">
+                          <option value="+91">+91</option><option value="+971">+971</option><option value="+65">+65</option>
+                          <option value="+44">+44</option><option value="+1">+1</option><option value="+61">+61</option><option value="+94">+94</option>
+                        </select>
+                        <input class="los-field__control" id="lcAltNo" name="altNo" type="tel" inputmode="numeric" maxlength="10" autocomplete="off"
+                               data-lc-phone data-los-ph="lead.altNo" placeholder="Enter Alternate No">
+                      </div>
+                      <div class="los-field__meta"><span class="los-field__error"></span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcTin" data-i18n="lead.tinNo">TIN No</label>
+                      <!-- Filled from ID Number when ID Type = TIN; numbers only, max 14 digits (old TIN) -->
+                      <input class="los-field__control" id="lcTin" name="tin" maxlength="10" autocapitalize="characters" autocomplete="off" data-lc-dedupe
+                             data-los-ph="lead.tinNo" placeholder="Enter TIN No">
+                      <div class="los-field__meta"><span class="los-field__helper" data-i18n="lead.tinHelp">Numbers only, max 14 digits</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcRisk"><span data-i18n="lead.risk">Risk Classification</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="lcRisk" name="risk" required>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="high" data-i18n="lead.risk.high">High</option>
+                        <option value="medium" data-i18n="lead.risk.medium">Medium</option>
+                        <option value="low" data-i18n="lead.risk.low">Low</option>
+                      </select>
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="lcRiskReason"><span data-i18n="lead.riskReason">Reason</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="lcRiskReason" name="riskReason" maxlength="100" required autocomplete="off"
+                             data-los-ph="lead.riskReason" placeholder="Enter Reason">
+                      <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Dealer Master (sample values; replace with service data) -->
+          <datalist id="lcDealerList">
+            <option value="Arena Motors (Maruti Suzuki)"><option value="Concorde Motors (Tata)"><option value="Toyota Kirloskar Dealer"><option value="Niranjans Autoport">
+            <option value="Motorworld India"><option value="Vision Motors"><option value="Deccan Equipment Ltd"><option value="Hyundai Motor India">
+          </datalist>
+
+          <!-- Actions for read-only leads only. Editable leads continue from the dedupe result
+               message (New Lead / Populate, SF-22); the bar hides while it has no buttons. -->
+          <div class="los-card__footer" id="lcFooter" hidden>
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <!-- Rejected lead (read-only): start a new lead from it -->
+              <a href="#" class="los-btn los-btn--primary" id="lcReinitiate" hidden data-i18n="rl.reinitiate">Re-Initiate Lead</a>
+              <!-- Converted lead (read-only): open the application's Overview -->
+              <a href="#" class="los-btn los-btn--primary" id="lcOpenApp" hidden data-i18n="lc.openApp">View Application</a>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- COMPONENT: Confirm modal — dedupe match found (Yes = continue, No = cancel) -->
+  <div class="modal fade" id="lcMatchModal" tabindex="-1" aria-labelledby="lcMatchTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <span class="los-icon los-icon--feature los-icon--danger mb-2" data-icon="error" aria-hidden="true"></span>
+          <h2 class="modal-title mb-2" id="lcMatchTitle" data-i18n="dd.matchTitle">Record already present for the entered details</h2>
+          <p class="small text-body-secondary mb-4" data-i18n="dd.matchMsg">Click Yes to continue or No to cancel.</p>
+          <div class="los-btn-group los-btn-group--center">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" data-bs-dismiss="modal" data-i18n="fm.no">No</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal" id="lcMatchYes" data-i18n="fm.yes">Yes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT: Confirm modal — Reset with entered data (SF-53) -->
+  <div class="modal fade" id="lcResetModal" tabindex="-1" aria-labelledby="lcResetTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <span class="los-icon los-icon--feature los-icon--danger mb-2" data-icon="error" aria-hidden="true"></span>
+          <h2 class="modal-title mb-2" id="lcResetTitle" data-i18n="lc.resetTitle">Clear this page?</h2>
+          <p class="small text-body-secondary mb-4" data-i18n="lc.resetMsg">Everything entered on this page and the search result will be cleared.</p>
+          <div class="los-btn-group los-btn-group--center">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" data-bs-dismiss="modal" data-i18n="fm.no">No</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal" id="lcResetYes" data-i18n="fm.yes">Yes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT: Alert modal — hard alerts (processing cannot continue) -->
+  <div class="modal fade" id="lcAlertModal" tabindex="-1" aria-labelledby="lcAlertTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <span class="los-icon los-icon--feature los-icon--danger mb-2" data-icon="error" aria-hidden="true"></span>
+          <h2 class="modal-title mb-2" id="lcAlertTitle" data-i18n="dd.hardAlert">Hard Alert</h2>
+          <p class="small text-body-secondary mb-4" id="lcAlertMsg"></p>
+          <div class="los-btn-group los-btn-group--center">
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal" data-i18n="lead.ok">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT: Modal — View Exposure (§13.2.4, Customer 360) -->
+  <div class="modal fade" id="lcExposureModal" tabindex="-1" aria-labelledby="lcExposureTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="lcExposureTitle" data-i18n="exp.title">Exposure Status</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:lookup.close" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row gx-4">
+            <div class="col-sm-6 col-xl-4">
+              <div class="los-field">
+                <label class="los-field__label" for="lcExpName" data-i18n="exp.customerName">Customer Name</label>
+                <input class="los-field__control" id="lcExpName" readonly>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-4">
+              <div class="los-field">
+                <label class="los-field__label" for="lcExpStatus"><span data-i18n="exp.status">Exposure Status</span><span class="los-field__req">*</span></label>
+                <select class="los-field__control" id="lcExpStatus">
+                  <option value="all" data-i18n="pm.all">All</option>
+                  <option value="closed" data-i18n="exp.st.closed">Closed</option>
+                  <option value="disbursed" data-i18n="exp.st.disbursed">Disbursed</option>
+                  <option value="inProcess" data-i18n="exp.st.inProcess">In Process</option>
+                  <option value="rejected" data-i18n="exp.st.rejected">Rejected</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-xl-4">
+              <!-- Overall exposure (all facilities) -->
+              <dl class="los-kv mb-3" id="lcExpTotals"></dl>
+            </div>
+          </div>
+          <div id="lcExposureTable"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="los-btn los-btn--secondary los-btn--sm" data-bs-dismiss="modal" data-i18n="lead.close">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENT: Modal — Loan Simulator / Calculate EMI (§13.2.5) -->
+  <div class="modal fade" id="lcEmiModal" tabindex="-1" aria-labelledby="lcEmiTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="lcEmiTitle" data-i18n="emi.title">Loan Simulator</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:lookup.close" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <form id="lcEmiForm" novalidate>
+            <div class="row gx-4">
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiName" data-i18n="exp.customerName">Customer Name</label>
+                  <input class="los-field__control" id="emiName" readonly>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiMobile" data-i18n="emi.mobile">Mobile Number</label>
+                  <input class="los-field__control" id="emiMobile" readonly>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiProduct" data-i18n="lead.product">Product</label>
+                  <input class="los-field__control" id="emiProduct" readonly>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiSubProduct" data-i18n="lead.subProduct">Sub Product</label>
+                  <input class="los-field__control" id="emiSubProduct" readonly>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiScheme" data-i18n="lead.scheme">Scheme</label>
+                  <input class="los-field__control" id="emiScheme" readonly>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiPurpose"><span data-i18n="emi.purpose">Purpose</span><span class="los-field__req">*</span></label>
+                  <!-- Required for Print only (the breakdown is live without it) -->
+                  <select class="los-field__control" id="emiPurpose">
+                    <option value="" data-i18n="pd.select">Select</option>
+                    <option value="newBusiness" data-i18n="emi.purpose.newBusiness">Starting a new business</option>
+                    <option value="expansion" data-i18n="emi.purpose.expansion">Business Expansion</option>
+                    <option value="workingCapital" data-i18n="emi.purpose.workingCapital">Working Capital</option>
+                    <option value="vehicle" data-i18n="emi.purpose.vehicle">Vehicle Purchase</option>
+                    <option value="property" data-i18n="emi.purpose.property">Property / Land Purchase</option>
+                    <option value="personal" data-i18n="emi.purpose.personal">Personal Use</option>
+                  </select>
+                  <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiAmount"><span data-i18n="lead.amount">Required Amount</span><span class="los-field__req">*</span></label>
+                  <div class="los-field__group">
+                    <span class="los-field__addon">INR</span>
+                    <input class="los-field__control" id="emiAmount" type="number" min="1" step="0.01" inputmode="decimal" required>
+                  </div>
+                  <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span><span class="los-field__helper" id="emiAmountHelp"></span></div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiTenure"><span data-i18n="lead.tenureShort">Tenure</span><span class="los-field__req">*</span></label>
+                  <div class="los-field__group">
+                    <input class="los-field__control" id="emiTenure" type="number" min="1" max="999" step="1" inputmode="numeric" required>
+                    <span class="los-field__addon" data-i18n="bi.months">Months</span>
+                  </div>
+                  <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span><span class="los-field__helper" id="emiTenureHelp"></span></div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiRepayType"><span data-i18n="emi.repayType">Repayment Type</span><span class="los-field__req">*</span></label>
+                  <select class="los-field__control" id="emiRepayType" required>
+                    <option value="standard" data-i18n="emi.repay.standard" selected>Standard</option>
+                    <option value="balloon" data-i18n="emi.repay.balloon">Balloon</option>
+                    <option value="flexi" data-i18n="emi.repay.flexi">Flexi</option>
+                  </select>
+                  <div class="los-field__meta"><span class="los-field__helper" id="emiRepayHelp"></span></div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiFreq"><span data-i18n="emi.freq">Principal / EMI Frequency</span><span class="los-field__req">*</span></label>
+                  <select class="los-field__control" id="emiFreq" required>
+                    <option value="daily" data-i18n="emi.freq.daily">Daily</option>
+                    <option value="weekly" data-i18n="emi.freq.weekly">Weekly</option>
+                    <option value="fortnightly" data-i18n="emi.freq.fortnightly">Fortnightly</option>
+                    <option value="monthly" data-i18n="emi.freq.monthly" selected>Monthly</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiStart"><span data-i18n="emi.startDate">Loan Start Date</span><span class="los-field__req">*</span></label>
+                  <input class="los-field__control" id="emiStart" type="date" required>
+                  <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiFixedRate"><span data-i18n="emi.fixedRate">Fixed Rate Of Interest (%)</span><span class="los-field__req">*</span></label>
+                  <!-- Interest Rate Master (via the scheme) -->
+                  <input class="los-field__control" id="emiFixedRate" readonly>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiVarRate"><span data-i18n="emi.varRate">Variable Rate Of Interest (%)</span><span class="los-field__req">*</span></label>
+                  <!-- Floating Rate Master (via the scheme) -->
+                  <input class="los-field__control" id="emiVarRate" readonly>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiFirstDate"><span data-i18n="emi.firstDate">First Instalment Date</span><span class="los-field__req">*</span></label>
+                  <input class="los-field__control" id="emiFirstDate" type="date" required>
+                  <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+                </div>
+              </div>
+              <div class="col-sm-6 col-xl-3">
+                <div class="los-field">
+                  <label class="los-field__label" for="emiVisit" data-i18n="emi.visitDate">First Visit Date</label>
+                  <input class="los-field__control" id="emiVisit" type="date">
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Results: live from the moment the popup opens (SF-09) -->
+          <div id="emiResults" hidden>
+            <!-- Loan Breakdown: summary + Principal vs Interest doughnut (LOS.charts) -->
+            <section class="los-panel los-panel--tinted mb-2" aria-labelledby="emiBreakdownTitle">
+              <header class="los-panel__head">
+                <h3 class="los-panel__title" id="emiBreakdownTitle" data-i18n="emi.breakdown">Loan Breakdown</h3>
+              </header>
+              <div class="los-panel__body">
+                <div class="row g-4 align-items-center">
+                  <div class="col-md-6">
+                    <!-- Sliders mirror the Amount / Tenure boxes above; the rate is a what-if (OQ-29) -->
+                    <div class="los-range">
+                      <div class="los-range__head">
+                        <label class="los-range__label" for="emiAmountRange" data-i18n="lead.amount">Required Amount</label>
+                        <output class="los-range__value" id="emiAmountOut" for="emiAmountRange"></output>
+                      </div>
+                      <input class="los-range__input" type="range" id="emiAmountRange">
+                    </div>
+                    <div class="los-range">
+                      <div class="los-range__head">
+                        <label class="los-range__label" for="emiRateRange" data-i18n="emi.simRate">Simulated Rate (%)</label>
+                        <output class="los-range__value" id="emiRateOut" for="emiRateRange"></output>
+                      </div>
+                      <input class="los-range__input" type="range" id="emiRateRange">
+                      <div class="los-range__foot">
+                        <span id="emiRateBase"></span>
+                        <button type="button" class="los-btn los-btn--link los-btn--sm" id="emiRateReset" hidden data-i18n="emi.resetRate">Reset to scheme rate</button>
+                      </div>
+                    </div>
+                    <div class="los-range">
+                      <div class="los-range__head">
+                        <label class="los-range__label" for="emiTenureRange" data-i18n="lead.tenureShort">Tenure</label>
+                        <output class="los-range__value" id="emiTenureOut" for="emiTenureRange"></output>
+                      </div>
+                      <input class="los-range__input" type="range" id="emiTenureRange">
+                    </div>
+                    <dl class="los-kv los-kv--split mt-3" id="emiBreakdownList" aria-live="polite"></dl>
+                  </div>
+                  <div class="col-md-6">
+                    <article class="los-chart-card">
+                      <h4 class="los-chart-card__title" data-i18n="emi.split">Principal vs Interest</h4>
+                      <div class="los-chart-card__canvas"><canvas id="emiSplitChart"></canvas></div>
+                      <div class="los-chart-legend" data-legend-for="emiSplitChart"></div>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Charges Details (Charges Master) -->
+            <section class="los-panel los-panel--tinted mb-2" aria-labelledby="emiChargesTitle">
+              <header class="los-panel__head">
+                <h3 class="los-panel__title" id="emiChargesTitle" data-i18n="emi.charges">Charges Details</h3>
+              </header>
+              <div class="los-panel__body los-panel__body--flush">
+                <div class="los-table-wrap" data-collapsible="false">
+                  <table class="los-table los-table--compact">
+                    <thead><tr><th scope="col" data-i18n="emi.chargeType">Charges Type</th><th scope="col" class="is-num" data-i18n="emi.chargeAmount">Amount</th></tr></thead>
+                    <tbody id="emiChargesBody"></tbody>
+                    <tfoot><tr><th scope="row" class="text-end" data-i18n="emi.total">Total</th><th class="is-num" id="emiChargesTotal"></th></tr></tfoot>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <!-- Simulated Details -->
+            <section class="los-panel los-panel--tinted mb-2" aria-labelledby="emiSimTitle">
+              <header class="los-panel__head">
+                <h3 class="los-panel__title" id="emiSimTitle" data-i18n="emi.simulated">Simulated Details</h3>
+              </header>
+              <div class="los-panel__body">
+                <div class="row gx-4" id="emiSimFields"></div>
+              </div>
+            </section>
+
+            <!-- Simulated Repayment Schedule -->
+            <section class="los-panel los-panel--tinted mb-2" aria-labelledby="emiSchedTitle">
+              <header class="los-panel__head">
+                <h3 class="los-panel__title" id="emiSchedTitle" data-i18n="emi.schedule">Simulated Repayment Schedule</h3>
+              </header>
+              <div class="los-panel__body los-panel__body--flush">
+                <div id="emiScheduleTable"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="los-btn-group">
+            <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="emiPrint" disabled data-i18n="emi.print">Print</button>
+            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal" data-i18n="lead.close">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/lookup.js"></script>
+  <script src="../js/components/select-search.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+  <script src="../js/components/charts.js"></script>
+  <script src="../js/components/loan-calc.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/pages/lead-creation-page.js"></script>
+</body>
+</html>

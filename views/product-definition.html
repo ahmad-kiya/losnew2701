@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="pd.pageTitle">Product Definition · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body data-active-menu="products.product.maker">
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <!-- =============================================================== -->
+      <!-- Product Definition form                                           -->
+      <!-- =============================================================== -->
+      <section class="los-card mb-3">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb -->
+            <div class="page-header__crumbs">
+              <a href="product-master.html" class="page-header__back" data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item" data-i18n="nav.products">Product Planner</li>
+                  <li class="breadcrumb-item"><a href="product-master.html" data-i18n="nav.products.productMaster">Product Master</a></li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="pd.title">Product Definition</li>
+                </ol>
+              </nav>
+            </div>
+            <!-- Page name: shown in the title row at the top (js/components/greeting.js) -->
+            <h1 class="visually-hidden" data-i18n="pd.title">Product Definition</h1>
+          </div>
+          <div class="page-header__actions">
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pm.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- COMPONENT: Form fields (.los-field) -->
+        <form id="pdForm" novalidate>
+          <div class="row gx-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdCode"><span data-i18n="pd.code">Product Code</span><span class="los-field__req">*</span></label>
+                <input class="los-field__control" id="pdCode" name="code" maxlength="10" required autocomplete="off"
+                       data-i18n-attr="placeholder:pd.codePh" placeholder="Enter Product Code">
+                <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdDesc"><span data-i18n="pd.desc">Product Description</span><span class="los-field__req">*</span></label>
+                <input class="los-field__control" id="pdDesc" name="description" maxlength="100" required
+                       data-i18n-attr="placeholder:pd.descPh" placeholder="Enter Product Description">
+                <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdDescAr" data-i18n="pd.descAr">Product Description (Arabic)</label>
+                <input class="los-field__control" id="pdDescAr" name="descriptionAr" maxlength="100" lang="ar" dir="rtl"
+                       data-i18n-attr="placeholder:pd.descPh" placeholder="Enter Product Description">
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdDescEs" data-i18n="pd.descEs">Product Description (Spanish)</label>
+                <input class="los-field__control" id="pdDescEs" name="descriptionEs" maxlength="100" lang="es"
+                       data-i18n-attr="placeholder:pd.descPh" placeholder="Enter Product Description">
+              </div>
+            </div>
+
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdSegment"><span data-i18n="pd.retailCorp">Retail / Corporate</span><span class="los-field__req">*</span></label>
+                <!-- Corporate shows the Corporate Details panel ([data-pd-corporate]) -->
+                <select class="los-field__control" id="pdSegment" name="segment" required>
+                  <option value="" data-i18n="pd.select">Select</option>
+                  <option value="retail" data-i18n="pd.segment.retail">Retail</option>
+                  <option value="corporate" data-i18n="pd.segment.corporate">Corporate</option>
+                </select>
+                <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdFinancing" data-i18n="pd.financing">Financing Concept</label>
+                <select class="los-field__control" id="pdFinancing" name="financing">
+                  <option value="" data-i18n="pd.select">Select</option>
+                  <option value="conventional" data-i18n="pd.financing.conventional">Conventional</option>
+                  <option value="islamic" data-i18n="pd.financing.islamic">Islamic</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdDmCode"><span data-i18n="pd.dmCode">DM Code</span><span class="los-field__req">*</span></label>
+                <input class="los-field__control" id="pdDmCode" name="dmCode" maxlength="20" required autocomplete="off"
+                       data-i18n-attr="placeholder:pd.dmCodePh" placeholder="Enter DM Code">
+                <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="los-field">
+                <label class="los-field__label" for="pdStatus"><span data-i18n="pm.col.status">Status</span><span class="los-field__req">*</span></label>
+                <select class="los-field__control" id="pdStatus" name="status" required>
+                  <option value="" data-i18n="pd.select">Select</option>
+                  <option value="active" data-i18n="pm.active">Active</option>
+                  <option value="inactive" data-i18n="pm.inactive">Inactive</option>
+                </select>
+                <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMPONENT: Panel (tinted) — Corporate Details. Shown only when Retail / Corporate = Corporate;
+               its fields are disabled while hidden, so LOS.validate and the form skip them. -->
+          <section class="los-panel los-panel--tinted mb-2" id="pdCorporate" data-pd-corporate hidden aria-labelledby="pdCorporateTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="pdCorporateTitle" data-i18n="pd.sec.corporate">Corporate Details</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#pdCorporateBody" aria-expanded="true" aria-controls="pdCorporateBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="pdCorporateBody">
+              <div class="los-panel__body">
+                <div class="row gx-4">
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field los-field--search">
+                      <label class="los-field__label" for="pdRiskType" data-i18n="pd.riskType">Risk Type</label>
+                      <select class="los-field__control" id="pdRiskType" name="riskType" disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="direct">Direct</option>
+                        <option value="contingent">Contingent</option>
+                        <option value="notation">Notation</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field los-field--search">
+                      <label class="los-field__label" for="pdRiskCategory" data-i18n="pd.riskCategory">Risk Category</label>
+                      <select class="los-field__control" id="pdRiskCategory" name="riskCategory" disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="funded">Funded</option>
+                        <option value="nonFunded">Non-Funded</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field los-field--search">
+                      <label class="los-field__label" for="pdProductGroup" data-i18n="pd.productGroup">Product Group</label>
+                      <select class="los-field__control" id="pdProductGroup" name="productGroup" disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="LN">LN – Loans</option>
+                        <option value="LC">LC – Letters of Credit</option>
+                        <option value="LG">LG – Letters of Guarantee</option>
+                        <option value="IR">IR – Interest Rate Derivatives</option>
+                        <option value="BC">BC – Bills Collection</option>
+                        <option value="CA">CA – Current Account</option>
+                        <option value="GL">GL – Guarantor Line</option>
+                        <option value="FX">FX – Foreign Exchange</option>
+                        <option value="PS">PS – Pre-Settlement</option>
+                        <option value="OA">OA – Our Account</option>
+                        <option value="ADV">Advances</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="pdCleanUpFreq" data-i18n="pd.cleanUpFreq">Clean Up Frequency</label>
+                      <select class="los-field__control" id="pdCleanUpFreq" name="cleanUpFreq" disabled>
+                        <option value="" data-i18n="pd.select">Select</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="semiAnnually">Semi-Annually</option>
+                        <option value="annually">Annually</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field">
+                      <label class="los-field__label" for="pdCleanUpDays" data-i18n="pd.cleanUpDays">No. of Days of Clean Up</label>
+                      <input class="los-field__control" id="pdCleanUpDays" name="cleanUpDays" type="number" min="0" autocomplete="off" disabled
+                             data-los-ph="pd.cleanUpDays" placeholder="Enter No. of Days of Clean Up">
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field los-field--search">
+                      <label class="los-field__label" for="pdLimitFrom" data-i18n="pd.limitFrom">Accept Limit Transfer From</label>
+                      <input class="los-field__control" id="pdLimitFrom" list="pdLimitProductList" name="limitFrom" autocomplete="off" disabled
+                             data-los-ph="pd.limitFrom" placeholder="Enter Accept Limit Transfer From">
+                    </div>
+                  </div>
+                  <div class="col-sm-6 col-xl-3">
+                    <div class="los-field los-field--search">
+                      <label class="los-field__label" for="pdLimitTo" data-i18n="pd.limitTo">Accept Limit Transfer To</label>
+                      <input class="los-field__control" id="pdLimitTo" list="pdLimitProductList" name="limitTo" autocomplete="off" disabled
+                             data-los-ph="pd.limitTo" placeholder="Enter Accept Limit Transfer To">
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <fieldset class="mb-4">
+                      <legend class="small fw-semibold text-body-secondary mb-2" data-i18n="pd.facilityOptions">Facility Options</legend>
+                      <div class="los-check-group">
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="revolving" value="yes" disabled><span data-i18n="pd.revolving">Revolving</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="currentAccReq" value="yes" disabled><span data-i18n="pd.currentAccReq">Current Account Required</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="settlementRisk" value="yes" disabled><span data-i18n="pd.settlementRisk">Settlement Risk</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="syndication" value="yes" disabled><span data-i18n="pd.syndication">Is Syndication</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="maturityExt" value="yes" disabled><span data-i18n="pd.maturityExt">Allow Maturity Date Extension</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="repaySchedule" value="yes" disabled><span data-i18n="pd.repaySchedule">Repay Schedule</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="insuranceReq" value="yes" disabled><span data-i18n="pd.insuranceReq">Insurance Details Required</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="projectProfile" value="yes" disabled><span data-i18n="pd.projectProfile">Project Profile</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="guarantorLine" value="yes" disabled><span data-i18n="pd.guarantorLine">Guarantor Line</span></label>
+                        <label class="los-check"><input type="checkbox" class="los-check__input" name="covenants" value="yes" disabled><span data-i18n="pd.covenants">Covenants Applicable</span></label>
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sample values for the Accept Limit Transfer lookups (replace with service data) -->
+          <datalist id="pdLimitProductList">
+            <option value="CF – Commercial"><option value="Construction Finance"><option value="Consumer Durables – Air Conditioner">
+            <option value="Corporate Term Loan – Commercial"><option value="LAP Builder"><option value="Personal Loan – Tier 1 Public Sector">
+            <option value="Personal Loan – Tier 1 (Investment Grade Private Sector)"><option value="Personal Loan – Tier 2 Public Sector">
+            <option value="Personal Loan – Tier 2 (Non-Investment Grade Private Sector)"><option value="Personal Loan – Tier 3 Public Sector">
+            <option value="Personal Loan – Tier 3 (Others – Private Sector)"><option value="Plot + Construction Finance"><option value="Short Term Loan">
+            <option value="Short Term Loans – Standard"><option value="Standard Consumer Durable"><option value="Standard Credit Card">
+            <option value="Standard Personal Finance"><option value="Term Loan"><option value="Working Capital Finance">
+          </datalist>
+
+          <!-- Actions (bottom only) -->
+          <div class="los-card__footer">
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <a href="product-master.html" class="los-btn los-btn--secondary">
+                <span data-i18n="pd.back">Back</span>
+              </a>
+              <button type="button" class="los-btn los-btn--primary" id="pdSave" data-i18n="pd.save">Save</button>
+              <button type="submit" class="los-btn los-btn--primary" id="pdSubmit" data-i18n="pd.submit">Submit</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- COMPONENT: Panel (tinted) — Signature / audit trail               -->
+      <!-- =============================================================== -->
+      <section class="los-panel los-panel--tinted" aria-labelledby="pdSignatureTitle">
+        <header class="los-panel__head">
+          <h2 class="los-panel__title" id="pdSignatureTitle" data-i18n="pd.signature">Signature</h2>
+          <button type="button" class="los-panel__toggle" id="pdSignatureToggle"
+                  data-bs-toggle="collapse" data-bs-target="#pdSignatureBody" aria-expanded="true" aria-controls="pdSignatureBody">
+            <span data-i18n="pd.hide">Hide</span>
+            <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+          </button>
+        </header>
+        <div class="collapse show" id="pdSignatureBody">
+          <div class="los-panel__body los-panel__body--flush">
+            <!-- COMPONENT: Datatable (toolbar off) -->
+            <div id="pdSignatureTable"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Lead / application data (global search; summary bar on application pages) -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record (terms read saved Loan Details) -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/lookup.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/product-definition-page.js"></script>
+</body>
+</html>

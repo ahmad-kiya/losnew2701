@@ -1,0 +1,390 @@
+// =============================================================================
+// PAGES / APPLICATION — Inbox, Application Overview, Application Summary,
+// Customer 360 (views/inbox.html, app-overview.html, app-summary.html,
+// customer-360.html). Read-only screens built on the shared panels, tables,
+// stepper, progress bar and info boxes.
+// =============================================================================
+
+// Application number next to the page title
+.app-title-no {
+  color: var(--los-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+// Button that looks like a link (actions that are not navigation)
+.los-link-btn {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--los-primary);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:hover { text-decoration-thickness: 2px; }
+  &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; border-radius: 2px; }
+}
+
+// ---- Read-only facts grid ----------------------------------------------------
+// <dl class="app-facts"><div class="app-facts__item"><dt>Label</dt><dd>Value</dd></div> …</dl>
+.app-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: .75rem 1.25rem;
+  margin: 0 0 var(--los-space-field, 1.15rem);
+
+  &__item {
+    min-width: 0;
+
+    &--wide { grid-column: span 2; }
+  }
+
+  dt {
+    margin-bottom: .1rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--los-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--los-text);
+    overflow-wrap: anywhere;
+
+    small { font-weight: 500; color: var(--los-text-muted); }
+  }
+}
+
+@media (max-width: 575.98px) {
+  .app-facts__item--wide { grid-column: auto; }
+}
+
+// ---- Customer links (Customer 360 / Group Exposure / Link Analysis) -----------
+.app-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1rem;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .35rem .75rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    color: var(--los-primary);
+    text-decoration: none;
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-surface-border);
+    border-radius: 50rem;
+    cursor: pointer;
+    transition: background-color var(--los-transition), border-color var(--los-transition);
+
+    .los-icon { font-size: var(--los-icon-xs); }
+
+    &:hover { background-color: var(--los-primary-soft); border-color: var(--los-primary); }
+    &:focus-visible { outline: 2px solid var(--los-primary); outline-offset: 2px; }
+  }
+}
+
+// ---- Current status tiles ----------------------------------------------------
+.app-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: .5rem;
+  margin: 0 0 1.25rem;
+
+  &__item {
+    min-width: 0;
+    padding: .6rem .8rem;
+    background-color: var(--los-body-bg);
+    border: 1px solid var(--los-surface-border);
+    border-radius: 6px;
+  }
+
+  dt {
+    margin-bottom: .2rem;
+    font-size: .72rem;
+    font-weight: 500;
+    color: var(--los-text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--los-text);
+
+    small {
+      display: block;
+      font-size: .75rem;
+      font-weight: 500;
+      color: var(--los-text-muted);
+    }
+  }
+}
+
+// ---- Completed % (bar + number) ----------------------------------------------
+.app-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-variant-numeric: tabular-nums;
+
+  // Spans (allowed inside table cells / <dd>) → blocks so width and height apply
+  .los-progress { display: block; flex-shrink: 0; width: 64px; height: 6px; }
+  .los-progress__bar { display: block; }
+
+  &--lg { display: flex; }
+  &--lg .los-progress { flex: 1 1 auto; width: auto; }
+}
+
+// ---- Stage track (chevron pipeline, scss/components/_application.scss) ----------
+.app-track {
+  margin-bottom: 1rem;
+}
+
+// ---- App Tracker table ---------------------------------------------------------
+.app-tracker {
+  th[scope=row] { font-weight: 600; white-space: nowrap; }
+
+  tr.is-current > * { background-color: rgba(var(--los-primary-rgb), .06); }
+}
+
+// Turnaround time: red when beyond the stage TAT
+.app-tat {
+  font-variant-numeric: tabular-nums;
+
+  &.is-beyond { font-weight: 700; color: var(--los-danger-text); }
+
+  &__limit { color: var(--los-text-muted); white-space: nowrap; }
+}
+
+// Applicant cell: name with the role underneath
+.app-who {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+
+  small { font-size: .72rem; font-weight: 500; color: var(--los-text-muted); }
+}
+
+// ---- Customer 360 --------------------------------------------------------------
+.c360-profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+
+  &__avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--los-primary);
+    background-color: var(--los-primary-soft);
+    border-radius: 50%;
+  }
+
+  &__main { flex: 1 1 auto; min-width: 0; }
+
+  &__name {
+    margin: 0 0 .25rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--los-text);
+  }
+
+  &__badges { margin: 0 0 .9rem; }
+}
+
+@media (max-width: 575.98px) {
+  .c360-profile { flex-direction: column; gap: .75rem; }
+}
+
+.c360-panes { margin-bottom: .5rem; }
+
+// Repayment grid: one dot per month
+.c360-grid {
+  th[scope=row] {
+    font-weight: 600;
+    white-space: nowrap;
+
+    small { display: block; font-size: .72rem; font-weight: 500; color: var(--los-text-muted); }
+  }
+
+  thead th:not(:first-child),
+  td { text-align: center; white-space: nowrap; }
+}
+
+.c360-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  border-radius: 50%;
+
+  &--paid   { background-color: var(--los-success-text); }
+  &--late   { background-color: var(--los-warning-text); }
+  &--missed { background-color: var(--los-danger-text); }
+}
+
+.c360-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.25rem;
+  margin: .5rem 0 0;
+  font-size: .75rem;
+  color: var(--los-text-muted);
+
+  > span { display: inline-flex; align-items: center; gap: .35rem; }
+}
+
+/* Printing a popup (Overview → Group Exposure / Link Analysis / Loan Agreement):
+   body.los-print-modal prints only the open modal */
+@media print {
+  body.los-print-modal > :not(.modal.show) {
+    display: none !important;
+  }
+  body.los-print-modal .modal.show {
+    position: static;
+    overflow: visible;
+  }
+  body.los-print-modal .modal-dialog {
+    max-width: none;
+    margin: 0;
+  }
+  body.los-print-modal .modal-content {
+    border: 0;
+    box-shadow: none;
+  }
+  body.los-print-modal .modal-body {
+    overflow: visible;
+  }
+  body.los-print-modal .modal-footer,
+  body.los-print-modal .modal-header .btn-close {
+    display: none;
+  }
+}
+
+// ------------------------------------------------------------ Inbox: tile view
+// Priority lanes of application tiles (js/pages/inbox-page.js). The datatable's
+// search and queue chips stay; its grid body and page size hide (.los-dt--tiles).
+.los-dt--tiles .los-dt__body,
+.los-dt--tiles .los-dt__length { display: none; }
+
+.inbox-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: .75rem;
+
+  @media (max-width: 991.98px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.inbox-lane {
+  --inbox-lane-accent: var(--los-text-muted);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--los-body-bg);
+  border: 1px solid var(--los-surface-border);
+  border-top: 3px solid var(--inbox-lane-accent);
+  border-radius: 8px;
+
+  &--high   { --inbox-lane-accent: var(--los-danger-text); }
+  &--medium { --inbox-lane-accent: var(--los-warning-text); }
+  &--low    { --inbox-lane-accent: var(--los-success-text); }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .7rem .85rem .5rem;
+  }
+
+  &__title { margin: 0; font-size: .9375rem; font-weight: 600; }
+  &__count { font-size: .75rem; color: var(--los-text-muted); white-space: nowrap; }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    max-height: 38rem;
+    padding: 0 .6rem .6rem;
+    overflow-y: auto;
+  }
+
+  &__empty { padding: 1rem .25rem; font-size: .8125rem; color: var(--los-text-muted); text-align: center; }
+}
+
+.inbox-tile {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  padding: .7rem .8rem;
+  background-color: var(--los-surface);
+  border: 1px solid var(--los-surface-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: box-shadow var(--los-transition), border-color var(--los-transition);
+
+  &:hover { border-color: rgba(var(--los-primary-rgb), .45); box-shadow: 0 2px 8px rgba(16, 24, 40, .08); }
+  &.is-alert { border-color: rgba(220, 38, 38, .45); }
+  &.is-selected { box-shadow: 0 0 0 2px var(--los-primary); }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-width: 0;
+  }
+
+  &__id { font-size: .8125rem; font-weight: 600; }
+
+  &__stage {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    min-width: 0;
+    font-size: .75rem;
+    color: var(--los-text-muted);
+
+    .los-flag { width: 24px; height: 24px; }
+  }
+
+  &__name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: .9375rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__amount { font-size: .9375rem; font-weight: 700; white-space: nowrap; }
+  &__product { font-size: .75rem; color: var(--los-text-muted); }
+
+  &__tat { font-size: .75rem; color: var(--los-text-muted); white-space: nowrap; }
+  &__tat.is-beyond { font-weight: 600; color: var(--los-danger-text); }
+
+  &__foot {
+    padding-top: .4rem;
+    margin-top: .15rem;
+    font-size: .72rem;
+    color: var(--los-text-muted);
+    border-top: 1px solid var(--los-surface-border);
+  }
+}

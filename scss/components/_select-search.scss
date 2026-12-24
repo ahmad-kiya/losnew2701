@@ -1,0 +1,180 @@
+// =============================================================================
+// COMPONENT / SEARCHABLE SELECT  (.los-combo) — dropdown with a search box
+//
+//   <div class="los-field">
+//     <label class="los-field__label" for="nat">Nationality</label>
+//     <select class="los-field__control" id="nat" data-los-select-search>
+//       <option value="">Select</option> <option value="IN">Indian</option> …
+//     </select>
+//   </div>
+//
+// js/components/select-search.js keeps the <select> (value, required, change
+// events, data-i18n option text) but hides it, and adds:
+//   button.los-field__control.los-combo__toggle   shows the chosen option
+//   .los-combo__panel > input.los-combo__filter + ul.los-combo__list (listbox)
+// The toggle shares .los-field__control, so hover / focus / disabled / error
+// and theme (skin) styles apply as for any field.
+// Future React: <SearchableSelect label options value onChange required />
+// =============================================================================
+
+.los-combo {
+  // The real <select> stays in the form, invisible (still focusable by script)
+  &__native {
+    position: absolute !important;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-inline-end: 2.2rem;
+    text-align: start;
+    cursor: pointer;
+
+    &:disabled { cursor: not-allowed; }
+  }
+
+  &__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.is-placeholder { color: var(--los-placeholder); }
+  }
+
+  // Chevron drawn inline so it follows the theme colour and survives the error icon
+  &__chevron {
+    position: absolute;
+    inset-inline-end: .55rem;
+    inset-block-start: 50%;
+    font-size: var(--los-icon-sm);
+    color: var(--los-primary);
+    transform: translateY(-50%);
+    transition: transform var(--los-transition);
+    pointer-events: none;
+  }
+
+  &__toggle:disabled &__chevron { color: var(--los-disabled-text); }
+  &__toggle[aria-expanded="true"] &__chevron { transform: translateY(-50%) rotate(180deg); }
+
+  // ---- Panel -------------------------------------------------------------------
+  &__panel {
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline: 0;
+    z-index: 1000;
+    min-width: 14rem;
+    padding: .5rem;
+    background-color: var(--los-surface);
+    border: 1px solid var(--los-surface-border);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .14);
+
+    // Opens upwards when there is no room below (set by JS)
+    &.is-up {
+      inset-block-start: auto;
+      inset-block-end: calc(100% + 4px);
+    }
+  }
+
+  &__filter {
+    display: block;
+    width: 100%;
+    height: 32px;
+    padding: 0 .6rem 0 2rem;
+    font-family: inherit;
+    font-size: .8125rem;
+    color: var(--los-text);
+    background: var(--los-body-bg) url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3e%3ccircle cx='8.8' cy='8.8' r='5.6' stroke='%239DA3AF' stroke-width='1.7'/%3e%3cpath d='M13 13l4 4' stroke='%239DA3AF' stroke-width='1.7' stroke-linecap='round'/%3e%3c/svg%3e") no-repeat left .55rem center / 16px;
+    border: 1px solid var(--los-control-border);
+    border-radius: 4px;
+
+    &::placeholder { color: var(--los-placeholder); opacity: 1; }
+
+    &:focus {
+      outline: none;
+      border-color: var(--los-primary);
+      box-shadow: 0 0 0 .15rem rgba(var(--los-primary-rgb), .15);
+    }
+
+    &::-webkit-search-cancel-button { cursor: pointer; }
+  }
+
+  &__list {
+    max-height: 15rem;
+    margin: .4rem 0 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    overscroll-behavior: contain;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .45rem .6rem;
+    font-size: .8125rem;
+    color: var(--los-text);
+    border-radius: 4px;
+    cursor: pointer;
+
+    mark {
+      padding: 0;
+      font-weight: 700;
+      color: inherit;
+      background: none;
+    }
+
+    // Keyboard / hover highlight
+    &.is-active { color: var(--los-primary); background-color: var(--los-primary-soft); }
+
+    &[aria-selected="true"] {
+      font-weight: 600;
+      color: var(--los-primary);
+
+      &::after {
+        flex-shrink: 0;
+        width: 14px;
+        height: 14px;
+        content: "";
+        background-color: currentColor;
+        mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3e%3cpath d='M4.5 10.5l3.5 3.5 7.5-8' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e") no-repeat center / contain;
+      }
+    }
+  }
+
+  &__empty {
+    margin: .4rem 0 0;
+    padding: .6rem;
+    font-size: .8125rem;
+    color: var(--los-text-muted);
+    text-align: center;
+  }
+}
+
+// Error: "!" icon sits left of the chevron (same spot as on a native select)
+.los-field--error .los-combo__toggle {
+  padding-inline-end: 3.6rem;
+  background-position: right 2.1rem center;
+}
+
+[dir="rtl"] {
+  .los-field--error .los-combo__toggle { background-position: left 2.1rem center; }
+  .los-combo__filter { background-position: right .55rem center; padding: 0 2rem 0 .6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .los-combo__chevron { transition: none; }
+}

@@ -1,0 +1,43 @@
+// =============================================================================
+// ABSTRACTS / VARIABLES
+// Design tokens (compile-time). Runtime theming is done through CSS custom
+// properties in base/_theme.scss so light/dark can switch without a rebuild.
+// =============================================================================
+
+// Brand palette ------------------------------------------------------------
+$los-primary:        #0063BA;
+$los-primary-dark:   #004F95;
+$los-primary-light:  #BADDF9;
+$los-primary-soft:   #EAF3FB;
+$los-danger:         #DC2626;
+$los-success:        #16A34A;
+
+// Neutrals -----------------------------------------------------------------
+$los-gray-900: #1F2937;
+$los-gray-700: #4E545F;
+$los-gray-500: #6A7181;
+$los-gray-300: #D6DCE4;
+$los-gray-100: #EEF2F6;
+
+// Layout dimensions --------------------------------------------------------
+$los-header-height:           50px;
+$los-sidebar-width-collapsed: 48px;
+$los-sidebar-width-expanded:  216px;
+$los-sidebar-flyout-width:    200px; // rail-mode hover flyout panel
+$los-footer-height:           42px;
+
+// Motion -------------------------------------------------------------------
+$los-transition-speed: .25s;
+$los-transition-ease:  cubic-bezier(.4, 0, .2, 1);
+
+// Typography ---------------------------------------------------------------
+$los-font-family:    "Poppins", "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$los-font-size-base: .875rem; // 14px
+
+// Breakpoint at which the sidebar turns into an off-canvas drawer.
+// Must match the Bootstrap class used in markup (.offcanvas-lg => 992px).
+$los-sidebar-breakpoint: 992px;
+
+// Z-index scale (kept below Bootstrap's offcanvas 1045 / modal 1055)
+$los-z-sidebar: 1020;
+$los-z-header:  1030;

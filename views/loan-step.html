@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-bs-theme="light" class="is-preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="lns.pageTitle">Step-Up &amp; Step-Down · Loan Origination System</title>
+
+  <!-- Fonts: Inter (Latin) + Noto Sans Arabic (AR locale) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+  <!-- Bootstrap (LTR by default; app.js swaps to bootstrap.rtl.min.css for Arabic) -->
+  <link id="bootstrapCss" rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-ltr="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        data-href-rtl="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css">
+
+  <!-- Pre-paint: theme / language / sidebar / user preferences before first render (js/prefs-boot.js) -->
+  <!-- Icons: Material Symbols Rounded font + LOS.icon() (js/icons.js) -->
+  <script src="../js/icons.js"></script>
+  <script src="../js/prefs-boot.js"></script>
+
+  <!-- App styles (compiled from /scss) -->
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<!-- data-app-context: app-data.js puts the open application (?app= or the last opened) in the summary bar -->
+<body data-app-context>
+
+  <!-- Shared shell (rendered by js/shell.js): AppHeader + AppSidebar -->
+  <div id="losHeader"></div>
+  <div id="losSidebar"></div>
+
+  <div class="app-main" id="appMain">
+    <main class="app-content" id="appContent">
+
+      <!-- Page name (the <h1> below, moved here) + Quick launch (js/components/greeting.js) -->
+      <section class="dash-greeting" data-los-greeting></section>
+
+      <!-- COMPONENT: Application summary + stage progress (rendered from LOS_APPLICATION, js/components/application.js) -->
+      <section class="los-app-summary los-app-summary--compact" data-los-app-summary data-los-progress="percent" data-los-stage-detail></section>
+
+      <!-- COMPONENT: Application section menu (rendered from LOS_APP_NAV, js/components/application.js) -->
+      <nav class="los-app-nav" data-los-app-nav data-active="loan.stepUpDown"
+           data-i18n-attr="aria-label:app.sections" aria-label="Application sections"></nav>
+
+      <!-- =============================================================== -->
+      <!-- Loan Details › Step-Up & Step-Down — instalments in bands (SF-96, OQ-106) -->
+      <!-- Shared plan shell: js/components/loan-plan.js -->
+      <!-- =============================================================== -->
+      <section class="los-card">
+
+        <!-- COMPONENT: PageHeader (card variant) -->
+        <div class="page-header page-header--card page-header--crumb">
+          <div>
+            <!-- Back chevron ahead of the breadcrumb -->
+            <div class="page-header__crumbs">
+              <a href="loan-details.html" class="page-header__back" id="lnpBack" data-bs-toggle="tooltip"
+                 data-i18n-attr="data-bs-title:pd.back;aria-label:pd.back" data-bs-title="Back" aria-label="Back">
+                <span class="los-icon los-icon--directional" data-icon="arrow_back" aria-hidden="true"></span>
+              </a>
+              <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                  <li class="breadcrumb-item"><a href="dashboard.html" data-i18n="header.home">Home</a></li>
+                  <li class="breadcrumb-item" data-i18n="app.nav.loanDetails">Loan Details</li>
+                  <li class="breadcrumb-item active" aria-current="page" data-i18n="app.nav.stepUpDown">Step-Up &amp; Step-Down</li>
+                </ol>
+              </nav>
+            </div>
+            <!-- Page name: shown in the title row at the top (js/components/greeting.js) -->
+            <h1 class="visually-hidden" data-i18n="app.nav.stepUpDown">Step-Up &amp; Step-Down</h1>
+          </div>
+          <div class="page-header__actions">
+            <button type="submit" form="lnpForm" class="los-btn los-btn--primary los-btn--sm los-btn--icon" id="lnpSaveTop" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:pd.save;aria-label:pd.save" data-bs-title="Save" aria-label="Save">
+              <span class="los-icon los-btn__icon" data-icon="save" aria-hidden="true"></span>
+            </button>
+            <!-- COMPONENT: page-level Collapse / Expand All (form-sections.js) -->
+            <button type="button" class="los-panels-toggle" data-los-panels-toggle form="lnpForm" aria-expanded="true">
+              <span data-i18n="fm.collapseAll">Collapse All</span>
+              <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="page-header__help" data-bs-toggle="tooltip"
+                    data-i18n-attr="data-bs-title:lns.help;aria-label:pm.help" data-bs-title="Help" aria-label="Help">
+              <span class="los-icon" data-icon="help" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <!-- /COMPONENT: PageHeader -->
+
+        <!-- Not found / another Repayment Type (page script) -->
+        <div id="lnpAlerts"></div>
+
+        <form id="lnpForm" novalidate>
+
+          <section class="los-panel los-panel--tinted mb-2 lnp-plan-only" aria-labelledby="lnpResTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="lnpResTitle" data-i18n="ln.sec.result">Calculation Result</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#lnpResBody" aria-expanded="true" aria-controls="lnpResBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="lnpResBody">
+              <div class="los-panel__body pt-2">
+                <div class="los-btn-group los-btn-group--end">
+                  <button type="button" class="los-btn los-btn--primary los-btn--sm" id="lnpScheduleBtn" data-i18n="ln.schedule">Repayment Schedule</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="los-panel los-panel--tinted mb-2" aria-labelledby="lnpTermsTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="lnpTermsTitle" data-i18n="lnp.sec.terms">Loan Terms</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#lnpTermsBody" aria-expanded="true" aria-controls="lnpTermsBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="lnpTermsBody">
+              <div class="los-panel__body pt-2">
+                <p class="small text-body-secondary mb-2" data-i18n="lnp.termsNote">From Loan Parameters. Change the amount, tenure, rate, frequency or dates there.</p>
+                <!-- Terms of the Loan Details record (page script) -->
+                <dl class="app-facts mb-2" id="lnpTerms"></dl>
+                <a class="los-btn los-btn--secondary los-btn--sm" id="lnpEditTerms" href="loan-details.html" data-i18n="lnp.editTerms">Edit on Loan Parameters</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="los-panel los-panel--tinted mb-2 lnp-plan-only" aria-labelledby="lnpPlanTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="lnpPlanTitle" data-i18n="lns.sec.plan">Step Plan</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#lnpPlanBody" aria-expanded="true" aria-controls="lnpPlanBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="lnpPlanBody">
+              <div class="los-panel__body pt-2">
+                <p class="small text-body-secondary mb-1" id="lnpNote" data-i18n="lns.note">Each band is a number of instalments and a % change from the band before (up or down). The first band's instalment is worked out so the loan is fully repaid at the effective rate.</p>
+                <p class="small text-body-secondary mb-2" id="lnpPlanNote"></p>
+                <!-- Plan errors and warnings (page script) -->
+                <div id="lnpPlanAlerts" aria-live="polite"></div>
+                <!-- COMPONENT: datatable with in-cell editing (js/components/datatable.js) -->
+                <div id="lnpGrid"></div>
+                <div class="los-btn-group mt-2">
+                  <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="lnpAddRow" data-i18n="lnp.addRow">Add Row</button>
+                  <button type="button" class="los-btn los-btn--tertiary los-btn--sm" id="lnpReset" data-i18n="lnp.reset">Reset Plan</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="los-panel los-panel--tinted mb-2 lnp-plan-only" aria-labelledby="lnpChartPanelTitle">
+            <header class="los-panel__head">
+              <h2 class="los-panel__title" id="lnpChartPanelTitle" data-i18n="lnp.sec.chart">Instalment per Period</h2>
+              <button type="button" class="los-panel__toggle" data-bs-toggle="collapse" data-bs-target="#lnpChartPanelBody" aria-expanded="true" aria-controls="lnpChartPanelBody">
+                <span data-i18n="pd.hide">Hide</span>
+                <span class="los-icon los-panel__chevron" data-icon="expand_more" aria-hidden="true"></span>
+              </button>
+            </header>
+            <div class="collapse show" id="lnpChartPanelBody">
+              <div class="los-panel__body pt-2">
+                <!-- COMPONENT: chart card (js/components/charts.js) -->
+                <article class="los-chart-card">
+                  <div class="los-chart-card__canvas"><canvas id="lnpChart" role="img" data-i18n-attr="aria-label:lnp.chartAria" aria-label="Bar chart of the principal and interest in each instalment"></canvas></div>
+                  <div class="los-chart-legend" data-legend-for="lnpChart"></div>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- Actions (bottom) -->
+          <div class="los-card__footer mt-3">
+            <div class="los-btn-group los-btn-group--end gap-3">
+              <!-- Previous · Next · Mark Completed are added before Save (js/components/section-flow.js) -->
+              <button type="submit" class="los-btn los-btn--primary" id="lnpSave" data-i18n="pd.save">Save</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- AppFooter (rendered by js/shell.js) -->
+    <div id="losFooter"></div>
+  </div>
+
+  <!-- COMPONENT: Modal — Repayment Schedule -->
+  <div class="modal fade" id="lnpScheduleModal" tabindex="-1" aria-labelledby="lnpScheduleTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="lnpScheduleTitle" data-i18n="ln.schedule">Repayment Schedule</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-i18n-attr="aria-label:lookup.close" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Loan figures and the schedule (page script) -->
+          <dl class="app-facts mb-3" id="lnpSchedFacts"></dl>
+          <div id="lnpSchedGrid"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="los-btn los-btn--secondary" data-bs-dismiss="modal" data-i18n="doc.close">Close</button>
+          <button type="button" class="los-btn los-btn--primary" id="lnpSchedPrint" data-i18n="ln.print">Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- COMPONENT: Floating application actions (rendered from LOS_APP_ACTIONS, js/components/application.js) -->
+  <div class="los-fab dropup" data-los-app-actions></div>
+
+  <!-- App shell (vanilla, renders before vendor scripts download) -->
+  <script src="../js/region.js"></script>
+  <script src="../js/locales.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/shell.js"></script>
+
+  <!-- Vendor -->
+  <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- App -->
+  <script src="../js/app.js"></script>
+  <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/greeting.js"></script>
+  <!-- Lead / application data; employment & income (income-data.js) before app-data.js -->
+  <script src="../js/pages/lead-data.js"></script>
+  <script src="../js/pages/income-data.js"></script>
+  <script src="../js/pages/debt-data.js"></script>
+  <script src="../js/pages/id-data.js"></script>
+  <script src="../js/pages/address-data.js"></script>
+  <!-- Repayment, Additional Info, References: masters, rules, store (before app-data.js) -->
+  <script src="../js/pages/extra-data.js"></script>
+  <script src="../js/pages/section-progress.js"></script>
+  <!-- Loan Details: calculation engine + record -->
+  <script src="../js/components/loan-calc.js"></script>
+  <script src="../js/pages/loan-data.js"></script>
+  <script src="../js/pages/charges-data.js"></script>
+  <script src="../js/pages/asset-data.js"></script>
+  <script src="../js/pages/insurance-data.js"></script>
+  <!-- Policy Review: bureau, affordability, scores, policy rules (before app-data.js) -->
+  <script src="../js/pages/bureau-data.js"></script>
+  <script src="../js/pages/afford-data.js"></script>
+  <script src="../js/pages/score-data.js"></script>
+  <script src="../js/pages/policy-data.js"></script>
+  <script src="../js/pages/offer-data.js"></script>
+  <script src="../js/pages/app-data.js"></script>
+  <script src="../js/components/ui.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.3.2/dist/ag-grid-community.min.js"></script>
+  <script src="../js/components/table-store.js"></script>
+  <script src="../js/components/datatable.js"></script>
+  <script src="../js/components/form-sections.js"></script>
+  <script src="../js/components/fin-grid.js"></script>
+  <script src="../js/components/record-editor.js"></script>
+  <script src="../js/components/application.js"></script>
+  <script src="../js/components/section-flow.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+  <script src="../js/components/charts.js"></script>
+  <script src="../js/components/loan-plan.js"></script>
+
+  <!-- Page -->
+  <script src="../js/pages/loan-step-page.js"></script>
+</body>
+</html>

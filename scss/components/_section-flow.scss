@@ -1,0 +1,53 @@
+// =============================================================================
+// COMPONENT / SECTION FLOW  (.los-flow) — Previous / Next / Mark Completed on
+// application sections, and the completed tick in the section menu.
+// Behaviour: js/components/section-flow.js, js/components/application.js.
+// =============================================================================
+
+.los-flow {
+  // Top icon buttons sit in the page-header actions, before Save
+  &--top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  // Mark Completed once done: success colours
+  &__complete {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+
+    &.is-complete {
+      color: var(--los-success-text);
+      border-color: var(--los-success-text);
+    }
+  }
+}
+
+// Footer: Previous / Next (or a lone Cancel) at the start, the other actions at the end
+.los-card__footer .los-flow__nav-end,
+.los-card__footer .los-card__footer-start {
+  margin-inline-end: auto;
+}
+
+// Completed tick after a section name in the application section menu: a
+// filled green badge on a surface disc (stays visible on the blue pinned menu)
+.los-app-nav__done {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--los-success-text);
+  vertical-align: -.2em;
+  background-color: var(--los-surface);
+  border-radius: 50%;
+
+  // Top-level links space it with their gap; submenu items need a margin
+  .dropdown-item & { margin-inline-start: .3rem; }
+}
+
+// Required section in a section submenu (e.g. Income, Employment): * as on form labels
+.los-app-nav__req {
+  margin-inline-start: 2px;
+  font-weight: 600;
+  color: var(--los-danger-text);
+}

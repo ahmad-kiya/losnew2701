@@ -1,0 +1,36 @@
+// =============================================================================
+// COMPONENT / FINANCIAL LINES GRID  (.fin-grid) — income / deduction records
+// Editor row (Type · Amount · % · Considered · Reset / Update / Add) above a
+// compact datatable with Edit / View / Delete per row. Behaviour:
+// js/components/fin-grid.js (Employment Details, Income Details).
+// =============================================================================
+
+.fin-grid {
+  // Buttons line up with the controls on wide screens, full row below that
+  &__actions {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding-bottom: 1rem;
+
+    .los-btn-group { flex-wrap: wrap; }
+  }
+
+  &__editing {
+    color: var(--los-primary);
+    font-weight: 600;
+  }
+
+  // Row actions: icon buttons side by side, no wrap
+  &__btns {
+    display: inline-flex;
+    gap: .25rem;
+    white-space: nowrap;
+  }
+
+  &__row-actions { width: 1%; }
+}
+
+@media (min-width: 1200px) {
+  .fin-grid__actions { padding-bottom: 1.6rem; }
+}
