@@ -185,6 +185,9 @@ $los-verified-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000
       background-size: 20px, 18px;
     }
 
+    // Country code before a phone number: the icon on the number is enough
+    .los-field__group > select.los-field__control:not(:last-child) { padding-inline-end: 2.2rem; background-size: 0, 18px; }
+
     textarea.los-field__control { background-position: right .55rem top .6rem; }
   }
 
@@ -383,6 +386,8 @@ $los-verified-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000
 
   &--error .los-field__control { background-position: left .55rem center; }
   &--error select.los-field__control { background-position: left 2.1rem center, left .55rem center; }
+  // These inputs stay left-to-right in RTL: the icon goes to the right, after the value
+  &--error input:is([type="tel"], [type="email"], [type="number"]).los-field__control { background-position: right .55rem center; }
   &--error textarea.los-field__control { background-position: left .55rem top .6rem; }
 }
 

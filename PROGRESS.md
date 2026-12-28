@@ -2765,6 +2765,12 @@ Every UI icon now comes from one font, Material Symbols Rounded, through one com
 - **Files:** `views/lead-conversion.html`, `js/pages/lead-conversion-page.js`, `js/locales.js` (`lcv.found` removed), `tests/scenarios/lead-conversion.mjs`.
 - **Tests:** unit suite passes. `lead-conversion`, `lead-reinit-custtype-group`, `dedupe-blacklisted`, `dedupe-compact`: 9 combinations, 0 failures. `verdict-user-menu`: only the known user-menu position failure. Lead Conversion on 16 device sizes: 0 failures. Not checked: Safari.
 
+## 197. Lead Conversion: Dedupe Check only after verification (SF-141, 2026-12-28)
+
+- **What:** Dedupe Check runs only when the mobile and the ID number are both verified. The button is always enabled: when something is missing, a toast and the fields say "Verify the mobile number to proceed", "Verify the ID number to proceed" or both. ID Type and ID Number are therefore required on Lead Conversion (OQ-138 closed). Save still works without an ID. Also fixed: on a phone field in error, the error icon no longer covers the country code, and in Arabic it no longer covers the digits (phone, email and number fields on every page).
+- **Files:** `scss/components/_fields.scss`, `css/styles.css`, `views/lead-conversion.html`, `js/pages/lead-conversion-page.js`, `js/pages/lead-data.js` (`readyToCheck`), `js/locales.js` (`lcv.verifyMobile`, `lcv.verifyId`, `lcv.verifyBoth`; `lcv.verifyFirst` removed), `tests/lead-convert-rules.test.js`, `tests/scenarios/lead-conversion.mjs`.
+- **Tests:** unit suite passes. `lead-conversion` (216 checks), `lead-reinit-custtype-group`, `dedupe-blacklisted`, `dedupe-compact`: 9 combinations, 0 failures. Lead Conversion on 16 device sizes and `sweep.mjs --quick`: 0 failures. Not checked: Safari.
+
 ## Open items
 
 Moved to [`docs/gaps.md`](docs/gaps.md) §7 (2026-11-27): features SF-01…03, questions OQ-01…24, and other actions. Completed items that were struck through here (Inbox / Customer 360 screens, Group Exposure, Link Analysis, later stage screens, Basic Details demo data, light / dark / RTL check) are recorded in sections 22–26 and were not carried over.

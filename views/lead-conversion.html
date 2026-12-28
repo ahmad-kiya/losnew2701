@@ -182,15 +182,15 @@
                   </div>
                   <div class="col-sm-6 col-xl-3">
                     <div class="los-field">
-                      <label class="los-field__label" for="cvIdType"><span data-i18n="lead.idType">ID Type</span></label>
-                      <select class="los-field__control" id="cvIdType" name="idType"><option value="" data-i18n="pd.select">Select</option><option value="PAN" data-i18n="lead.idType.PAN">PAN (Permanent Account Number)</option><option value="AADHAAR" data-i18n="lead.idType.AADHAAR">Aadhaar</option><option value="PASSPORT" data-i18n="lead.idType.PASSPORT">Passport</option><option value="DL" data-i18n="lead.idType.DL">Driving Licence</option><option value="VOTER" data-i18n="lead.idType.VOTER">Voter ID (EPIC)</option><option value="CIN" data-i18n="lead.idType.CIN">Corporate Identification Number (CIN)</option><option value="GSTIN" data-i18n="lead.idType.GSTIN">GSTIN (GST Number)</option></select>
+                      <label class="los-field__label" for="cvIdType"><span data-i18n="lead.idType">ID Type</span><span class="los-field__req">*</span></label>
+                      <select class="los-field__control" id="cvIdType" name="idType" required><option value="" data-i18n="pd.select">Select</option><option value="PAN" data-i18n="lead.idType.PAN">PAN (Permanent Account Number)</option><option value="AADHAAR" data-i18n="lead.idType.AADHAAR">Aadhaar</option><option value="PASSPORT" data-i18n="lead.idType.PASSPORT">Passport</option><option value="DL" data-i18n="lead.idType.DL">Driving Licence</option><option value="VOTER" data-i18n="lead.idType.VOTER">Voter ID (EPIC)</option><option value="CIN" data-i18n="lead.idType.CIN">Corporate Identification Number (CIN)</option><option value="GSTIN" data-i18n="lead.idType.GSTIN">GSTIN (GST Number)</option></select>
                       <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span></div>
                     </div>
                   </div>
                   <div class="col-sm-6 col-xl-3">
                     <div class="los-field">
-                      <label class="los-field__label" for="cvIdNumber"><span data-i18n="lead.idNumber">ID Number</span></label>
-                      <input class="los-field__control" id="cvIdNumber" name="idNumber" autocomplete="off" data-los-ph="lead.idNumber" placeholder="Enter ID Number" maxlength="30">
+                      <label class="los-field__label" for="cvIdNumber"><span data-i18n="lead.idNumber">ID Number</span><span class="los-field__req">*</span></label>
+                      <input class="los-field__control" id="cvIdNumber" name="idNumber" required autocomplete="off" data-los-ph="lead.idNumber" placeholder="Enter ID Number" maxlength="30">
                       <div class="los-field__meta"><span class="los-field__error" data-i18n="wiz.required">This field is required</span><span data-cv-verify="id" class="los-verify"></span></div>
                     </div>
                   </div>
@@ -274,7 +274,7 @@
               <h2 class="los-panel__title" id="cvSearchTitle" data-i18n="lcv.sec.search">Customer Search Results</h2>
             </header>
             <div class="los-panel__body">
-              <p class="small text-body-secondary mb-0" id="cvSearchHint" data-i18n="lcv.searchHint">Choose Dedupe Check to look for this customer in LOS, LMS and core banking.</p>
+              <p class="small text-body-secondary mb-0" id="cvSearchHint" data-i18n="lcv.searchHint">Once the mobile number and ID number are verified, Dedupe Check looks for this customer in LOS, LMS and core banking.</p>
               <div id="cvRecords" hidden>
                 <div id="cvTable"></div>
                 <div class="los-btn-group los-btn-group--end mt-3">
@@ -289,7 +289,7 @@
               <a href="lead-list.html" class="los-btn los-btn--secondary" data-cv-back id="cvBack" data-i18n="pd.back">Back</a>
               <button type="button" class="los-btn los-btn--secondary" id="cvSave" data-i18n="pd.save">Save</button>
               <button type="button" class="los-btn los-btn--secondary" id="cvDedupe" data-i18n="lcv.dedupeCheck">Dedupe Check</button>
-              <!-- Enabled by the page script: numbers verified and Dedupe Check done -->
+              <!-- Dedupe Check is always enabled: it asks for what is still to be verified. Submit: enabled by the page script once the check is done -->
               <button type="submit" class="los-btn los-btn--primary" id="cvSubmit" aria-describedby="cvSubmitHint" disabled data-i18n="pd.submit">Submit</button>
             </div>
             <p class="los-field__status--warning small text-end mt-2 mb-0" id="cvSubmitHint" data-i18n="lcv.submitHint">Submit is enabled after verification and Dedupe Check are complete.</p>

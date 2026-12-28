@@ -34,22 +34,22 @@ Sales → Lead → **Lead Creation**. **Basic Details** holds the customer categ
 
 **Lead to application.**
 
-1. Enter First Name `Richard`, Last Name `Miles` and Contact No `3432435345`, then choose **Proceed to Conversion**.
-2. Lead Conversion opens with **Submit** disabled. Choose **Dedupe Check**: a banner says **Existing records found**, and the list below shows CIF 00125 in LOS, LMS and core banking. **View Details** shows each record; on the LMS one, **View Exposure** lists the loans. **Populate Selected** fills the customer details, with the Aadhaar number masked.
-3. Under Mobile Number choose the verify link. In the popup type a wrong code once to show the message, then `123456` (demo code; no message is sent). The field locks with a green tick and **Verified**. Do the same for the Aadhaar.
-4. Submit is now enabled. Fill Product Category (Personal Finance), Product, Required Amount, Required Tenure and Branch. With Business Finance, Submit stops at a hard alert, because Richard already has an application there.
+1. Enter First Name `Richard`, Last Name `Miles` and Contact No `3432435345`; under More Details choose ID Type Aadhaar and enter `444433332222`. Then choose **Proceed to Conversion**.
+2. Lead Conversion opens with **Submit** disabled. **Dedupe Check** at this point shows what is still to be verified. Under Mobile Number choose the verify link. In the popup type a wrong code once to show the message, then `123456` (demo code; no message is sent). The field locks with a green tick and **Verified**. Do the same for the Aadhaar.
+3. Choose **Dedupe Check**: a banner says **Existing records found**, and the list below shows CIF 00125 in LOS, LMS and core banking. **View Details** shows each record; on the LMS one, **View Exposure** lists the loans. **Populate Selected** fills the customer details. Submit is now enabled.
+4. Fill Product Category (Personal Finance), Product, Required Amount, Required Tenure and Branch. With Business Finance, Submit stops at a hard alert, because Richard already has an application there.
 5. **Submit** → **Yes** creates the application and opens the **Inbox** with its row highlighted, allocated to whoever converted it.
 
 Click the row (or its Application No.): it opens the new application's **Basic Details**, which has the same greeting row and Quick launch as the Dashboard (every inside page has them; the AI Insights is a card on the Dashboard only). Beside the help (?) icon of each application screen, a small bar shows how much of the application is marked completed; **Mark Completed** at the bottom moves it. Each completed section gets a small green tick badge in the section menu (open **11238**: Basic Details, Asset Details and Documentation are already ticked). In the **Customer** dropdown, **Income** and **Employment** carry a red * (required sections).
 
 **Inbox tabs, Flag and Priority.** Above the table card, four summary cards show Loan Originated Value, Value of Loan Denied, Percentage Denied and Average Loan Value, each with its change vs. yesterday. The Inbox opens on **All**, in Grid View. The other tabs are **My Queue** (the applications allocated to Sara), **Return** (sent back from a later stage, e.g. 11249, 11238, 11219), **Within TAT** and **Beyond TAT**. The **Priority** column shows High / Medium / Low; sort it from its ⋮ menu. Click the **flag** in the first column to mark an application for follow-up: the row does not open, and the flag is still there after a reload. The **Role** column shows who works each step (e.g. the Verification **Checker**, TL / Manager, on 11257). The grid is read-only: a click opens the application. Sara is never offered as the Checker of her own hand-over. Switch to **Tile View** (top left of the card) to see the same applications as cards in High / Medium / Low priority lanes, with the amount and the time left (or how far beyond TAT); the tabs and search still apply, and **Grid View** switches back.
 
-| Enter on Lead Creation (names as you like), then Proceed to Conversion | What Dedupe Check on Lead Conversion shows |
+| Enter on Lead Creation (names as you like), then Proceed to Conversion and verify both numbers | What Dedupe Check on Lead Conversion shows |
 |---|---|
-| Contact No `9877458128` | Active lead 246 exists: red hard alert; Submit is stopped |
+| Contact No `9877458128`, any 12-digit Aadhaar | Active lead 246 exists: red hard alert; Submit is stopped |
 | ID Type PAN, `WAPPK9216R` | Previously rejected lead 134: a warning; **Populate Selected** fills the details |
 | ID Type PAN, `DEKPP1078G` | Existing LMS customer CIF 31824: **View Details** → **View Exposure** lists 3 facilities |
-| Contact No `2424376078` | Blacklisted customer: hard alert. The row is tinted red and cannot be selected |
+| Contact No `2424376078`, any 12-digit Aadhaar | Blacklisted customer: hard alert. The row is tinted red and cannot be selected |
 
 
 **Working with the tables (every list).** On the **Lead List**: the **⋮** on any column header sorts, pins, hides, autosizes or filters it (**Filter…**); **Reset columns** undoes it. Drag a header to move a column; drag the handle in the first column to move a row (only while the list is not sorted or filtered). Tick several rows with the checkboxes. Lists whose rows open a record (Lead List, Inbox, Personal Details) are read-only: change a lead on Lead Creation. On form tables (Income, Debt, ID lines) double-click a cell to edit it; totals update at once.

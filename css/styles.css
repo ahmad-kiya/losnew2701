@@ -2377,6 +2377,10 @@ html.los-spotlight-open {
   background-position: right 2.1rem center, right 0.55rem center;
   background-size: 20px, 18px;
 }
+.los-field--error .los-field__group > select.los-field__control:not(:last-child) {
+  padding-inline-end: 2.2rem;
+  background-size: 0, 18px;
+}
 .los-field--error textarea.los-field__control {
   background-position: right 0.55rem top 0.6rem;
 }
@@ -2598,6 +2602,9 @@ html.los-spotlight-open {
 }
 [dir=rtl] .los-field--error select.los-field__control {
   background-position: left 2.1rem center, left 0.55rem center;
+}
+[dir=rtl] .los-field--error input:is([type=tel], [type=email], [type=number]).los-field__control {
+  background-position: right 0.55rem center;
 }
 [dir=rtl] .los-field--error textarea.los-field__control {
   background-position: left 0.55rem top 0.6rem;

@@ -8,14 +8,24 @@ const base = { mobileCc: "+91", mobile: "3432435345", email: "richard@example.co
 const verify = (l, what) => ({ ...l, verified: LD.verifyStamp(l, what) });
 const checked = (l) => ({ ...l, dedupe: LD.dedupeStamp(l) });
 
-test("needs a verified mobile and the Dedupe Check", () => {
+const withId = { ...base, idType: "AADHAAR", idNumber: "444433332222" };
+test("Dedupe Check needs both the mobile and the ID verified", () => {
+  assert.equal(LD.readyToCheck(withId), false);
+  assert.equal(LD.readyToCheck(verify(withId, "mobile")), false);
+  assert.equal(LD.readyToCheck(verify(withId, "id")), false);
+  assert.equal(LD.readyToCheck(verify(verify(withId, "mobile"), "id")), true);
+  assert.equal(LD.readyToCheck(verify(base, "mobile")), false, "no ID entered");
+});
+
+test("Submit needs both verified and the Dedupe Check", () => {
   assert.equal(LD.readyToConvert(base), false);
   assert.equal(LD.readyToConvert(verify(base, "mobile")), false);
   assert.equal(LD.readyToConvert(checked(base)), false);
-  assert.equal(LD.readyToConvert(checked(verify(base, "mobile"))), true);
+  assert.equal(LD.readyToConvert(checked(verify(base, "mobile"))), false);
+  assert.equal(LD.readyToConvert(verify(verify(withId, "mobile"), "id")), false);
 });
 
-test("an entered ID must be verified too", () => {
+test("ID entered but not verified: not ready", () => {
   const l = verify({ ...base, idType: "AADHAAR", idNumber: "444433332222" }, "mobile");
   assert.equal(LD.readyToConvert(checked(l)), false);
   assert.equal(LD.readyToConvert(checked(verify(l, "id"))), true);

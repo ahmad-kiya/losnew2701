@@ -5,11 +5,12 @@
  *
  * Verification (SF-139): Mobile Number and ID Number are confirmed by OTP
  * (js/components/otp-verify.js). A verified field is locked and the result is
- * stored on the lead at once (lead.verified). Submit needs a verified mobile and,
- * when an ID is entered, a verified ID.
+ * stored on the lead at once (lead.verified). Dedupe Check and Submit need
+ * both verified.
  * Dedupe Check (SF-141): searches LOS, LMS and core banking and is stored on the lead
  * (lead.dedupe). Changing mobile, email or ID makes it due again. Submit stays disabled
- * until the numbers are verified and the check is done (LOS_LEAD.readyToConvert).
+ * until the check is done. The check needs a verified mobile and ID number; its
+ * button is always enabled and shows what is missing (LOS_LEAD.readyToCheck / readyToConvert).
  * Populate Selected fills the customer from a record, never over a verified field.
  * A blacklisted customer, another open lead or an application for the same product
  * category stops Submit.
@@ -133,7 +134,13 @@
 
   function dedupeCheck() {
     var $scope = $form.find("[name=mobile], [name=email], [name=idType], [name=idNumber]").closest(".los-field").parent();
-    if (!F.validate($scope)) { invalid(); return; }
+    if (!F.validate($scope, checkVerified)) {
+      // Name what is missing; the fields show it too
+      var done = LD.verification(current());
+      var key = done.mobile ? (done.id ? "pd.fixErrors" : "lcv.verifyId") : done.id ? "lcv.verifyMobile" : "lcv.verifyBoth";
+      LOS.toast({ type: "error", title: t("lcv.dedupeCheck"), message: t(key) });
+      return;
+    }
     runCheck();
     document.getElementById("cvVerdict").scrollIntoView({ block: "center", behavior: "smooth" });
   }
@@ -325,11 +332,11 @@
     LOS.toast({ type: "success", title: t("pd.save"), message: tf("lbi.saved", { id: lead.id }) });
   }
 
-  // Submit rule: mobile verified; ID verified when one is entered
+  // Dedupe Check and Submit: mobile and ID verified (an empty one is reported as required)
   function checkVerified() {
     var c = current(), done = LD.verification(c), ok = true;
-    if (c.mobile && !done.mobile && !F.$n("mobile").closest(".los-field").hasClass("los-field--error")) { F.setError(F.$n("mobile"), t("lcv.verifyFirst")); ok = false; }
-    if (c.idNumber && !done.id && !F.$n("idNumber").closest(".los-field").hasClass("los-field--error")) { F.setError(F.$n("idNumber"), t("lcv.verifyFirst")); ok = false; }
+    if (c.mobile && !done.mobile && !F.$n("mobile").closest(".los-field").hasClass("los-field--error")) { F.setError(F.$n("mobile"), t("lcv.verifyMobile")); ok = false; }
+    if (c.idNumber && !done.id && !F.$n("idNumber").closest(".los-field").hasClass("los-field--error")) { F.setError(F.$n("idNumber"), t("lcv.verifyId")); ok = false; }
     return ok;
   }
 

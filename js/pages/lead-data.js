@@ -21,6 +21,7 @@
  *   LOS_LEAD.hardAlert(rows, product) → i18n key of the rule that blocks conversion, or ""
  *   LOS_LEAD.verification(lead) → { mobile, id }: true when the current value was
  *                                 confirmed by OTP (SF-139); a changed value is not
+ *   LOS_LEAD.readyToCheck(lead) → mobile and ID verified: Dedupe Check allowed
  *   LOS_LEAD.readyToConvert(lead) → numbers verified and Dedupe Check done (dedupeStamp / dedupeDone)
  *   LOS_LEAD.verifyStamp(lead, "mobile" | "id") → lead.verified with that value added
  *   LOS_LEAD.exposure(row) → facilities for the Exposure popup
@@ -596,10 +597,11 @@
   }
   function dedupeDone(l) { return !!l && !!l.dedupe && l.dedupe.key === dedupeKey(l); }
   function dedupeStamp(l) { return { key: dedupeKey(l), at: new Date().toISOString(), by: currentUser() }; }
-  /** Submit rule: mobile verified, ID verified when one is entered, Dedupe Check done */
+  /** Dedupe Check rule: mobile and ID number both verified */
+  function readyToCheck(l) { var v = verification(l); return v.mobile && v.id; }
+  /** Submit rule: both verified and Dedupe Check done */
   function readyToConvert(l) {
-    var v = verification(l);
-    return v.mobile && (v.id || !(l && l.idNumber)) && dedupeDone(l);
+    return readyToCheck(l) && dedupeDone(l);
   }
   function verifyStamp(l, what) {
     var out = Object.assign({}, l.verified);
@@ -644,7 +646,7 @@
     PHONE_CODES: PHONE_CODES, TITLES: TITLES, GENDERS: GENDERS,
     product: product, subProduct: subProduct, scheme: scheme, branchName: branchName, leadName: leadName, leadTin: leadTin,
     today: today, store: store, dedupe: dedupe, customerSearch: customerSearch, hardAlert: hardAlert,
-    verification: verification, verifyStamp: verifyStamp, dedupeDone: dedupeDone, dedupeStamp: dedupeStamp, readyToConvert: readyToConvert, exposure: exposure, currentUser: currentUser,
+    verification: verification, verifyStamp: verifyStamp, dedupeDone: dedupeDone, dedupeStamp: dedupeStamp, readyToCheck: readyToCheck, readyToConvert: readyToConvert, exposure: exposure, currentUser: currentUser,
     isPopulated: isPopulated, employmentOf: employmentOf
   };
 })(window);

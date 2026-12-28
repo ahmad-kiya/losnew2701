@@ -10,7 +10,7 @@ const otpOpen = `!!document.querySelector("#losOtpModal.show")`;
 const openOtp = (what) => `document.querySelector('[data-cv-otp="${what}"]').click(); ${sleep(500)}`;
 const enter = (code) => `jQuery("#losOtpCode").val("${code}").trigger("input"); document.getElementById("losOtpSubmit").click(); ${sleep(500)}`;
 const ID = `sessionStorage.getItem("t.cvLead")`;
-const ready = `/lead-conversion\\.html/.test(location.pathname) && document.readyState === "complete" && !document.getElementById("cvDedupe").disabled && !!document.querySelector("#cvLeadFacts dd")`;
+const ready = `/lead-conversion\\.html/.test(location.pathname) && document.readyState === "complete" && !!document.querySelector("#cvLeadFacts dd")`;
 const check = `document.getElementById("cvDedupe").click(); ${sleep(500)}`;
 const submitOff = `document.getElementById("cvSubmit").disabled && !document.getElementById("cvSubmitHint").hidden`;
 
@@ -56,28 +56,16 @@ export default {
         const btns = [...document.querySelectorAll("#cvFooter .los-btn")].map((b) => b.id).join();
         if (btns !== "cvBack,cvSave,cvDedupe,cvSubmit") return "buttons: " + btns;
         if (!document.getElementById("cvRecords").hidden || !document.getElementById("cvCustChip").hidden || document.getElementById("cvSearchHint").hidden) return "searched before Dedupe Check";
+        if (document.getElementById("cvDedupe").disabled) return "Dedupe Check disabled";
+        if (document.getElementById("cvSubmitHint").textContent !== LOS.I18n.t("lcv.submitHint")) return "hint";
         return (${submitOff}) || "Submit enabled"; })()` },
-    { label: "Dedupe Check finds LOS, LMS and core banking", do: `(async () => { ${check}; return true; })()`, wait: `!!document.querySelector("#cvTable .ag-row")`,
-      expect: `(() => {
-        if (jQuery("#cvCustChip").text() !== LOS.I18n.t("lcv.existing")) return "chip";
-        const v = document.querySelector("#cvVerdict .los-verdict--warning");
-        if (!v || !v.offsetParent || !v.querySelector(".los-verdict__title").textContent.trim() || !v.querySelector(".los-verdict__reason")) return "no result banner";
-        if (!(v.compareDocumentPosition(document.getElementById("cvSearchPanel")) & Node.DOCUMENT_POSITION_FOLLOWING)) return "banner not above the results";
-        if (document.querySelector(".los-toast")) return "toast still shown";
-        const cif = [...document.querySelectorAll("#cvTable .ag-center-cols-container .ag-row [col-id=cif]")].map((c) => c.textContent.trim()).join();
-        if (cif !== "CIF-00125,CIF-00125,CIF-00125") return "CIF: " + cif;
-        if (document.querySelector("input[name=cvPick]:checked").value !== "C00125") return "LMS customer not preselected";
-        if (!(${submitOff})) return "Submit enabled before verification";
-        const src = [...document.querySelectorAll("#cvTable .ag-center-cols-container .ag-row [col-id=origin]")].map((c) => c.textContent.trim()).join();
-        if (src !== "LOS,LMS," + LOS.I18n.t("lcv.src.CBS")) return "sources: " + src;
-        return !!document.querySelector('[data-cv-otp=mobile]') && !document.querySelector('[data-cv-otp=id]') || "verify actions"; })()` },
-    { label: "View Exposure and View Details", do: `(async () => { document.querySelectorAll("[data-cv-details]")[1].click(); ${sleep(600)}; document.getElementById("cvViewExposure").click(); ${sleep(1100)}; return true; })()`,
-      expect: `(async () => { if (!document.querySelector("#cvExposureModal.show") || !/LN-2024-007216/.test(document.getElementById("cvExposureTable").textContent)) return "exposure";
-        bootstrap.Modal.getInstance("#cvExposureModal").hide(); ${sleep(600)};
-        document.querySelector("[data-cv-details]").click(); ${sleep(600)};
-        const ok = document.querySelector("#cvDetailsModal.show") && /XXXX XXXX 2222/.test(document.getElementById("cvDetails").textContent);
-        bootstrap.Modal.getInstance("#cvDetailsModal").hide(); ${sleep(600)};
-        return !!ok || "details"; })()` },
+    { label: "Dedupe Check with nothing verified: toast and field errors", do: `(async () => { ${check}; return true; })()`,
+      expect: `(() => { const e = (id) => { const f = document.getElementById(id).closest(".los-field"); return f.classList.contains("los-field--error") ? f.querySelector(".los-field__error").textContent : ""; };
+        const toast = [...document.querySelectorAll(".los-toast")].pop();
+        if (!toast || !toast.textContent.includes(LOS.I18n.t("lcv.verifyBoth"))) return "toast";
+        if (e("cvMobile") !== LOS.I18n.t("lcv.verifyMobile")) return "mobile: " + e("cvMobile");
+        if (!e("cvIdNumber")) return "ID number not flagged";
+        return (document.getElementById("cvVerdict").hidden && ${submitOff}) || "searched without verification"; })()` },
     { label: "OTP: short, wrong, then locked after 3", do: `(async () => { ${openOtp("mobile")}; return true; })()`,
       expect: `(async () => { if (!${otpOpen}) return "popup not open";
         const e = () => document.getElementById("losOtpError").textContent;
@@ -98,6 +86,48 @@ export default {
         const c = document.querySelector(".los-combo__chevron").getBoundingClientRect(), b = document.querySelector(".los-combo__toggle").getBoundingClientRect();
         if ((c.left < b.left + b.width / 2) !== (document.documentElement.dir === "rtl")) return "select arrow on the text side";
         return LOS_LEAD.verification(LOS_LEAD.store.get(${ID})).mobile || "not stored"; })()` },
+    { label: "mobile alone is not enough", do: `(${set("cvIdNumber", "444433332222")}, document.getElementById("cvIdNumber").dispatchEvent(new Event("blur")), true)`,
+      expect: `(async () => {
+        if (!(${submitOff})) return "enabled with an unverified ID";
+        if (document.getElementById("cvIdNumber").value !== "XXXX XXXX 2222") return "ID not masked";
+        const off = document.querySelector('[data-cv-verify=id] .los-verify__btn');
+        if (!off) return "no Verify link under ID Number";
+        const gap = (id) => { const f = document.getElementById(id).closest(".los-field"); return parseFloat(getComputedStyle(f).marginBottom); };
+        if (gap("cvMobile") !== gap("cvGender") || gap("cvIdNumber") !== gap("cvGender")) return "verification adds space between the rows";
+        for (const v of document.querySelectorAll(".los-verify")) { const a = v.getBoundingClientRect();
+          for (const l of document.querySelectorAll("#cvForm .los-field__label")) { const b = l.getBoundingClientRect();
+            if (b.width && a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1) return "verification touches the label " + l.textContent; } }
+        return true; })()` },
+    { label: "Dedupe Check with only the ID left: says so", do: `(async () => { ${check}; return true; })()`,
+      expect: `(() => { const f = document.getElementById("cvIdNumber").closest(".los-field"), m = document.getElementById("cvMobile").closest(".los-field");
+        const toast = [...document.querySelectorAll(".los-toast")].pop();
+        if (!toast || !toast.textContent.includes(LOS.I18n.t("lcv.verifyId"))) return "toast";
+        if (m.classList.contains("los-field--error")) return "verified mobile flagged";
+        if (!f.classList.contains("los-field--error") || f.querySelector(".los-field__error").textContent !== LOS.I18n.t("lcv.verifyId")) return "ID error";
+        return !!f.querySelector(".los-verify__btn") || "no Verify link beside the error"; })()` },
+    { label: "ID by OTP; a reload keeps both", do: `(async () => { ${openOtp("id")}; ${enter("123456")}; ${sleep(400)}; location.reload(); return true; })()`,
+      wait: `${ready} && document.querySelectorAll(".los-field--verified").length === 2`,
+      expect: `(${submitOff} && document.getElementById("cvIdNumber").disabled && document.getElementById("cvIdType").disabled && document.getElementById("cvIdNumber").value === "XXXX XXXX 2222") || "ID not locked"` },
+    { label: "Dedupe Check finds LOS, LMS and core banking", do: `(async () => { ${check}; return true; })()`, wait: `!!document.querySelector("#cvTable .ag-row")`,
+      expect: `(() => {
+        if (jQuery("#cvCustChip").text() !== LOS.I18n.t("lcv.existing")) return "chip";
+        const v = document.querySelector("#cvVerdict .los-verdict--warning");
+        if (!v || !v.offsetParent || !v.querySelector(".los-verdict__title").textContent.trim() || !v.querySelector(".los-verdict__reason")) return "no result banner";
+        if (!(v.compareDocumentPosition(document.getElementById("cvSearchPanel")) & Node.DOCUMENT_POSITION_FOLLOWING)) return "banner not above the results";
+        const cif = [...document.querySelectorAll("#cvTable .ag-center-cols-container .ag-row [col-id=cif]")].map((c) => c.textContent.trim()).join();
+        if (cif !== "CIF-00125,CIF-00125,CIF-00125") return "CIF: " + cif;
+        if (document.querySelector("input[name=cvPick]:checked").value !== "C00125") return "LMS customer not preselected";
+        if (document.getElementById("cvSubmit").disabled || !document.getElementById("cvSubmitHint").hidden) return "Submit still disabled";
+        const src = [...document.querySelectorAll("#cvTable .ag-center-cols-container .ag-row [col-id=origin]")].map((c) => c.textContent.trim()).join();
+        if (src !== "LOS,LMS," + LOS.I18n.t("lcv.src.CBS")) return "sources: " + src;
+        return true; })()` },
+    { label: "View Exposure and View Details", do: `(async () => { document.querySelectorAll("[data-cv-details]")[1].click(); ${sleep(600)}; document.getElementById("cvViewExposure").click(); ${sleep(1100)}; return true; })()`,
+      expect: `(async () => { if (!document.querySelector("#cvExposureModal.show") || !/LN-2024-007216/.test(document.getElementById("cvExposureTable").textContent)) return "exposure";
+        bootstrap.Modal.getInstance("#cvExposureModal").hide(); ${sleep(600)};
+        document.querySelector("[data-cv-details]").click(); ${sleep(600)};
+        const ok = document.querySelector("#cvDetailsModal.show") && /XXXX XXXX 2222/.test(document.getElementById("cvDetails").textContent);
+        bootstrap.Modal.getInstance("#cvDetailsModal").hide(); ${sleep(600)};
+        return !!ok || "details"; })()` },
     { label: "Submit after verification: required fields still checked", do: `(async () => { if (document.getElementById("cvSubmit").disabled) throw new Error("Submit still disabled"); document.getElementById("cvSubmit").click(); ${sleep(500)}; return true; })()`,
       expect: `(() => { for (const id of ["cvGender", "cvProduct", "cvSubProduct", "cvAmount", "cvTenure"]) if (!document.getElementById(id).closest(".los-field").classList.contains("los-field--error")) return id + " not flagged";
         if (document.getElementById("cvScheme").closest(".los-field").classList.contains("los-field--error")) return "Scheme flagged (optional)";
@@ -107,25 +137,13 @@ export default {
         if (v("cvGender") !== "male" || v("cvEmail") !== "richard@example.com" || v("cvIdType") !== "AADHAAR") return "not filled";
         if (v("cvIdNumber") !== "XXXX XXXX 2222") return "ID not masked: " + v("cvIdNumber");
         if (!document.getElementById("cvMobile").disabled || v("cvMobile") !== "3432435345") return "verified mobile changed";
-        document.getElementById("cvIdNumber").dispatchEvent(new Event("focus"));
-        const raw = v("cvIdNumber"); document.getElementById("cvIdNumber").dispatchEvent(new Event("blur"));
-        return (raw === "444433332222" && v("cvIdNumber") === "XXXX XXXX 2222") || "focus: " + raw; })()` },
-    { label: "an unverified ID or a changed email disables Submit again", expect: `(async () => {
-        if (!(${submitOff})) return "enabled with an unverified ID";
-        const off = document.querySelector('[data-cv-verify=id] .los-verify__btn');
-        if (!off) return "no Verify link under ID Number";
-        const gap = (id) => { const f = document.getElementById(id).closest(".los-field"); return parseFloat(getComputedStyle(f).marginBottom); };
-        if (gap("cvMobile") !== gap("cvGender") || gap("cvIdNumber") !== gap("cvGender")) return "verification adds space between the rows";
-        for (const v of document.querySelectorAll(".los-verify")) { const a = v.getBoundingClientRect();
-          for (const l of document.querySelectorAll("#cvForm .los-field__label")) { const b = l.getBoundingClientRect();
-            if (b.width && a.left < b.right && b.left < a.right && a.top < b.bottom - 1 && b.top < a.bottom - 1) return "verification touches the label " + l.textContent; } }
+        return !document.getElementById("cvSubmit").disabled || "check not kept"; })()` },
+    { label: "a changed email makes the check due again", expect: `(async () => {
         ${set("cvEmail", "other@example.com")};
         if (!document.getElementById("cvRecords").hidden || !document.getElementById("cvVerdict").hidden || document.getElementById("cvSearchHint").hidden) return "old result kept";
+        if (!(${submitOff}) || document.getElementById("cvDedupe").disabled) return "Submit / Dedupe Check state";
         ${set("cvEmail", "richard@example.com")}; ${sleep(200)};
         return !document.getElementById("cvRecords").hidden || "result not back for the checked numbers"; })()` },
-    { label: "ID by OTP; a reload keeps both checks", do: `(async () => { ${openOtp("id")}; ${enter("123456")}; ${sleep(400)}; location.reload(); return true; })()`,
-      wait: `${ready} && document.querySelectorAll(".los-field--verified").length === 2`,
-      expect: `(document.getElementById("cvIdNumber").disabled && document.getElementById("cvIdType").disabled && document.getElementById("cvIdNumber").value === "XXXX XXXX 2222") || "ID not locked"` },
     { label: "Back with edits asks; Save keeps the lead open", do: `(async () => {
         ${set("cvTitle", "mr")}; ${set("cvGender", "male")}; ${set("cvProduct", "PF")}; ${set("cvSubProduct", "UPL")}; ${set("cvScheme", "UP01")}; ${set("cvAmount", "500000")}; ${set("cvTenure", "36")};
         ${set("cvAppType", "topUp")}; document.getElementById("cvBack").click(); ${sleep(500)}; return true; })()`,
@@ -148,7 +166,7 @@ export default {
     { label: "Basic Details shows the names and ID", go: "views/basic-info.html", do: `(location.search = "?app=" + sessionStorage.getItem("t.cvApp"), true)`,
       wait: `/app=\\d/.test(location.search) && document.readyState === "complete" && !!jQuery("#biFirstName").val()`,
       expect: `(jQuery("#biFirstName").val() === "Richard" && jQuery("#biFamilyName").val() === "Miles" && jQuery("#biIdNumber").val() === "444433332222") || "names / ID"` },
-    { label: "a lead without an ID also converts and opens", go: "views/inbox.html", do: `(() => {
+    { label: "a stored lead without an ID opens as an application", go: "views/inbox.html", do: `(() => {
         const l = LOS_LEAD.store.save({ category: "individual", appType: "new", branch: "1", title: "ms", firstName: "Asha", middleName: "Devi", surname: "Nair", gender: "female", mobileCc: "+91", mobile: "9000011122", product: "PF", subProduct: "UPL", scheme: "UP01", amount: 100000, tenure: 12 });
         location.href = "basic-info.html?app=" + LOS_LEAD.store.convert([l.id])[0].appId; return true; })()`,
       wait: `/basic-info/.test(location.pathname) && document.readyState === "complete" && !!jQuery("#biFirstName").val()`,
