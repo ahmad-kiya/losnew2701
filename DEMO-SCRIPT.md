@@ -61,6 +61,8 @@ Long pages (Basic Details, Employment, Application Summary, Sub Product and Sche
 
 **Manage Notes.** In the same Progress panel click **Manage Notes** (bottom left, next to the Estimated Completion Date; on every application screen). The **Notes** tab lists the application's notes, newest first (on **11281**: two notes). Open **Add Note**: pick **Note Code** and **Note SubCode** with the search icon, type the **Note Details** (the date is today and cannot be changed) and click **Save**: the modal goes back to Notes with the new note on top. A long note shows its first 3 lines; hover over it to read the whole note. The same note shows on the **Follow Up** screen.
 
+**View Workflow.** Next to Manage Notes click **View Workflow**: the application number and customer name, then every processing stage the application has passed, oldest first, from the lead conversion to the open step (highlighted, no end time yet), with status, role, staff, start and end times and duration.
+
 A new application has no employment or income yet: the Application Summary shows figures generated from the loan size (Total Income 16,52,000.00). This section replaces them with real details, and the change carries through to Credit Assessment.
 
 **Employment Details.** In the application's section menu (the blue bar): **Customer → Employment**.

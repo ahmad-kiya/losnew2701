@@ -12,6 +12,10 @@
 // =============================================================================
 
 .los-dt__grid {
+  // Auto-height grids end after the last row (AG Grid keeps 150px by default); the empty state is .los-dt__empty
+  .ag-layout-auto-height .ag-center-cols-viewport,
+  .ag-layout-auto-height .ag-center-cols-container { min-height: 0; }
+
   .ag-row.is-clickable { cursor: pointer; }
   .ag-row.is-selected { background-color: var(--los-primary-soft); }
 

@@ -975,13 +975,21 @@ button.los-app-pipeline__icon {
 // ---- Notes Manager (SF-137) --------------------------------------------------
 // Link under the Progress panel (start side; the completion date stays at the end)
 // <button class="los-btn los-btn--link los-btn--sm los-app-summary__notes" data-los-notes>…</button>
-.los-app-summary__notes {
-  height: auto;
+// <span class="los-app-summary__links"> holds Manage Notes and View Workflow
+.los-app-summary__links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem .75rem;
   margin-inline-start: -.25rem;
-  padding-block: .2rem;
-  font-weight: 600;
 
   .los-app-summary__foot--end > & { margin-inline-end: auto; }
+}
+
+.los-app-summary__notes {
+  height: auto;
+  padding-block: .2rem;
+  font-weight: 600;
 }
 
 // Phones: link and date share a row, wrapping when there is no room
@@ -1022,6 +1030,55 @@ button.los-app-pipeline__icon {
 
     // Cancel / Save split the width, easy to reach with a thumb
     &__actions .los-btn { flex: 1 1 0; min-width: 0; }
+  }
+}
+
+// ---- View Workflow -------------------------------------------------------------
+// Modal (js/components/workflow-viewer.js): application facts + processing-stage table
+.los-workflow {
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  &__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 2rem;
+    margin: 0 0 .75rem;
+    padding: .6rem .9rem;
+    border: 1px solid var(--los-surface-border);
+    border-radius: var(--los-radius, .5rem);
+    background-color: rgba(var(--los-primary-rgb), .04);
+  }
+
+  &__fact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .1rem .4rem;
+    font-size: .8125rem;
+
+    dt { font-weight: 400; color: var(--los-text-muted); }
+    dt::after { content: ":"; }
+    dd { margin: 0; font-weight: 700; color: var(--los-text); }
+  }
+
+  &__table {
+    th[scope=row] { font-weight: 600; white-space: nowrap; }
+    tr.is-current > * { background-color: rgba(var(--los-primary-rgb), .06); }
+  }
+
+  &__no { color: var(--los-text-muted); }
+
+  &__time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 575.98px) {
+    .modal-body { padding: .75rem; }
+    &__facts { flex-direction: column; gap: .25rem; }
   }
 }
 

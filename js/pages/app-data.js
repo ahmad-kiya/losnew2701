@@ -1563,6 +1563,53 @@
     return d;
   }
 
+  /* --------------------------------------- Workflow history (View Workflow) */
+  /**
+   * Processing-stage rows for the View Workflow modal (application.js), oldest
+   * first. Plain function: view → rows
+   *   { no, stage: stage id | "lead", activity, status, role, staff, start, end, elapsed }
+   *   status   completed | inProgress | return | declined
+   *   end      null while the step is open; elapsed runs to `now`
+   * The first row is the lead conversion (lead created → application). A stage's
+   * time is shared evenly between its processing stages; the current stage lists
+   * its finished steps and the open one (steps not started are not listed). A
+   * stage that sent the application back shows one Return row.
+   * Replace with the workflow service (stage / task history).
+   */
+  function workflowRows(v, now) {
+    now = now || new Date();
+    var l = v.lead, conv = v.timeline.convertedAt;
+    var created = l.createdOn ? new Date(String(l.createdOn).slice(0, 10) + "T09:00:00") : null;
+    if (!created || isNaN(created.getTime()) || created > conv) created = conv;
+    var out = [{ stage: "lead", activity: "leadConversion", status: "completed", role: "lendingOfficer",
+      staff: l.createdBy || l.officer || "", start: created, end: conv }];
+
+    v.timeline.rows.forEach(function (r) {
+      if (!r.start) return;
+      var acts = r.stage.activities, last = acts.length - 1;
+      if (r.status === "inProgress" || r.status === "declined") last = Math.min(l.activity || 0, last);
+      if (r.status === "return") last = 0;
+      var t0 = r.start.getTime(), span = ((r.end || now) - t0) / (last + 1);
+      for (var a = 0; a <= last; a++) {
+        var final = a === last;
+        var status = !final || r.status === "completed" ? "completed" : r.status;
+        out.push({
+          stage: r.stage.id, activity: acts[a], status: status,
+          role: stepRole(r.stage, r.stage.checker && a === 1 ? "checker" : ""),
+          staff: r.allocatedTo || "",
+          start: new Date(t0 + span * a),
+          end: final ? r.end : new Date(t0 + span * (a + 1))
+        });
+      }
+    });
+
+    return out.sort(function (x, y) { return x.start - y.start; }).map(function (row, i) {
+      row.no = i + 1;
+      row.elapsed = Math.max(0, (row.end || now) - row.start);
+      return row;
+    });
+  }
+
   /* ---------------------------------------------------------- Formatting */
   function pad(n) { return String(n).padStart(2, "0"); }
   // Region-pack formats (LOS_REGION, SF-128): India DD-MM-YYYY, 12-hour AM/PM,
@@ -1592,7 +1639,7 @@
 
   window.LOS_APP = {
     STAGES: STAGES, H: H, fmt: fmt, SLA_AT_RISK: SLA_AT_RISK, slaState: slaState,
-    all: all, get: get, view: view,
+    all: all, get: get, view: view, workflowRows: workflowRows,
     currentId: currentId, remember: remember,
     summary: summary, capture: capture, customers: customers, customerKey: customerKey, c360: c360,
     shellConfig: shellConfig, stageDetail: stageDetail, photo: photo, stageIndex: stageIndex, stageHref: stageHref,

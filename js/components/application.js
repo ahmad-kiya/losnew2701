@@ -200,6 +200,24 @@
   });
   LOS.appNotes = { open: openNotes };
 
+  // View Workflow (next to Manage Notes): processing-stage history in a modal,
+  // js/components/workflow-viewer.js loaded on first use (no other dependencies)
+  var workflowLoading = null;
+  function openWorkflow() {
+    if (!workflowLoading) {
+      workflowLoading = LOS.workflowViewer ? Promise.resolve() : loadScript(JS_BASE + "components/workflow-viewer.js");
+      workflowLoading.catch(function () { workflowLoading = null; });
+    }
+    return workflowLoading.then(function () { LOS.workflowViewer.open(); });
+  }
+  $(document).on("click", "[data-los-workflow]", function () {
+    var $b = $(this).prop("disabled", true).attr("aria-busy", "true");
+    openWorkflow().catch(function () {
+      if (LOS.toast) LOS.toast({ type: "error", title: t("wf.title"), message: t("wf.loadError") });
+    }).then(function () { $b.prop("disabled", false).removeAttr("aria-busy"); });
+  });
+  LOS.appWorkflow = { open: openWorkflow };
+
   /* ------------------------------------------------- Unknown application */
   // ?app= names an application that is not in the store (e.g. one converted
   // in an earlier session): no summary bar, menu or actions for the sample
@@ -244,8 +262,12 @@
 
     var steps = pipelineSteps(app.stages);
     var owner = app.owner ? '<span class="los-app-summary__owner">' + i18nSpan("app.allocated") + " <strong>" + esc(app.owner) + "</strong></span>" : "";
-    var notes = '<button type="button" class="los-btn los-btn--link los-btn--sm los-app-summary__notes" data-los-notes>' +
-      LOS.icon("sticky_note_2", { cls: "los-btn__icon" }) + i18nSpan("nm.title") + "</button>";
+    // Manage Notes and View Workflow links, side by side (wrap on narrow screens)
+    var notes = '<span class="los-app-summary__links">' +
+      '<button type="button" class="los-btn los-btn--link los-btn--sm los-app-summary__notes" data-los-notes>' +
+      LOS.icon("sticky_note_2", { cls: "los-btn__icon" }) + i18nSpan("nm.title") + "</button>" +
+      '<button type="button" class="los-btn los-btn--link los-btn--sm los-app-summary__notes" data-los-workflow>' +
+      LOS.icon("account_tree", { cls: "los-btn__icon" }) + i18nSpan("wf.title") + "</button></span>";
     var eta = '<span class="los-app-summary__eta">' + i18nSpan("app.eta") + " <strong>" + esc(app.eta) + "</strong></span>";
     // data-los-stage-detail: stage detail card under the pipeline (stage, owner, steps,
     // % done, dates) in place of the "Stage n of 6 | Allocated to" line

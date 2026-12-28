@@ -1,4 +1,4 @@
-/* Screen checks in headless Edge. No dependencies (Node 24 fetch / WebSocket + DevTools protocol).
+/* Screen checks in headless Edge, Chrome or Brave (Windows or macOS). No dependencies (Node 24 fetch / WebSocket + DevTools protocol).
  *
  *   node tests/screens.mjs tests/scenarios/<file>.mjs [more scenario files]  [--quick]
  *
@@ -34,9 +34,13 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EDGE = [
+const BROWSER = [
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe"
+  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
 ].find((p) => fs.existsSync(p));
 
 const args = process.argv.slice(2);
@@ -44,8 +48,8 @@ const quick = args.includes("--quick");
 const opt = (name) => { const a = args.find((x) => x === name || x.startsWith(name + "=")); return a && (a.slice(name.length + 1) || true); };
 const devices = opt("--devices"), shots = opt("--shots");
 const files = args.filter((a) => !a.startsWith("--"));
-if (!files.length || !EDGE) {
-  console.error(!EDGE ? "Edge not found" : "usage: node tests/screens.mjs <scenario.mjs …> [--quick]");
+if (!files.length || !BROWSER) {
+  console.error(!BROWSER ? "No Edge, Chrome or Brave found" : "usage: node tests/screens.mjs <scenario.mjs …> [--quick]");
   process.exit(2);
 }
 
@@ -95,10 +99,10 @@ function cdnFile(url) {
 /* ------------------------------------------------------------------ Edge */
 async function launch() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "los-edge-"));
-  const proc = spawn(EDGE, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+  const proc = spawn(BROWSER, ["--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
     "--allow-file-access-from-files", `--user-data-dir=${dir}`, "--remote-debugging-port=0", "about:blank"], { stdio: "ignore" });
   const portFile = path.join(dir, "DevToolsActivePort");
-  for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await pause(100);
+  for (let i = 0; i < 300 && !fs.existsSync(portFile); i++) await pause(100);
   const port = fs.readFileSync(portFile, "utf8").split("\n")[0].trim();
   const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
   const ws = new WebSocket(webSocketDebuggerUrl);

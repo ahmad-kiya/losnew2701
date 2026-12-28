@@ -50,8 +50,10 @@
     <!-- =============================================================== -->
     <section class="login-brand" aria-labelledby="loginAboutTitle">
       <div class="login-brand__inner">
+        <img class="login-brand__logo" src="../assets/images/logo/kiya.svg" alt="" width="77" height="28">
+
         <div class="login-brand__content">
-          <img class="login-brand__banner" src="../assets/images/background/login-banner.png" alt="" width="462" height="330">
+          <span class="login-brand__rule" aria-hidden="true"></span>
           <h2 class="login-brand__title" id="loginAboutTitle" data-i18n="app.title">Loan Origination System</h2>
           <p class="login-brand__text" data-i18n="login.about">
             A single workspace to capture, verify, underwrite and disburse loan applications — from lead to
@@ -59,7 +61,16 @@
           </p>
         </div>
 
-        <p class="login-brand__copy" data-i18n="footer.copyright">© Infrasoft Technologies Ltd. All Rights Reserved.</p>
+        <!-- Network map (js/components/network-map.js); decorative -->
+        <div class="login-brand__map"><canvas id="loginMap" aria-hidden="true"></canvas></div>
+
+        <div class="login-brand__foot">
+          <ul class="login-brand__legend">
+            <li><span class="login-brand__key login-brand__key--hub" aria-hidden="true"></span><span data-i18n="login.legendHub">Regional hub</span></li>
+            <li><span class="login-brand__key login-brand__key--route" aria-hidden="true"></span><span data-i18n="login.legendRoute">Connection route</span></li>
+          </ul>
+          <p class="login-brand__copy" data-i18n="footer.copyright">© Infrasoft Technologies Ltd. All Rights Reserved.</p>
+        </div>
       </div>
     </section>
 
@@ -68,14 +79,8 @@
     <!-- =============================================================== -->
     <main class="login-main">
 
-      <!-- Page tools: theme only (language picker removed 2026-12-21; the saved language
-           still applies, and the header language menu changes it after sign-in) -->
-      <div class="login-tools">
-        <label class="los-switch login-tools__theme">
-          <input type="checkbox" role="switch" class="los-switch__input" id="themeSwitch">
-          <span class="los-switch__track"></span><span data-i18n="user.darkMode">Dark mode</span>
-        </label>
-      </div>
+      <!-- No page tools: the language picker (2026-12-21) and the dark-mode switch (2026-12-24)
+           were removed. The saved language / theme still apply; the header changes them after sign-in. -->
 
       <div class="login-card">
         <img class="login-card__logo" src="../assets/images/logo/kiya.svg" alt="Kiya.ai">
@@ -141,6 +146,7 @@
   <!-- App (I18n, Theme, Store) -->
   <script src="../js/app.js"></script>
   <script src="../js/components/search-core.js"></script>
+  <script src="../js/components/network-map.js"></script>
 
   <!-- Page -->
   <script src="../js/pages/login-page.js"></script>

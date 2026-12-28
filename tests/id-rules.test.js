@@ -34,6 +34,9 @@ test("PAN: capitals and digits, at most 10; Aadhaar: 12 digits; other types are 
   assert.equal(ID.formatError("CIN", "U51909MH2019PTC004471"), "");
   assert.equal(ID.helpKey("PAN"), "id.fmt.PAN");
   assert.equal(ID.helpKey("PASSPORT"), "");
+  assert.equal(ID.digitsOnly("AADHAAR"), true);
+  assert.equal(ID.digitsOnly("PAN"), false);
+  assert.equal(ID.maxLength("AADHAAR"), 12);
 });
 
 test("validity counts days from today to expiry; status uses a 30-day window", () => {

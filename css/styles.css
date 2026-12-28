@@ -1905,7 +1905,7 @@ html.los-spotlight-open {
 }
 .app-footer__powered {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.35rem;
   line-height: 1;
 }
@@ -1913,6 +1913,10 @@ html.los-spotlight-open {
   display: block;
   height: 18px;
   width: auto;
+}
+.app-footer__powered-text {
+  font-size: 0.65rem;
+  transform: translateY(0.15em);
 }
 
 .los-btn {
@@ -3524,6 +3528,10 @@ html.los-spotlight-open {
  * COMPONENT / AG GRID (inside .los-dt) — scss/components/_ag-grid.scss
  * Default Quartz theme; only the page-set row / cell states are styled.
  * ========================================================================== */
+.los-dt__grid .ag-layout-auto-height .ag-center-cols-viewport,
+.los-dt__grid .ag-layout-auto-height .ag-center-cols-container {
+  min-height: 0;
+}
 .los-dt__grid .ag-row.is-clickable {
   cursor: pointer;
 }
@@ -3840,8 +3848,8 @@ html.los-spotlight-open {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem 1.25rem;
-  padding: 1.1rem 1.35rem;
+  gap: 0.6rem 1rem;
+  padding: 0.65rem 1.1rem;
   color: var(--los-text);
   background-color: color-mix(in srgb, var(--los-verdict-tone) 8%, var(--los-surface));
   border: 1.5px solid color-mix(in srgb, var(--los-verdict-tone) 45%, transparent);
@@ -3862,15 +3870,15 @@ html.los-spotlight-open {
 .los-verdict__badge {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   color: #fff;
   background-color: var(--los-verdict-tone);
   border-radius: 50%;
 }
 .los-verdict__badge .los-icon {
   --los-icon-fill: 1;
-  font-size: 32px;
+  font-size: 26px;
 }
 .los-verdict__badge .los-icon::before {
   content: "info";
@@ -3886,21 +3894,21 @@ html.los-spotlight-open {
 }
 .los-verdict__kicker {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--los-verdict-tone);
 }
 .los-verdict__title {
-  margin: 0.1rem 0 0.15rem;
-  font-size: 1.45rem;
+  margin: 0.05rem 0 0.1rem;
+  font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.25;
 }
 .los-verdict__sub {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   color: var(--los-text-muted);
 }
 .los-verdict__action:empty {
@@ -3909,9 +3917,9 @@ html.los-spotlight-open {
 .los-verdict__reasons {
   display: grid;
   grid-column: 1/-1;
-  gap: 0.55rem;
+  gap: 0.4rem;
   margin: 0;
-  padding: 0.9rem 0 0;
+  padding: 0.6rem 0 0;
   list-style: none;
   border-top: 1px solid color-mix(in srgb, var(--los-verdict-tone) 25%, transparent);
 }
@@ -3920,7 +3928,7 @@ html.los-spotlight-open {
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  font-size: 1rem;
+  font-size: 0.9rem;
   line-height: 1.45;
 }
 .los-verdict__reason strong {
@@ -3952,14 +3960,14 @@ html.los-spotlight-open {
     grid-template-columns: auto minmax(0, 1fr);
   }
   .los-verdict__badge {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
   }
   .los-verdict__badge .los-icon {
-    font-size: 26px;
+    font-size: 22px;
   }
   .los-verdict__title {
-    font-size: 1.25rem;
+    font-size: 1.1rem;
   }
   .los-verdict__action {
     grid-column: 1/-1;
@@ -5823,14 +5831,21 @@ button.los-app-pipeline__icon:focus-visible {
   justify-content: flex-end;
 }
 
+.los-app-summary__links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  margin-inline-start: -0.25rem;
+}
+.los-app-summary__foot--end > .los-app-summary__links {
+  margin-inline-end: auto;
+}
+
 .los-app-summary__notes {
   height: auto;
-  margin-inline-start: -0.25rem;
   padding-block: 0.2rem;
   font-weight: 600;
-}
-.los-app-summary__foot--end > .los-app-summary__notes {
-  margin-inline-end: auto;
 }
 
 @media (max-width: 575.98px) {
@@ -5871,6 +5886,63 @@ button.los-app-pipeline__icon:focus-visible {
   .los-notes__actions .los-btn {
     flex: 1 1 0;
     min-width: 0;
+  }
+}
+
+.los-workflow__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.los-workflow__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--los-surface-border);
+  border-radius: var(--los-radius, 0.5rem);
+  background-color: rgba(var(--los-primary-rgb), 0.04);
+}
+.los-workflow__fact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.4rem;
+  font-size: 0.8125rem;
+}
+.los-workflow__fact dt {
+  font-weight: 400;
+  color: var(--los-text-muted);
+}
+.los-workflow__fact dt::after {
+  content: ":";
+}
+.los-workflow__fact dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--los-text);
+}
+.los-workflow__table th[scope=row] {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.los-workflow__table tr.is-current > * {
+  background-color: rgba(var(--los-primary-rgb), 0.06);
+}
+.los-workflow__no {
+  color: var(--los-text-muted);
+}
+.los-workflow__time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 575.98px) {
+  .los-workflow .modal-body {
+    padding: 0.75rem;
+  }
+  .los-workflow__facts {
+    flex-direction: column;
+    gap: 0.25rem;
   }
 }
 
@@ -8706,7 +8778,7 @@ body:has(.los-fab) .app-content {
   position: relative;
   overflow: hidden;
   color: #fff;
-  background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.14) 0, transparent 40%), radial-gradient(circle at 10% 90%, rgba(255, 255, 255, 0.1) 0, transparent 45%), linear-gradient(135deg, var(--los-sidebar-bg) 0%, #004F95 100%);
+  background: radial-gradient(ellipse at 50% 62%, rgba(56, 142, 255, 0.14) 0, transparent 55%), linear-gradient(165deg, #0b1733 0%, #0e2452 55%, #123069 100%);
 }
 @media (max-width: 991px) {
   .login-brand {
@@ -8717,38 +8789,103 @@ body:has(.los-fab) .app-content {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 2.5rem 3rem;
+  min-height: 100vh;
+  padding: 2.5rem clamp(2rem, 4vw, 4rem) 2rem;
+}
+.login-brand__logo {
+  display: block;
+  align-self: flex-start;
+  height: 34px;
+  width: auto;
 }
 .login-brand__content {
-  margin-block: auto;
+  margin-top: clamp(1.75rem, 6vh, 4.5rem);
 }
-.login-brand__banner {
+.login-brand__rule {
   display: block;
-  width: 100%;
-  max-width: 420px;
-  height: auto;
-  max-height: 40vh;
-  margin: 0 auto 2.5rem;
-  object-fit: contain;
+  width: 28px;
+  height: 2px;
+  margin-bottom: 1.1rem;
+  background-color: #9be15d;
+  border-radius: 2px;
 }
 .login-brand__title {
   margin-bottom: 1rem;
-  font-size: 2rem;
+  font-size: clamp(2rem, 3.1vw, 2.9rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
 }
 .login-brand__text {
-  max-width: 480px;
+  max-width: 520px;
   margin-bottom: 0;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--los-sidebar-text-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.72);
+}
+.login-brand__map {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  margin-block: 1.25rem;
+}
+.login-brand__map canvas {
+  --map-route: #6cc6ff;
+  --map-hub: #9be15d;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  color: #dbeafe;
+}
+.login-brand__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.login-brand__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.72);
+  list-style: none;
+}
+.login-brand__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.login-brand__key {
+  flex-shrink: 0;
+}
+.login-brand__key--hub {
+  width: 11px;
+  height: 11px;
+  background: radial-gradient(circle, #9be15d 0 2px, transparent 2.5px);
+  border: 1.5px solid #9be15d;
+  border-radius: 50%;
+}
+.login-brand__key--route {
+  width: 16px;
+  height: 8px;
+  margin-top: 6px;
+  border-top: 1.5px solid #6cc6ff;
+  border-radius: 50% 50% 0 0;
 }
 .login-brand__copy {
   margin: 0;
-  font-size: 0.75rem;
-  font-style: italic;
-  color: var(--los-sidebar-text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .login-main {
@@ -8757,23 +8894,7 @@ body:has(.los-fab) .app-content {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3.5rem 1.25rem 1.25rem;
-}
-
-.login-tools {
-  position: absolute;
-  inset-block-start: 1rem;
-  inset-inline-end: 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.login-tools .header-icon-btn .los-icon {
-  font-size: var(--los-icon-md);
-}
-.login-tools__theme {
-  font-size: 0.8rem;
-  color: var(--los-text-muted);
+  padding: 1.25rem;
 }
 
 .login-card {

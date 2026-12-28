@@ -279,7 +279,7 @@
     return '' +
 '<footer class="app-footer">' +
   i18n("footer.copyright") +
-  '<span class="app-footer__powered">' + i18n("footer.poweredBy") + '<img src="' + LOGO + '" alt="Kiya.ai"></span>' +
+  '<span class="app-footer__powered"><span class="app-footer__powered-text">' + i18n("footer.poweredBy") + '</span><img src="' + LOGO + '" alt="Kiya.ai"></span>' +
 '</footer>';
   }
 

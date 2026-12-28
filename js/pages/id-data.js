@@ -6,6 +6,7 @@
  *
  *   LOS_ID.types(category)                 ID type codes offered (region pack)
  *   LOS_ID.clean(type, value)              number as typed → allowed characters
+ *   LOS_ID.formatError / helpKey / maxLength / digitsOnly(type …)  number format rules
  *   LOS_ID.needsExpiry(type)               false for IDs that never expire
  *   LOS_ID.validity(expiry, today)         days from today to expiry (− = expired)
  *   LOS_ID.status(rec, today)              valid | expiring | expired | noExpiry
@@ -92,6 +93,8 @@
   /** Help text key for the number field (format hint), "" when none */
   function helpKey(type) { return region().format[type] && region().format[type].pattern ? "id.fmt." + type : ""; }
   function maxLength(type) { var f = region().format[type]; return f && f.max ? f.max : 30; }
+  /** true when the number is digits only (numeric keypad on phones) */
+  function digitsOnly(type) { var f = region().format[type]; return !!(f && f.digits); }
 
   function needsExpiry(type) { return region().noExpiry.indexOf(type) < 0; }
 
@@ -229,7 +232,7 @@
 
   window.LOS_ID = {
     ALERT_DAYS: ALERT_DAYS,
-    types: types, clean: clean, formatError: formatError, helpKey: helpKey, maxLength: maxLength, needsExpiry: needsExpiry,
+    types: types, clean: clean, formatError: formatError, helpKey: helpKey, maxLength: maxLength, digitsOnly: digitsOnly, needsExpiry: needsExpiry,
     validity: validity, status: status, alerts: alerts,
     required: required, missing: missing, check: check,
     seed: seed, blank: blank, store: store, today: todayIso

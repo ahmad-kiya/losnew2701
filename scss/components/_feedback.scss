@@ -118,8 +118,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 1rem 1.25rem;
-  padding: 1.1rem 1.35rem;
+  gap: .6rem 1rem;
+  padding: .65rem 1.1rem;
   color: var(--los-text);
   background-color: color-mix(in srgb, var(--los-verdict-tone) 8%, var(--los-surface));
   border: 1.5px solid color-mix(in srgb, var(--los-verdict-tone) 45%, transparent);
@@ -135,13 +135,13 @@
   &__badge {
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    width: 44px;
+    height: 44px;
     color: #fff;
     background-color: var(--los-verdict-tone);
     border-radius: 50%;
 
-    .los-icon { --los-icon-fill: 1; font-size: 32px; }
+    .los-icon { --los-icon-fill: 1; font-size: 26px; }
     .los-icon::before { content: "info"; }
   }
   &--success &__badge .los-icon::before { content: "task_alt"; }
@@ -150,22 +150,22 @@
 
   &__kicker {
     margin: 0;
-    font-size: .72rem;
+    font-size: .68rem;
     font-weight: 700;
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--los-verdict-tone);
   }
-  &__title { margin: .1rem 0 .15rem; font-size: 1.45rem; font-weight: 700; line-height: 1.25; }
-  &__sub   { margin: 0; font-size: .95rem; color: var(--los-text-muted); }
+  &__title { margin: .05rem 0 .1rem; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+  &__sub   { margin: 0; font-size: .875rem; color: var(--los-text-muted); }
   &__action:empty { display: none; }
 
   &__reasons {
     display: grid;
     grid-column: 1 / -1;
-    gap: .55rem;
+    gap: .4rem;
     margin: 0;
-    padding: .9rem 0 0;
+    padding: .6rem 0 0;
     list-style: none;
     border-top: 1px solid color-mix(in srgb, var(--los-verdict-tone) 25%, transparent);
   }
@@ -175,7 +175,7 @@
     display: flex;
     align-items: flex-start;
     gap: .6rem;
-    font-size: 1rem;
+    font-size: .9rem;
     line-height: 1.45;
 
     strong { color: var(--los-verdict-reason); }
@@ -190,8 +190,8 @@
   // Phones: badge + text on one row, the action full width under them
   @media (max-width: 575.98px) {
     grid-template-columns: auto minmax(0, 1fr);
-    &__badge { width: 44px; height: 44px; .los-icon { font-size: 26px; } }
-    &__title { font-size: 1.25rem; }
+    &__badge { width: 38px; height: 38px; .los-icon { font-size: 22px; } }
+    &__title { font-size: 1.1rem; }
     &__action { grid-column: 1 / -1; .los-btn { width: 100%; } }
   }
   @media (prefers-reduced-motion: reduce) { animation: none; }

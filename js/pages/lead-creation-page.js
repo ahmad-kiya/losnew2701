@@ -38,6 +38,16 @@
   function fmtDate(iso) { return iso ? RG.fmt.date(iso) : ""; }
   function money(n) { return RG.fmt.money(n || 0); }
   function taxType() { return $("#lcIdType").val() === RG.pack().taxId.code; }
+  // Other ID types: number format from the region pack (LOS_ID, e.g. India Aadhaar = 12 digits)
+  var ID = window.LOS_ID;
+  function idFormatError(value) {
+    var type = $("#lcIdType").val();
+    if (!ID || !type || taxType()) return "";
+    var err = ID.formatError(type, value);
+    if (!err) return "";
+    var help = ID.helpKey(type);
+    return help ? tf("lead.err.idFormat", { type: t("lead.idType." + type), format: t(help) }) : t(err);
+  }
   function parseIso(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
 
   // Loan maths lives in js/components/loan-calc.js (plain functions, unit tested)
@@ -130,6 +140,8 @@
     });
     inScope("#lcIdNumber").each(function () {
       if (taxType() && !RG.taxIdOk(this.value)) fail(this, t("lead.err.tin"));
+      var msg = idFormatError(this.value);
+      if (msg) fail(this, msg);
     });
     inScope("#lcTin").each(function () {
       if (!RG.taxIdOk(this.value)) fail(this, t("lead.err.tin"));
@@ -214,11 +226,25 @@
     $("[data-lc-ref]").each(function () { LOS.toggleFields($(this), this.getAttribute("data-lc-ref") === by); });
   }
 
-  // ID Type = the pack's tax ID (India: PAN): its format, copied into the tax ID field
+  // ID Type = the pack's tax ID (India: PAN): its format, copied into the tax ID field.
+  // Other types: the pack's ID number format (LOS_ID), e.g. Aadhaar = 12 digits.
   function syncIdType() {
-    var tin = taxType(), tx = RG.pack().taxId;
-    var $id = $("#lcIdNumber").attr({ maxlength: tin ? tx.max : 30, inputmode: tin && !tx.alpha ? "numeric" : null });
+    var tin = taxType(), tx = RG.pack().taxId, type = $("#lcIdType").val();
+    var other = !tin && ID && type;
+    var $id = $("#lcIdNumber").attr({
+      maxlength: tin ? tx.max : other ? ID.maxLength(type) : 30,
+      inputmode: (tin && !tx.alpha) || (other && ID.digitsOnly(type)) ? "numeric" : null
+    });
     if (tin) $id.val(RG.cleanTaxId($id.val()));
+    else if (other && !state.populating) $id.val(ID.clean(type, $id.val()));
+    // A number already shown in error: re-check it against the new type
+    var $f = $id.closest(".los-field");
+    if ($f.hasClass("los-field--error") && $id.val()) {
+      resetErrorTexts($f);
+      $f.removeClass("los-field--error");
+      $id.removeAttr("aria-invalid");
+      checkCustom($f.parent());
+    }
     $("#lcTin").prop("readonly", tin);
     if (tin) $("#lcTin").val($id.val());
   }
@@ -939,7 +965,12 @@
       if (clean !== this.value) this.value = clean;
     });
     $("#lcIdNumber").on("input", function () {
-      if (!taxType()) return;
+      if (!taxType()) {
+        // Region-pack format: drop characters the type doesn't allow (Aadhaar: digits only)
+        var type = $("#lcIdType").val();
+        if (ID && type) { var c = ID.clean(type, this.value); if (c !== this.value) this.value = c; }
+        return;
+      }
       var clean = RG.cleanTaxId(this.value);
       if (clean !== this.value) this.value = clean;
       $("#lcTin").val(clean);

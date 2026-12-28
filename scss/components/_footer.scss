@@ -20,13 +20,19 @@
   background-color: var(--los-footer-bg);
   border-top: 1px solid var(--los-surface-border);
 
-  // "Powered by" and the logo wordmark share one baseline (the logo's arrow rises above it)
+  // "Powered by" sits on the logo's wordmark baseline: centred, then nudged down
+  // because the wordmark sits in the lower part of the logo (the tick rises above it)
   &__powered {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: .35rem;
     line-height: 1;
 
     img { display: block; height: 18px; width: auto; }
+  }
+
+  &__powered-text {
+    font-size: .65rem;
+    transform: translateY(.15em);
   }
 }

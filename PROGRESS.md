@@ -2658,6 +2658,69 @@ Every UI icon now comes from one font, Material Symbols Rounded, through one com
 - **Files:** `scss/components/_header.scss`, `scss/components/_spotlight.scss` (`__field`, `__hint`, `__esc`), `css/styles.css`, `js/shell.js` (Spotlight markup), `js/app.js` (`Search.fieldHint` / `fieldHintSync` / `fieldHintStop`), `js/locales.js` (`spotlight.escKey` in EN / AR / ES), `tests/scenarios/header-search.mjs`.
 - **Tests:** `header-search.mjs`: bar 240px and the same width while typing, no box animation, field hint is a sample and stays inside the field, Esc key shown (hidden on phones), typing hides the hint, Esc key closes the popup and stops the hint, Indigo Modern caret colour: 9 combinations, 72 checks, 0 failures. `--devices` on `header-search.mjs` and `responsive.mjs`: 0 failures. `sweep.mjs --quick`: 0 failures. Unit suite passes. Not checked: by eye in a real browser.
 
+## 185. View Workflow link and modal next to Manage Notes (fast path, 2026-12-24)
+
+- **What:**
+  - The Progress panel (Basic Details and every application screen, shared summary bar) has a **View Workflow** link beside **Manage Notes** (AR عرض سير العمل, ES Ver flujo de trabajo). Both links sit together at the start of the panel foot and wrap on narrow screens.
+  - It opens a modal: a strip with the Application Number and Customer Name, then a table of the processing-stage history, oldest first: No · Stage · Processing Stage · Status (pill) · Role · Staff · Start Time · End Time · Duration. The first row is the lead conversion (lead created → application). Each stage reached lists its processing stages (e.g. Verification Maker / Checker, the Checker step under the TL / Manager role); the current stage lists its finished steps and the open one, highlighted, with no end time and a running duration. A stage that sent the application back shows a Return row; a declined application ends on a Declined row.
+  - Rows come from the stage timeline (`LOS_APP.workflowRows`, plain function). The time of a stage is shared evenly between its steps until the workflow service gives step-level history. Read-only. The modal script loads on first click.
+- **Files:** `js/pages/app-data.js` (`workflowRows`), `js/components/workflow-viewer.js` (new), `js/components/application.js` (link, lazy load), `scss/components/_application.scss` (`.los-app-summary__links`, `.los-workflow`), `css/styles.css`, `js/locales.js` (`wf.*` in EN / AR / ES), `tests/workflow-rows.test.js`, `tests/scenarios/view-workflow.mjs`.
+- **Tests:** `workflow-rows.test.js` (order, numbering, checker role, even split, open step, return, declined, lead date fallback, every seeded application): pass. `view-workflow.mjs` + `notes-manager.mjs`: 9 combinations, 189 checks, 0 failures. `view-workflow.mjs --devices`: 16 sizes, 0 failures. Unit suite passes. Not checked: other colour themes, by eye in a real browser.
+
+## 186. Lead ID Number follows the ID Type's format: Aadhaar = 12 digits (fast path, 2026-12-24)
+
+- **What:**
+  - Lead Creation (new and existing lead): when an ID Type other than the tax ID is chosen, the ID Number field uses the region pack's number format from `LOS_ID` (the same rules as the Identification screen). India: **Aadhaar** drops anything that isn't a digit while you type, is limited to 12 characters, shows the numeric keypad on phones, and Search / Save show "Aadhaar must be 12 digits" (AR / ES too) until all 12 digits are entered.
+  - The same pack rules now apply to CIN, GSTIN (format check) and Voter ID (capitals, max 10). Passport and Driving Licence stay free text (max 30). PAN is unchanged (tax ID rule). Changing the ID Type re-checks a number already in error.
+  - No country value in the page script: the formats stay in the region pack (`id-data.js`).
+- **Files:** `js/pages/id-data.js` (`digitsOnly`), `js/pages/lead-creation-page.js` (`idFormatError`, `syncIdType`, input cleaning), `js/locales.js` (`lead.err.idFormat` in EN / AR / ES), `tests/id-rules.test.js`, `tests/scenarios/lead-aadhaar-format.mjs` (new).
+- **Tests:** unit suite passes. `lead-aadhaar-format.mjs` (new and existing lead): 9 combinations, 72 checks, 0 failures. `lead-capture-flow`, `lead-existing-customer`, `lead-dedupe-reveal`, `lead-reinit-custtype-group`, `lead-to-app`, `dedupe-blacklisted` `--quick`: 0 failures. Not checked: by eye in a real browser.
+
+## 187. Compact dedupe result, grids end after the last row, footer "Powered by" centred (fast path, 2026-12-24)
+
+- **What:**
+  - Dedupe Search result banner (`.los-verdict`) is more compact: less padding top / bottom, badge 56 → 44px (icon 32 → 26px; phones 38 / 22px), headline 1.45 → 1.2rem, sub text, kicker and reason lines slightly smaller.
+  - Data tables (AG Grid, auto height) no longer keep AG Grid's 150px minimum body, so the Matching records table (and every other short table) ends right after its last row. The empty state is still the component's own `.los-dt__empty`.
+  - Footer: "Powered by" is vertically centred on the Kiya logo (was baseline-aligned).
+- **Files:** `scss/components/_feedback.scss`, `scss/components/_ag-grid.scss`, `scss/components/_footer.scss`, `css/styles.css`, `tests/scenarios/dedupe-compact.mjs` (new).
+- **Tests:** `dedupe-compact.mjs`: 9 combinations, 18 checks, 0 failures. `lead-dedupe-reveal`, `dedupe-blacklisted` `--quick`: 0 failures. `sweep.mjs --quick`: 50 pages, 0 failures. Not checked: by eye in a real browser, `--devices`.
+
+## 188. Login: animated globe in the brand panel, no dark-mode switch (fast path, 2026-12-24)
+
+- **What:**
+  - The login brand panel shows an animated globe in place of the static banner image: a slowly turning dot sphere with a graticule, pulsing hub points and arcs that grow between them, then fade. Drawn on a `<canvas>` (no video file, no new image); decorative (`aria-hidden`). Lines and dots use the panel's text colour, arcs and hubs `--login-globe-accent`. With reduced motion it is one still frame. It sizes to the panel (max 420px, never taller than 44% of the screen) and stops drawing while the panel is hidden.
+  - The brand panel stays hidden below 992px (phones and tablets show only the sign-in card); unchanged.
+  - The Dark mode switch is removed from the login page. The saved theme still applies; it is changed from the header after sign-in. The form side lost the top padding that made room for the switch.
+- **Files:** `js/components/globe.js` (new, `LOS.globe` / `LOS.globeMath`), `views/login.html`, `js/pages/login-page.js`, `scss/pages/_login.scss` (`.login-brand__globe`; `.login-tools` removed), `css/styles.css`, `tests/globe.test.js` (new), `tests/scenarios/login-globe.mjs` (new).
+- **Tests:** `globe.test.js`: pass. `login-globe.mjs` + `login-dashboard.mjs`: 9 combinations, 54 checks, 0 failures. `login-globe.mjs --devices`: 16 sizes, 0 failures. Unit suite passes. Not checked: by eye in a real browser; the unused `assets/images/background/login-banner.png` is kept.
+
+## 189. Footer "Powered by" smaller and on the logo's wordmark (fast path, 2026-12-24)
+
+- **What:**
+  - "Powered by" is smaller (.75 → .65rem) and now lines up with the Kiya.ai wordmark. Centring it on the whole logo (P§187) left it too high, because the wordmark sits in the lower part of the logo and the tick rises above it. The text is wrapped in `.app-footer__powered-text` and nudged down by .15em.
+- **Files:** `js/shell.js` (text span), `scss/components/_footer.scss`, `css/styles.css`, `tests/scenarios/dedupe-compact.mjs` and `tests/scenarios/ui-polish-menus-hints.mjs` (footer check: text centre at 50–75% of the logo height, smaller than the footer text; replaces the older centred / baseline checks).
+- **Tests:** `dedupe-compact.mjs` + `ui-polish-menus-hints.mjs`: 9 combinations, 90 checks, 0 failures. `sweep.mjs --quick`: 50 pages, 0 failures. Alignment compared in a zoomed render before choosing. Not checked: by eye in the real app, `--devices`.
+
+## 190. Login brand panel redesigned: dark navy with a network map (fast path, 2026-12-24)
+
+- **What:**
+  - The login brand panel follows the supplied mock-up; its text is unchanged (title, description, copyright). Layout top to bottom: Kiya.ai logo, short green accent rule, large title, description, network map, then a foot with a legend (Regional hub · Connection route) and the copyright.
+  - The map replaces the rotating globe from P§188: a dotted world map on an elliptical (Hammer) projection with a graticule and dotted centre axes. Nine regional hubs (Calgary, New Jersey, London, Dubai, Mumbai, Singapore, Sydney, Cape Town, São Paulo) have labels and pulse. Six bright routes and three faint ones bow between them, each with a light that travels along it. The map fills the space left in the panel. Reduced motion shows one still frame. The panel is still hidden below 992px.
+  - Land comes from Natural Earth 1:110m (public domain, world-atlas), stored in the script as a 2° bit mask, so there is no download at run time.
+  - The panel is fixed dark navy in light and dark mode. Its colours are in `_login.scss` (`$login-*`).
+  - New text in EN / AR / ES: `login.legendHub`, `login.legendRoute`, `login.city.*` (9 hubs).
+- **Files:** `js/components/network-map.js` (new, `LOS.networkMap` / `LOS.networkMapMath`; replaces `js/components/globe.js`), `views/login.html`, `js/pages/login-page.js` (`MAP_HUBS`), `scss/pages/_login.scss`, `css/styles.css`, `js/locales.js`, `tests/network-map.test.js` and `tests/scenarios/login-map.mjs` (new; replace `globe.test.js` / `login-globe.mjs`).
+- **Tests:** `network-map.test.js` (projection, land mask, fit, routes): pass. `login-map.mjs` + `login-dashboard.mjs`: 9 combinations, 54 checks, 0 failures. `login-map.mjs --devices`: 16 sizes, 0 failures. Unit suite passes. Compared with the mock-up in headless renders at 1728×1117 and 1024×768. Not checked: AR labels by eye.
+
+## 191. Screen tests run on macOS; supporting folders restored (tooling, 2026-12-28)
+
+- **What:**
+  - `tests/screens.mjs` now also finds Chrome on Windows, and Edge, Chrome or Brave on macOS (it only knew Edge on Windows). It waits up to 30 s for the browser to start (was 10 s). Safari cannot be used: it has no DevTools protocol.
+  - `docs/`, `requirments/`, `mocks/`, `tests/`, `tools/` and `README.md` restored from the P§187 copy. `.gitignore` added; the downloaded libraries in `tests/.cdn-cache/` and the old `test/` copy of the app are no longer tracked.
+- **Files:** `tests/screens.mjs`, `.gitignore`.
+- **Tests:** unit suite passes. All 73 scenarios `--quick` in Brave: 22 failures in 11 scenarios (`dash-analytics`, `dash-sections`, `dash-card-collapse`, `dash-worklist-rows`, `dash-ag-charts`, `dash-rearrange`, `emi-breakdown-chart`, `verdict-user-menu`, `ag-grid`, `loan-details`, `ui-polish-menus-hints`). The same 11 give identical results on the P§187 code; not yet investigated. Not checked: the full matrix, `--devices`, Windows.
+- **Still missing:** `tests/network-map.test.js`, `tests/scenarios/login-map.mjs` (P§190), the P§189 version of `ui-polish-menus-hints.mjs`, and `../0-Guide/`, so the guide was not rebuilt.
+
 ## Open items
 
 Moved to [`docs/gaps.md`](docs/gaps.md) §7 (2026-11-27): features SF-01…03, questions OQ-01…24, and other actions. Completed items that were struck through here (Inbox / Customer 360 screens, Group Exposure, Link Analysis, later stage screens, Basic Details demo data, light / dark / RTL check) are recorded in sections 22–26 and were not carried over.

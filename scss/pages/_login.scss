@@ -23,14 +23,24 @@
 }
 
 // ---- Brand panel ------------------------------------------------------------
+// Dark navy panel: logo, accent rule, title, description, the network map
+// (js/components/network-map.js) and a foot with the map legend and copyright.
+// The panel is always dark (light and dark theme alike), so its colours are fixed here.
+$login-navy:       #0b1733;
+$login-navy-mid:   #0e2452;
+$login-navy-end:   #123069;
+$login-route:      #6cc6ff;
+$login-hub:        #9be15d;
+$login-ink-muted:  rgba(255, 255, 255, .72);
+$login-ink-faint:  rgba(255, 255, 255, .55);
+
 .login-brand {
   position: relative;
   overflow: hidden;
   color: #fff;
   background:
-    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, .14) 0, transparent 40%),
-    radial-gradient(circle at 10% 90%, rgba(255, 255, 255, .10) 0, transparent 45%),
-    linear-gradient(135deg, var(--los-sidebar-bg) 0%, #{$los-primary-dark} 100%);
+    radial-gradient(ellipse at 50% 62%, rgba(56, 142, 255, .14) 0, transparent 55%),
+    linear-gradient(165deg, $login-navy 0%, $login-navy-mid 55%, $login-navy-end 100%);
 
   @media (max-width: #{$los-sidebar-breakpoint - 1px}) { display: none; }
 
@@ -38,44 +48,114 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 2.5rem 3rem;
+    min-height: 100vh;
+    padding: 2.5rem clamp(2rem, 4vw, 4rem) 2rem;
   }
 
-  &__content {
-    margin-block: auto;
-  }
-
-  // Illustration, centred in the panel (shrinks on short screens so the panel never scrolls)
-  &__banner {
+  &__logo {
     display: block;
-    width: 100%;
-    max-width: 420px;
-    height: auto;
-    max-height: 40vh;
-    margin: 0 auto 2.5rem;
-    object-fit: contain;
+    align-self: flex-start;
+    height: 34px;
+    width: auto;
+  }
+
+  &__content { margin-top: clamp(1.75rem, 6vh, 4.5rem); }
+
+  // Short accent rule above the title
+  &__rule {
+    display: block;
+    width: 28px;
+    height: 2px;
+    margin-bottom: 1.1rem;
+    background-color: $login-hub;
+    border-radius: 2px;
   }
 
   &__title {
     margin-bottom: 1rem;
-    font-size: 2rem;
+    font-size: clamp(2rem, 3.1vw, 2.9rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.12;
+    letter-spacing: -.02em;
   }
 
   &__text {
-    max-width: 480px;
+    max-width: 520px;
     margin-bottom: 0;
-    font-size: .95rem;
-    line-height: 1.6;
-    color: var(--los-sidebar-text-muted);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: $login-ink-muted;
+  }
+
+  // Map fills the space left; the canvas sizes itself to this box
+  &__map {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 240px;
+    margin-block: 1.25rem;
+
+    canvas {
+      --map-route: #{$login-route};
+      --map-hub: #{$login-hub};
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      font-family: inherit;
+      color: #dbeafe;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    padding: 0;
+    margin: 0;
+    font-size: .8rem;
+    color: $login-ink-muted;
+    list-style: none;
+
+    li { display: inline-flex; align-items: center; gap: .5rem; }
+  }
+
+  // Legend keys: hub = ringed dot, route = small arc
+  &__key {
+    flex-shrink: 0;
+
+    &--hub {
+      width: 11px;
+      height: 11px;
+      background: radial-gradient(circle, $login-hub 0 2px, transparent 2.5px);
+      border: 1.5px solid $login-hub;
+      border-radius: 50%;
+    }
+
+    &--route {
+      width: 16px;
+      height: 8px;
+      margin-top: 6px;
+      border-top: 1.5px solid $login-route;
+      border-radius: 50% 50% 0 0;
+    }
   }
 
   &__copy {
     margin: 0;
-    font-size: .75rem;
-    font-style: italic;
-    color: var(--los-sidebar-text-muted);
+    font-size: .7rem;
+    letter-spacing: .02em;
+    color: $login-ink-faint;
   }
 }
 
@@ -86,20 +166,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 3.5rem 1.25rem 1.25rem;
-}
-
-.login-tools {
-  position: absolute;
-  inset-block-start: 1rem;
-  inset-inline-end: 1.25rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-
-  .header-icon-btn .los-icon { font-size: var(--los-icon-md); }
-
-  &__theme { font-size: .8rem; color: var(--los-text-muted); }
+  padding: 1.25rem;
 }
 
 .login-card {

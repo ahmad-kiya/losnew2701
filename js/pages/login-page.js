@@ -20,6 +20,9 @@
     { loginId: "credit",  password: "Credit@123",  name: "John Mathew",  role: "creditManager" }
   ];
 
+  // Hub names on the brand panel's map (login.city.* keys; positions in js/components/network-map.js)
+  var MAP_HUBS = ["calgary", "newJersey", "london", "dubai", "mumbai", "singapore", "sydney", "capeTown", "saoPaulo"];
+
   var SESSION_KEY = "los.session";
   var REDIRECT_TO = "dashboard.html";
 
@@ -65,6 +68,14 @@
     }
 
     renderDemoList();
+
+    // Brand panel: network map with translated hub names (hidden with the panel below 992px)
+    var map = document.getElementById("loginMap");
+    if (map && LOS.networkMap) {
+      var labels = {};
+      MAP_HUBS.forEach(function (k) { labels[k] = t("login.city." + k); });
+      LOS.networkMap(map, { labels: labels });
+    }
 
     // Click a sample credential to fill the form
     $("#loginDemoList").on("click", ".login-demo__item", function () {
