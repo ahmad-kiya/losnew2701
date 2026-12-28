@@ -137,7 +137,7 @@
 
     set("pidTitle", title);
     set("pidFirstName", first);
-    set("pidMiddleName", "");
+    set("pidMiddleName", primary && !corporate ? l.middleName : "");
     set("pidThirdName", "");
     set("pidFamilyName", family);
     set("pidDob", corporate ? "" : p.dob);

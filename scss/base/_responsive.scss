@@ -344,7 +344,7 @@
     min-width: 0;
     margin: 0;
   }
-  .los-card__footer .los-btn-group > :last-child:nth-child(odd) {
+  .los-card__footer .los-btn-group > :nth-child(odd):not(:has(~ :not([hidden]))) {
     grid-column: 1 / -1;
   }
 }

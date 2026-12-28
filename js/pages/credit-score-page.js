@@ -42,7 +42,7 @@
     custType: function (x) { return t("cs.entity." + x); },
     geography: function (x) { return x === "resident" ? t("cs.resident") : t("lead.nat." + x); },
     product: function (x) { return t("cs.prod." + x); },
-    channel: function (x) { return t("lead.source." + x); }
+    channel: function (x) { return x ? t("lead.source." + x) : ""; }
   };
 
   /* ---------------------------------------------------------- Score Card */

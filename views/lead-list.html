@@ -54,11 +54,11 @@
           </div>
           <!-- Table controls on the start side; Help and the collapse arrow stay on the end side -->
           <div class="page-header__start">
-            <!-- Bulk decisioning: enabled once at least one lead is selected -->
+            <!-- Reject: one or more selected leads; Convert: exactly one -->
             <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="llReject" disabled
                     data-bs-toggle="modal" data-bs-target="#llRejectModal" data-i18n="lead.rejectLead">Reject Lead</button>
             <button type="button" class="los-btn los-btn--secondary los-btn--sm" id="llConvert" disabled
-                    data-bs-toggle="modal" data-bs-target="#llConvertModal" data-i18n="lead.convertToApp">Convert To App</button>
+                    data-i18n-attr="title:ll.convertHint" title="Select one lead to convert" data-i18n="lead.convert">Convert</button>
             <a href="lead-creation.html" class="los-btn los-btn--primary los-btn--sm" data-i18n="ll.newLead">New Lead</a>
           </div>
           <div class="page-header__actions">
@@ -79,23 +79,6 @@
 
     <!-- AppFooter (rendered by js/shell.js) -->
     <div id="losFooter"></div>
-  </div>
-
-  <!-- COMPONENT: Confirm modal — Convert To App (bulk) -->
-  <div class="modal fade" id="llConvertModal" tabindex="-1" aria-labelledby="llConvertTitle" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-body text-center p-4">
-          <span class="los-icon los-icon--feature los-icon--danger mb-2" data-icon="error" aria-hidden="true"></span>
-          <h2 class="modal-title mb-2" id="llConvertTitle" data-i18n="lead.convertTitle">Convert To Application</h2>
-          <p class="small text-body-secondary mb-4" id="llConvertMsg">Convert the selected lead(s) into loan applications?</p>
-          <div class="los-btn-group los-btn-group--center">
-            <button type="button" class="los-btn los-btn--secondary los-btn--sm" data-bs-dismiss="modal" data-i18n="fm.no">No</button>
-            <button type="button" class="los-btn los-btn--primary los-btn--sm" data-bs-dismiss="modal" id="llConvertConfirm" data-i18n="fm.yes">Yes</button>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 
   <!-- COMPONENT: Modal — Reject Lead (bulk): reason is mandatory; "Other" needs a free-text reason -->

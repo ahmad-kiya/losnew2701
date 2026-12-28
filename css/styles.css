@@ -2346,6 +2346,9 @@ html.los-spotlight-open {
 .los-field__status--danger {
   color: var(--los-danger-text);
 }
+.los-field__status--warning {
+  color: var(--los-warning-text);
+}
 .los-field__error {
   margin-inline-end: auto;
   color: var(--los-danger-text);
@@ -2376,6 +2379,16 @@ html.los-spotlight-open {
 }
 .los-field--error textarea.los-field__control {
   background-position: right 0.55rem top 0.6rem;
+}
+.los-field--verified .los-field__control:disabled {
+  border-color: var(--los-success-text);
+}
+.los-field--verified input.los-field__control:disabled {
+  padding-inline-end: 2.2rem;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3ccircle cx='10' cy='10' r='8' fill='%2316A34A'/%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m6.4 10.3 2.4 2.4 4.8-5'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 18px;
 }
 .los-field__group {
   display: flex;
@@ -2657,6 +2670,71 @@ html.los-spotlight-open {
   color: var(--los-text-muted);
 }
 
+.los-verify {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.625rem;
+  line-height: 13px;
+  white-space: nowrap;
+}
+.los-field__meta:has(> .los-verify:not(:empty)) {
+  padding-top: 2px;
+}
+.los-verify .los-status {
+  padding: 0 0.35rem;
+  font-size: inherit;
+  line-height: inherit;
+  text-box: normal;
+  outline: none;
+}
+.los-verify__btn {
+  position: relative;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  background: none;
+  border: 0;
+}
+.los-verify__btn::after {
+  content: "";
+  position: absolute;
+  inset: -0.3rem -0.5rem;
+}
+.los-verify__btn:focus-visible {
+  outline: 2px solid var(--los-primary);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+.los-field--verified .los-verify {
+  margin-inline-end: auto;
+}
+.los-field--error .los-verify .los-status {
+  display: none;
+}
+
+.los-otp__code {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.los-otp__error {
+  min-height: 1.2em;
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: var(--los-danger-text);
+}
+
+[dir=rtl] .los-field--verified input.los-field__control:disabled {
+  background-position: left 0.55rem center;
+}
+[dir=rtl] .los-field--verified input[type=tel].los-field__control:disabled {
+  background-position: right 0.55rem center;
+}
+
 .los-combo__native {
   position: absolute !important;
   inset-block-start: 0;
@@ -2805,6 +2883,10 @@ html.los-spotlight-open {
 [dir=rtl] .los-combo__filter {
   background-position: right 0.55rem center;
   padding: 0 2rem 0 0.6rem;
+}
+[dir=rtl] .los-combo__chevron {
+  right: auto;
+  left: 0.55rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -10098,7 +10180,7 @@ body:has(.los-fab) .back-to-top {
   }
 }
 
-/* --- Fields: a hint takes its own space at every width (it may wrap to two lines
+/* --- Fields: a hint or a verification state takes its own space at every width (it may wrap to two lines
  *     in a narrow column, e.g. Compact), so it never touches the next label ---- */
 .los-field:has(.los-field__helper:not(:empty)) {
   margin-bottom: 0.6rem;
@@ -10134,7 +10216,7 @@ body:has(.los-fab) .back-to-top {
     min-width: 0;
     margin: 0;
   }
-  .los-card__footer .los-btn-group > :last-child:nth-child(odd) {
+  .los-card__footer .los-btn-group > :nth-child(odd):not(:has(~ :not([hidden]))) {
     grid-column: 1 / -1;
   }
 }

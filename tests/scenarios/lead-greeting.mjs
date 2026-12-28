@@ -1,4 +1,4 @@
-/* Title row (page name + Quick launch) on Lead List, Lead Creation, Lead Basic Info and Rejected Lead List:
+/* Title row (page name + Quick launch) on Lead List, Lead Creation, Lead Conversion and Rejected Lead List:
  * page name, no greeting, 5 quick links, no AI briefing button, row above the page card.
  * Run: node tests/screens.mjs tests/scenarios/lead-greeting.mjs */
 const check = `(() => {
@@ -13,6 +13,6 @@ const check = `(() => {
   return true; })()`;
 export default {
   name: "Lead pages title row",
-  steps: ["lead-list", "lead-creation", "lead-basic-info", "rejected-lead-list"].map((p) =>
+  steps: ["lead-list", "lead-creation", "lead-conversion", "rejected-lead-list"].map((p) =>
     ({ label: p + " page name", go: "views/" + p + ".html", wait: `document.querySelectorAll("nav.dash-quick .dash-quick__item").length === 5`, expect: check })),
 };

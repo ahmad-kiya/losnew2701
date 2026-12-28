@@ -1,7 +1,7 @@
 /* Team / BA meeting 2026-12-10 (build 18):
  *   SF-51 header context Tenant · Module · Branch, Branch on the home branch, choices kept for the session
  *   SF-52 Inbox across the user's roles: Role column (My Roles filter removed by SF-63) (Sara Ahmed = Lending Officer + TL / Manager)
- *   SF-53 Lead Creation Reset beside Search (asks first when something was entered; an opened lead keeps its values)
+ *   SF-53 Lead Creation Reset (asks first when something was entered; an opened lead keeps its values)
  *   SF-54 long pages open with only the first panel open; an error still opens its panel
  * Run: node tests/screens.mjs tests/scenarios/meeting-1210.mjs [--quick] */
 const t = (k) => `LOS.I18n.t(${JSON.stringify(k)})`;
@@ -10,15 +10,6 @@ const setVal = (sel, v) => `jQuery(${JSON.stringify(sel)}).val(${JSON.stringify(
 const shown = (id) => `(!!document.querySelector("#${id}.show") && !bootstrap.Modal.getInstance("#${id}")._isTransitioning)`;
 const modalOpen = (id) => `!!document.querySelector("#${id}.show, #${id}.showing")`;
 const ready = `(document.readyState === "complete" && !!window.jQuery)`;
-const search = (idType, idNo, mobile) => `(async () => {
-  jQuery("#lcIdType").val(${JSON.stringify(idType)}).trigger("change");
-  jQuery("#lcIdNumber").val(${JSON.stringify(idNo)}).trigger("input");
-  jQuery("#lcMobile").val(${JSON.stringify(mobile)}).trigger("input");
-  document.getElementById("lcSearch").click();
-  ${sleep(700)};
-  const yes = document.getElementById("lcMatchYes");
-  if (yes && yes.offsetParent) { yes.click(); ${sleep(500)}; }
-  return true; })()`;
 // Collapsible panels of a page: [id, open]
 const panels = `[...document.querySelectorAll(".los-panel > .collapse")].filter((c) => document.querySelector('.los-panel__toggle[data-bs-target="#' + c.id + '"]') && !c.closest("[hidden]")).map((c) => [c.id, c.classList.contains("show")])`;
 
@@ -62,27 +53,23 @@ export default {
       do: `(sessionStorage.removeItem("los.session"), true)` },
 
     /* ---- SF-53 */
-    { label: "Lead Creation: Reset · Search (Calculate EMI removed 2026-12-10)", go: "views/lead-creation.html",
+    { label: "Lead Creation: Reset · Save · Convert", go: "views/lead-creation.html",
       expect: `(() => {
-        const ids = [...document.querySelectorAll("#lcSearch")[0].parentElement.querySelectorAll("button")].map((b) => b.id).join();
-        if (ids !== "lcReset,lcSearch") return "order " + ids;
+        const ids = [...document.querySelectorAll("#lcFooter button")].map((b) => b.id).join();
+        if (ids !== "lcReset,lcSave,lcConvert") return "order " + ids;
         return jQuery("#lcReset").text() === ${t("lead.reset")} || "label"; })()` },
     { label: "Reset on an untouched page clears without asking",
       do: `(async () => { document.getElementById("lcReset").click(); ${sleep(400)}; return true; })()`,
       expect: `!${modalOpen("lcResetModal")} || "asked on a clean page"` },
-    { label: "after a search, Reset asks first", do: search("PASSPORT", "ZX9081726", "9990001"),
-      expect: `(document.getElementById("lcSearch").disabled && !document.getElementById("lcDedupePanel").hidden) || "search not done"` },
+    { label: "something entered", do: `(${setVal("#lcIdType", "PASSPORT")}, ${setVal("#lcIdNumber", "ZX9081726")}, ${setVal("#lcMobile", "9990001")}, true)` },
     { label: "Reset opens the confirm", do: `(document.getElementById("lcReset").click(), true)`, wait: shown("lcResetModal"),
       expect: `jQuery("#lcResetTitle").text() === ${t("lc.resetTitle")} || "title"` },
     { label: "No keeps everything", do: `(async () => { jQuery("#lcResetModal [data-bs-dismiss]").first().trigger("click"); ${sleep(500)}; return true; })()`,
-      expect: `(jQuery("#lcIdNumber").val() === "ZX9081726" && document.getElementById("lcSearch").disabled) || "cleared on No"` },
+      expect: `jQuery("#lcIdNumber").val() === "ZX9081726" || "cleared on No"` },
     { label: "Yes clears the page back to the start",
       do: `(async () => { document.getElementById("lcReset").click(); ${sleep(500)}; document.getElementById("lcResetYes").click(); ${sleep(500)}; return true; })()`,
       expect: `(() => {
         if (jQuery("#lcIdNumber").val() || jQuery("#lcMobile").val()) return "fields kept";
-        if (document.getElementById("lcSearch").disabled) return "Search still locked";
-        if (!document.getElementById("lcDedupePanel").hidden) return "result still shown";
-        if (document.getElementById("lcDedupeChip").getAttribute("data-i18n") !== "dd.pending") return "chip";
         return true; })()` },
     { label: "opened lead: Reset goes back to its saved values", go: "views/lead-creation.html?id=299",
       do: `(async () => { jQuery("#lcIdNumber").val("999").trigger("input"); jQuery("#lcAmount").val("1").trigger("input");

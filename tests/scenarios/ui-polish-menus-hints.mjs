@@ -21,12 +21,14 @@ const hintsClear = `(() => {
     return true; })()`;
 
 const footerAligned = `(() => {
-    const p = document.querySelector(".app-footer__powered"), img = p && p.querySelector("img");
-    if (!img) return "no footer logo";
-    if (getComputedStyle(p).alignItems !== "baseline") return "footer logo not on the text baseline";
-    const r = document.createRange(); r.selectNodeContents(p.firstChild);
-    const t = r.getBoundingClientRect(), i = img.getBoundingClientRect();
-    return i.bottom >= t.top && i.bottom <= t.bottom + 1 || "logo bottom " + Math.round(i.bottom - t.bottom) + "px off the text"; })()`;
+        const p = document.querySelector(".app-footer__powered"); if (!p) return true;
+        const img = p.querySelector("img"), txt = p.querySelector(".app-footer__powered-text");
+        if (!img || !txt) return "footer Powered by text or logo missing";
+        const a = txt.getBoundingClientRect(), c = img.getBoundingClientRect();
+        const k = ((a.top + a.bottom) / 2 - c.top) / c.height;
+        if (k < .5 || k > .75) return "Powered by off the wordmark (centre at " + Math.round(k * 100) + "% of the logo)";
+        const fs = parseFloat(getComputedStyle(txt).fontSize), ff = parseFloat(getComputedStyle(p.closest(".app-footer")).fontSize);
+        return fs < ff || "Powered by not smaller than the footer text"; })()`;
 
 export default {
   name: "UI polish: submenus, footer, field hints",
@@ -45,8 +47,8 @@ export default {
         return true; })()` },
     { label: "basic info: footer logo aligned", expect: footerAligned },
     { label: "basic info: hints clear of labels", expect: hintsClear },
-    { label: "lead creation: Customer Type hint clear", go: "views/lead-creation.html",
-      wait: `!!document.getElementById("lcCustTypeNote")?.offsetParent`, expect: hintsClear },
+    { label: "lead creation: scheme limit hints clear", go: "views/lead-creation.html?id=299",
+      wait: `!!document.getElementById("lcAmountHelp")?.offsetParent`, expect: hintsClear },
     { label: "identification: hints clear", go: "views/identification-details.html?app=11273", expect: hintsClear },
     { label: "employment: hints clear", go: "views/employment-details.html?app=11273", expect: hintsClear },
     { label: "personal detail: hints clear", go: "views/personal-info-detail.html?app=11281", expect: hintsClear },

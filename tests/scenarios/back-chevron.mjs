@@ -6,7 +6,7 @@ const PAGES = [
   ["views/app-stage.html", "app-overview.html"],
   ["views/app-summary.html", "app-overview.html"],
   ["views/basic-info.html", "inbox.html"],
-  ["views/lead-basic-info.html?lead=299", "lead-creation.html?id=299"],
+  ["views/lead-conversion.html?lead=299", "lead-creation.html?id=299"],
   ["views/customer-360.html", null],                 // chevron hidden unless opened from an application
   ["views/lead-creation.html", "lead-list.html"],
   ["views/personal-info-detail.html", "personal-info.html"],

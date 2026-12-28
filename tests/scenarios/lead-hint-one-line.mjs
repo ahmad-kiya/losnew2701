@@ -27,19 +27,19 @@ const check = `(() => {
     }
     return true; })()`;
 
-// Narrow the Customer Type hint so it is cut at every width (the test needs one cut hint)
-const forceCut = `(document.getElementById("lcCustTypeNote").style.maxWidth = "6rem", true)`;
+// Narrow the Required Amount hint so it is cut at every width (the test needs one cut hint)
+const forceCut = `(document.getElementById("lcAmountHelp").style.maxWidth = "6rem", true)`;
 
 export default {
   name: "Field hints one line",
   steps: [
-    { label: "lead creation: hints", go: "views/lead-creation.html", expect: check },
+    { label: "lead creation: hints", go: "views/lead-creation.html?id=299", expect: check },
     { label: "lead creation: cut hint shows popover", do: forceCut, expect: `(() => {
-        const h = document.getElementById("lcCustTypeNote");
+        const h = document.getElementById("lcAmountHelp");
         if (!(h.scrollWidth > h.clientWidth + 1)) return "not cut";
         return ${check}; })()` },
     { label: "lead creation: tap opens, tap again / elsewhere closes", expect: `(() => {
-        const h = document.getElementById("lcCustTypeNote");
+        const h = document.getElementById("lcAmountHelp");
         const tap = (el) => { for (const t of ["pointerdown", "pointerup"]) el.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: "touch" }));
           el.dispatchEvent(new MouseEvent("mouseover", { bubbles: true, relatedTarget: document.body })); };
         const n = () => jQuery(".los-dt-popover").length;

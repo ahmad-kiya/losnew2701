@@ -15,14 +15,21 @@
  *                                 Inbox until its Submit is pressed once
  *   LOS_LEAD.store.reinitiate(oldId, data) → new lead linked to the rejected one
  *   LOS_LEAD.dedupe({ tin, mobile, email }, excludeId) → match rows
+ *   LOS_LEAD.customerSearch({ tin, mobile, email, idType, idNumber }, excludeId)
+ *                                 → dedupe rows + core banking accounts, each with a
+ *                                 relationship code (Lead Conversion, SF-140)
+ *   LOS_LEAD.hardAlert(rows, product) → i18n key of the rule that blocks conversion, or ""
+ *   LOS_LEAD.verification(lead) → { mobile, id }: true when the current value was
+ *                                 confirmed by OTP (SF-139); a changed value is not
+ *   LOS_LEAD.readyToConvert(lead) → numbers verified and Dedupe Check done (dedupeStamp / dedupeDone)
+ *   LOS_LEAD.verifyStamp(lead, "mobile" | "id") → lead.verified with that value added
  *   LOS_LEAD.exposure(row) → facilities for the Exposure popup
  *   LOS_LEAD.isPopulated(lead) → true when the lead was filled by Populate from a
  *                                 dedupe match (existing customer, SF-134)
  *   LOS_LEAD.employmentOf(lead) → { nature, employer, position, doj, empType, income }
  *                                 of an existing customer (from its CIF), or null
  *
- * Populated leads keep populatedFrom ("cif" | "lead"), cif and sourceLead; their
- * Customer Details are read-only on Lead Basic Info.
+ * Populated leads keep populatedFrom ("cif" | "lead"), cif and sourceLead.
  *
  * Leads are kept in sessionStorage ("los.leads"), so every new browser session
  * starts from the seed below. A session holding an older seed (SEED_VERSION)
@@ -156,7 +163,7 @@
   }
   var STORE_KEY = "los.leads";
   // Bump when SEED changes: sessions holding an older copy are reseeded
-  var SEED_VERSION = "2026-12-23-progress";
+  var SEED_VERSION = "2026-12-28-dedupe-check";
   var VERSION_KEY = "los.leads.version";
 
   /* ---------------------------------------------------------- Seed leads */
@@ -228,6 +235,10 @@
     corp({ id: 151, status: "converted", appId: "11219", priority: "low", appType: "creditReview", stage: "Credit Assessment", returnedFrom: "Offering", returnReason: "Updated management accounts needed before the offer", activity: 0, stageProgress: .2, officer: "Rohan Joshi", allocatedTo: "John Mathew", stageHoursAgo: 12, createdDaysAgo: 9,
       branch: "5", idType: "CIN", idNumber: "U51909MH2008PTC000912", mobile: "9878812004", email: "accounts@bulahardware.co.in", product: "BF", subProduct: "WC", scheme: "WC01", amount: 4800000, tenure: 24, source: "direct", nearestBranch: "5", leadType: "warm",
       companyType: "privateShares", businessType: "privateLtd", companyName: "Bharat Hardware Ltd", regDate: "2008-03-11", regCountry: "India", regNo: "U51909MH2008PTC000912", tin: "CPRCP4567Y", risk: "low", riskReason: "Annual limit review", lastActivity: "2026-11-21" }),
+    // Lead Conversion demo: the LOS record of CIF 00125 (other product category, so it does not block)
+    ind({ id: 163, status: "converted", appId: "11207", priority: "low", stage: "Verification", activity: 0, stageProgress: .3, officer: "Kavya Raj", allocatedTo: "Kavya Raj", stageHoursAgo: 4, createdDaysAgo: 6,
+      branch: "2", idType: "AADHAAR", idNumber: "444433332222", mobile: "3432435345", email: "richard@example.com", product: "BF", subProduct: "MSME", scheme: "MS01", amount: 1500000, tenure: 36, source: "direct", nearestBranch: "2", leadType: "warm",
+      title: "mr", surname: "Miles", firstName: "Richard", gender: "male", dob: "1988-06-17", tin: "BKQPM4821R", risk: "low", riskReason: "Existing customer – good repayment", populatedFrom: "cif", cif: "00125", lastActivity: "2026-12-24" }),
     // Declined at Credit Assessment by the Credit Manager (closed; not in the Inbox).
     //   closedHoursAgo is resolved against "now" when the store is seeded (→ closedOn)
     ind({ id: 262, status: "converted", appId: "11273", priority: "medium", stage: "Credit Assessment", activity: 1, stageProgress: .6, officer: "Suresh Pillai", allocatedTo: "John Mathew", stageHoursAgo: 40, createdDaysAgo: 10, deposit: 360000,
@@ -260,7 +271,20 @@
       employment: { nature: "salaried", employer: "Air India", position: "Flight Operations Officer", doj: "2013-11-04", empType: "permanent", income: 110000 } },
     { cif: "44890", name: "HASSAN ALI", idType: "PAN", idNumber: "FCHPE4911C", mobileCc: "+91", mobile: "9866900331", email: "hassan.ali@gmail.com", status: "Active", branch: "1",
       fill: { title: "mr", surname: "Ali", firstName: "Hassan", gender: "male", dob: "1956-09-30", tin: "FCHPE4911C", risk: "medium", riskReason: "Retired, pension income", docs: 2 },
-      employment: { nature: "retired", employer: "", position: "", doj: "", empType: "", income: 48000 } }
+      employment: { nature: "retired", employer: "", position: "", doj: "", empType: "", income: 48000 } },
+    // Lead Conversion demo: found in LMS and core banking by mobile, email or Aadhaar
+    { cif: "00125", name: "RICHARD MILES", idType: "AADHAAR", idNumber: "444433332222", mobileCc: "+91", mobile: "3432435345", email: "richard@example.com", status: "Active", branch: "2",
+      fill: { title: "mr", surname: "Miles", firstName: "Richard", gender: "male", dob: "1988-06-17", tin: "BKQPM4821R", risk: "low", riskReason: "Existing customer – good repayment", docs: 3 },
+      employment: { nature: "salaried", employer: "Larsen & Toubro", position: "Project Manager", doj: "2014-02-10", empType: "permanent", income: 135000 } }
+  ];
+
+  // Core banking accounts by CIF (Lead Conversion → Customer Search Results)
+  //   type: savings | current
+  var ACCOUNTS = [
+    { cif: "00125", type: "savings" },
+    { cif: "31824", type: "savings" },
+    { cif: "40219", type: "savings" },
+    { cif: "61037", type: "current" }
   ];
 
   // Facilities per CIF (Customer 360 / Exposure popup)
@@ -286,6 +310,9 @@
     "52207": [
       { ref: "LN-2024-006115", product: "Personal Finance", subProduct: "Motor Vehicle Finance", sanctioned: 1520000, disbursed: 1520000, outstanding: 913624, overdue: 0, status: "disbursed", stage: "Active", opened: "2024-04-08", tenure: 60, instalment: 32496 }
     ],
+    "00125": [
+      { ref: "LN-2024-007216", product: "Personal Finance", subProduct: "Motor Vehicle Finance", sanctioned: 900000, disbursed: 900000, outstanding: 412350, overdue: 0, status: "disbursed", stage: "Active", opened: "2024-05-15", tenure: 48, instalment: 24594, closing: "2028-05-15" }
+    ],
     "44890": [
       { ref: "LN-2015-000482", product: "Personal Finance", subProduct: "Home Loan", sanctioned: 10000000, disbursed: 10000000, outstanding: 0, overdue: 0, status: "closed", stage: "Closed", opened: "2015-09-01", tenure: 120, instalment: 118000, closing: "2025-09-01" },
       { ref: "LN-2023-008830", product: "Personal Finance", subProduct: "Unsecured Personal Loan", sanctioned: 600000, disbursed: 600000, outstanding: 244814, overdue: 16400, status: "disbursed", stage: "Active", opened: "2023-10-05", tenure: 36, instalment: 20048 }
@@ -307,7 +334,7 @@
   function branchName(code) { var b = find(BRANCHES, code); return b ? b.name : ""; }
 
   function leadName(l) {
-    return l.category === "individual" ? [l.firstName, l.surname].filter(Boolean).join(" ") : (l.companyName || "");
+    return l.category === "individual" ? [l.firstName, l.middleName, l.surname].filter(Boolean).join(" ") : (l.companyName || "");
   }
   function digits(s) { return String(s || "").replace(/\D/g, ""); }
   // ID compare key: capitals and digits (India PAN has letters)
@@ -487,7 +514,7 @@
     read().forEach(function (l) {
       if (String(l.id) === String(excludeId) || !hit(leadTin(l), l.mobile, l.email)) return;
       out.push({
-        key: "L" + l.id, origin: "LOS", leadId: l.id, appId: l.status === "converted" ? l.appId : "", cif: "",
+        key: "L" + l.id, origin: "LOS", leadId: l.id, appId: l.status === "converted" ? l.appId : "", cif: l.cif || "",
         name: leadName(l).toUpperCase(), idType: l.idType, idNumber: l.idNumber, mobile: l.mobile, email: l.email,
         stage: l.status === "rejected" ? "Rejected" : l.status === "converted" ? l.stage : "Lead",
         kind: l.status === "rejected" ? "rejectedLead" : l.status === "converted" ? "application" : "activeLead",
@@ -501,6 +528,82 @@
         mobile: c.mobile, email: c.email, stage: "", kind: "customer", custStatus: c.status, branch: branchName(c.branch), customer: c
       });
     });
+    return out;
+  }
+
+  /** Lead Conversion search: the dedupe matches plus records with the same ID number,
+   *  and the core banking accounts of the customers found. row.relation = lcv.rel.* code */
+  function customerSearch(q, excludeId) {
+    var rows = dedupe(q, excludeId), have = {}, num = idKey(q.idNumber);
+    rows.forEach(function (r) { have[r.key] = 1; });
+    if (q.idType && num) {
+      // dedupe() compares tax IDs only: also match any other ID type by its number
+      var same = function (o) { return o.idType === q.idType && idKey(o.idNumber) === num; };
+      read().filter(same).forEach(function (l) {
+        dedupe({ tin: leadTin(l), mobile: l.mobile, email: l.email }, excludeId).forEach(function (r) {
+          if (r.key === "L" + l.id && !have[r.key]) { have[r.key] = 1; rows.push(r); }
+        });
+      });
+      CIFS.filter(same).forEach(function (c) {
+        dedupe({ tin: c.fill.tin, mobile: c.mobile, email: c.email }).forEach(function (r) {
+          if (r.key === "C" + c.cif && !have[r.key]) { have[r.key] = 1; rows.push(r); }
+        });
+      });
+    }
+    rows.forEach(function (r) { r.relation = relationOf(r); });
+    rows.filter(function (r) { return r.kind === "customer"; }).forEach(function (r) {
+      ACCOUNTS.filter(function (a) { return a.cif === r.cif; }).forEach(function (a) {
+        rows.push(Object.assign({}, r, { key: "A" + a.cif + a.type, origin: "CBS",
+          relation: r.custStatus === "Blacklisted" ? "blacklisted" : a.type }));
+      });
+    });
+    return rows;
+  }
+  function relationOf(r) {
+    if (r.kind === "activeLead") return "openLead";
+    if (r.kind === "rejectedLead") return "rejectedLead";
+    if (r.kind === "application") return r.lead.closed ? "appClosed" : "appProgress";
+    if (r.custStatus === "Blacklisted") return "blacklisted";
+    var loans = EXPOSURE[r.cif] || [];
+    function has(st) { return loans.some(function (x) { return x.status === st; }); }
+    return has("disbursed") ? "loanActive" : has("closed") ? "loanClosed" : "customer";
+  }
+
+  /** The rule that stops a conversion → i18n key, or "" when clear */
+  function hardAlert(rows, productCode) {
+    if (rows.some(function (r) { return r.kind === "customer" && r.custStatus === "Blacklisted"; })) return "dd.alert.blacklistedShort";
+    if (rows.some(function (r) { return r.kind === "activeLead"; })) return "dd.alert.activeLead";
+    if (rows.some(function (r) { return r.kind === "application" && r.product === productCode; })) return "dd.alert.sameProduct";
+    return "";
+  }
+
+  /* ------------------------------------------------------ Verification */
+  // lead.verified = { mobile: { value, at, by }, id: { value, at, by } }. The value is
+  // kept, so a number changed later no longer counts as verified.
+  function verifyValue(l, what) {
+    if (what === "mobile") return l.mobile ? (l.mobileCc || "") + digits(l.mobile) : "";
+    return l.idType && l.idNumber ? l.idType + ":" + idKey(l.idNumber) : "";
+  }
+  function verification(l) {
+    var v = (l && l.verified) || {};
+    function ok(what) { var now = verifyValue(l, what); return !!now && !!v[what] && v[what].value === now; }
+    return { mobile: !!l && ok("mobile"), id: !!l && ok("id") };
+  }
+  /* Dedupe Check: lead.dedupe = { key, at, by }. The key holds the numbers that were
+   * searched, so a check no longer counts once one of them changes. */
+  function dedupeKey(l) {
+    return [digits(l.mobile), String(l.email || "").trim().toLowerCase(), l.idNumber ? (l.idType || "") + ":" + idKey(l.idNumber) : ""].join("|");
+  }
+  function dedupeDone(l) { return !!l && !!l.dedupe && l.dedupe.key === dedupeKey(l); }
+  function dedupeStamp(l) { return { key: dedupeKey(l), at: new Date().toISOString(), by: currentUser() }; }
+  /** Submit rule: mobile verified, ID verified when one is entered, Dedupe Check done */
+  function readyToConvert(l) {
+    var v = verification(l);
+    return v.mobile && (v.id || !(l && l.idNumber)) && dedupeDone(l);
+  }
+  function verifyStamp(l, what) {
+    var out = Object.assign({}, l.verified);
+    out[what] = { value: verifyValue(l, what), at: new Date().toISOString(), by: currentUser() };
     return out;
   }
 
@@ -540,7 +643,8 @@
     CURRENCIES: CURRENCIES, TENURE_UNITS: TENURE_UNITS, tenureMonths: tenureMonths,
     PHONE_CODES: PHONE_CODES, TITLES: TITLES, GENDERS: GENDERS,
     product: product, subProduct: subProduct, scheme: scheme, branchName: branchName, leadName: leadName, leadTin: leadTin,
-    today: today, store: store, dedupe: dedupe, exposure: exposure, currentUser: currentUser,
+    today: today, store: store, dedupe: dedupe, customerSearch: customerSearch, hardAlert: hardAlert,
+    verification: verification, verifyStamp: verifyStamp, dedupeDone: dedupeDone, dedupeStamp: dedupeStamp, readyToConvert: readyToConvert, exposure: exposure, currentUser: currentUser,
     isPopulated: isPopulated, employmentOf: employmentOf
   };
 })(window);

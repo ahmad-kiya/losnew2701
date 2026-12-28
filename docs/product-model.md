@@ -98,7 +98,7 @@ What the prototype holds today, and what the target adds.
 
 | Entity | Today | Target additions |
 |---|---|---|
-| **Lead** | `LOS_LEAD.store`. Status `active` · `rejected` · `converted`; lead type Hot / Warm / Cold; cold leads auto-reject after 30 days; Re-Initiate creates a new linked lead | — |
+| **Lead** | `LOS_LEAD.store`. Status `active` · `rejected` · `converted`; lead type Hot / Warm / Cold; cold leads auto-reject after 30 days; Re-Initiate creates a new linked lead. `verified` keeps the mobile and ID confirmed by OTP (SF-139); it counts only while the value is unchanged. `dedupe` keeps the Dedupe Check in the same way (SF-141) | — |
 | **Application** | A converted lead (`appId`). `stage` (6 BRD stages), `activity` (processing step in the stage), `allocatedTo`, `closed`: `""` · `disbursed` · `declined` | Application type with its own workflow template (D3); `rejected` · `withdrawn` end states (D1); Rejected queue with re-initiate |
 | **Stage history** | `lead.history`: `{ stage, start, end, by, action }`, actions `submit` · `return` · `decline` · `handover` · `rework`; a customer Appeal at Offering is a `return` to Credit Assessment marked `appeal: true` (SF-118) | Reason code on every action; Comments & Notes; Hold (KIV) / Pull Back; Opinion; Appeal with reassignment by the Lending Officer |
 | **Existing loan** | Per application and customer: `LOS_DEBT.store` (`debt-data.js`). Account Status `open` · `upToDate` · `arrears` · `litigation` (count toward the totals) · `inquiry` · `closed` · `writeOff`; source `lms` (the lender's own loans, locked) or `debt` | Live LMS / Core and credit-bureau adapters (D10) |
@@ -135,9 +135,9 @@ Every external system is a **mock adapter** in the prototype, with a shared **In
 | Adapter | Used for | Region examples |
 |---|---|---|
 | Credit bureau | Score, exposure, inquiries | CIBIL (India), AECB (UAE), SIMAH (KSA), CIRBE (Spain), Equifax-style. Prototype: Credit Bureau Response fetches from a mock adapter built from the Debt screen (SF-115) |
-| Core banking / LMS | Customer search, exposure, loan account creation, disbursement, servicing data. Prototype: Charges' Send for Payment marks Requested; Refresh Status returns Paid (SF-93) | — |
+| Core banking / LMS | Customer search, exposure, loan account creation, disbursement, servicing data. Prototype: Lead Conversion searches LMS customers and core banking accounts in the seed data (SF-140); Charges' Send for Payment marks Requested; Refresh Status returns Paid (SF-93) | — |
 | eKYC / AML screening | ID check, PEP / sanctions | — |
 | Documents / e-signature | Upload, archive, signed loan kit. Prototype: Documentation keeps files under 1 MB in the session (SF-80) | — |
 | Insurer | Quotes, policy issue, renewals. Prototype: Insurance Quotation prices from a sample rate table in the region pack (SF-106) | — |
-| Notifications | Email, SMS, in-app | — |
+| Notifications | Email, SMS, in-app. Prototype: the OTP popup uses a fixed demo code and sends nothing (SF-139, OQ-132) | — |
 | Search / AI assistant | Global search over applications, leads and screens; answers to questions about the user's work. Prototype: Kiya AI Spotlight with fixed demo question rules over the session data (`search-core.js`, SF-124 / SF-125); service, data access and question set open (OQ-124) | — |

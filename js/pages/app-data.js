@@ -1227,7 +1227,8 @@
     "78333": { since: "2017-09-12", segment: "Retail", nationality: "Australian" },
     "40219": { since: "2021-06-30", segment: "Retail", nationality: "Indian" },
     "52207": { since: "2024-03-12", segment: "Retail", nationality: "Indian" },
-    "44890": { since: "2009-08-03", segment: "Retail", nationality: "Indian" }
+    "44890": { since: "2009-08-03", segment: "Retail", nationality: "Indian" },
+    "00125": { since: "2016-09-20", segment: "Retail", nationality: "Indian" }
   };
 
   var DEPOSITS = {

@@ -2721,6 +2721,50 @@ Every UI icon now comes from one font, Material Symbols Rounded, through one com
 - **Tests:** unit suite passes. All 73 scenarios `--quick` in Brave: 22 failures in 11 scenarios (`dash-analytics`, `dash-sections`, `dash-card-collapse`, `dash-worklist-rows`, `dash-ag-charts`, `dash-rearrange`, `emi-breakdown-chart`, `verdict-user-menu`, `ag-grid`, `loan-details`, `ui-polish-menus-hints`). The same 11 give identical results on the P§187 code; not yet investigated. Not checked: the full matrix, `--devices`, Windows.
 - **Still missing:** `tests/network-map.test.js`, `tests/scenarios/login-map.mjs` (P§190), the P§189 version of `ui-polish-menus-hints.mjs`, and `../0-Guide/`, so the guide was not rebuilt.
 
+## 192. Lead Creation form, OTP verification and Lead Conversion page (SF-138, SF-139, SF-140, 2026-12-28)
+
+- **What:**
+  - **Lead Creation** follows the supplied screen: Basic Details and More Details (Optional), with separate first, middle and last names (Company Name for Corporate / Group). Footer: Reset, Save, Convert. Convert saves the lead and opens Lead Conversion.
+  - **Lead Conversion** (new page, replaces Lead Basic Info): lead summary, customer details, product and loan, and customer search results from LMS, core banking, leads and applications. Submit creates the application and opens the Inbox; it is stopped for a blacklisted customer, an open lead or an application for the same product.
+  - **OTP:** mobile and ID are verified in a popup opened from under the field. A verified field is locked, with a green tick and a Verified tag, and stays so after a reload. Demo code 123456; nothing is sent.
+  - **Lead List:** Convert opens Lead Conversion for one selected lead. The bulk convert popup is removed.
+  - **Removed with the Basic Info page:** the read-only customer view (`?app=`) and the Employment Details panel for populated customers.
+  - **Also fixed:** in Arabic, the arrow of every searchable select sat on top of its text. A lead saved without a lead type or source showed a raw key or a wrong value in lists.
+  - Demo data: customer CIF 00125 (Richard Miles) in LMS and core banking; `SEED_VERSION` raised.
+- **Files:** `views/lead-conversion.html`, `js/pages/lead-conversion-page.js`, `js/pages/lead-form.js` (rules shared by both pages), `js/components/otp-verify.js` (new); `views/lead-creation.html`, `views/lead-list.html`, `js/pages/lead-creation-page.js`, `lead-list-page.js`, `rejected-lead-list-page.js`, `lead-data.js`, `id-data.js`, `app-data.js`, `inbox-page.js`, `basic-info-page.js`, `personal-info-detail-page.js`, `credit-score-page.js`, `js/locales.js`, `scss/components/_fields.scss`, `_select-search.scss`, `scss/base/_responsive.scss`, `css/styles.css`. Removed: `views/lead-basic-info.html`, `js/pages/lead-basic-info-page.js` and five scenarios for the old flow (`lead-to-app`, `lead-basic-info-names`, `lead-existing-customer`, `lead-dedupe-reveal`, `lead-no-emi-optional`).
+- **Tests:** unit suite passes (new: `otp-rules.test.js`). `lead-conversion.mjs` (new), 9 combinations: 171 checks, 0 failures. Both lead pages on 16 device sizes: 0 failures. `sweep.mjs --quick`: 50 pages, 0 failures. All other scenarios `--quick`: 17 failures in 10 scenarios (`ag-grid`, `dash-ag-charts`, `dash-analytics`, `dash-card-collapse`, `dash-rearrange`, `dash-sections`, `dash-worklist-rows`, `emi-breakdown-chart`, `loan-details`, `verdict-user-menu`), the ones already failing in P§191; not investigated. Not checked: Safari, `responsive.mjs`.
+- **Docs:** `docs/screen-inventory.md` was edited by hand and the Project Guide was not updated, because `../0-Guide/` is missing.
+- `tests/network-map.test.js`, `tests/scenarios/login-map.mjs` and the P§189 `ui-polish-menus-hints.mjs`, listed as missing in P§191, are restored.
+
+## 193. Lead Creation: Customer Category in Basic Details, "Proceed to Conversion" (fast path, 2026-12-28)
+
+- **What:** Customer Category moves from More Details to the first field of Basic Details and is mandatory; Individual stays preselected. The Convert button on Lead Creation reads **Proceed to Conversion** (EN / AR / ES). The Lead List button is still Convert. On phones the last visible footer button spans the row even when hidden buttons follow it.
+- **Files:** `views/lead-creation.html`, `js/locales.js` (`lead.proceedConversion`), `js/pages/lead-creation-page.js` (comments), `scss/base/_responsive.scss`, `css/styles.css`, `tests/scenarios/lead-conversion.mjs`.
+- **Tests:** unit suite passes. `lead-conversion.mjs`: 9 combinations, 171 checks, 0 failures. `sweep.mjs --quick`: 50 pages, 0 failures; `--devices`: 16 sizes, 0 failures. Six other lead scenarios `--quick`: 0 failures. Not checked: Safari.
+
+## 194. Lead Conversion: Dedupe Check, Submit locked until ready (SF-141, 2026-12-28)
+
+- **What:**
+  - Layout follows the supplied screen, with Middle Name kept: Application Type is a dropdown, Surname comes before First Name, Scheme stays optional (on request; the screen shows a *), and "Verified" / "Not verified" are tags with a Verify button.
+  - **Dedupe Check** (footer) runs the customer search. Search Again and the search on page load are removed. Submit is disabled, with a hint, until the numbers are verified and the check is done. Changing mobile, email or ID clears the result.
+  - ID Type starts on Aadhaar for an individual without an ID; an ID type without a number counts as no ID.
+  - The result banner shows only for a hard alert, a rejected lead or no match. Every row has View Details; View Exposure is inside it for LMS customers. The LMS customer is preselected.
+  - Demo data: application 11207 (Richard Miles, MSME loan, Verification), so the search also finds LOS. It adds one row to the Inbox and the Dashboard figures. `SEED_VERSION` raised.
+- **Files:** `views/lead-conversion.html`, `js/pages/lead-conversion-page.js`, `lead-form.js`, `lead-data.js`, `id-data.js`, `js/locales.js`, `scss/components/_fields.scss`, `css/styles.css`, `tests/lead-convert-rules.test.js` (new), `tests/otp-rules.test.js`, scenarios `lead-conversion`, `lead-reinit-custtype-group`, `dedupe-blacklisted`, `dedupe-compact`, `verdict-user-menu`.
+- **Tests:** unit suite passes. `lead-conversion.mjs`: 9 combinations, 189 checks, 0 failures; `lead-reinit-custtype-group`, `dedupe-blacklisted`, `dedupe-compact`: 9 combinations, 0 failures. Lead Conversion on 16 device sizes and `sweep.mjs --quick` (50 pages): 0 failures. All other scenarios `--quick`: the same 17 failures in the same 10 scenarios as P§192. Not checked: Safari.
+
+## 195. Lead Conversion: compact verification row (fast path, 2026-12-28)
+
+- **What:** "Verified" / "Not verified" are smaller tags and Verify is a small link again (was a button). They fit in the normal space between two field rows, so the rows no longer move apart.
+- **Files:** `scss/components/_fields.scss`, `scss/base/_responsive.scss`, `css/styles.css`, `js/pages/lead-conversion-page.js`, `tests/scenarios/lead-conversion.mjs` (checks the row spacing and that nothing touches the next label).
+- **Tests:** `lead-conversion.mjs`: 9 combinations, 189 checks, 0 failures. Lead Conversion on 16 device sizes: 0 failures. Not checked: Safari.
+
+## 196. Lead Conversion: Dedupe Check result as a banner again (fast path, 2026-12-28)
+
+- **What:** the result of Dedupe Check shows on the page as the large verdict banner used before (green No duplicates found, blue Existing records found, red Hard alert raised, each with its reasons), above Customer Search Results, for every result. It replaces the toast. The page scrolls to it. With no match the empty results panel is hidden. Replaces the P§194 rule that hid the banner on a plain match.
+- **Files:** `views/lead-conversion.html`, `js/pages/lead-conversion-page.js`, `js/locales.js` (`lcv.found` removed), `tests/scenarios/lead-conversion.mjs`.
+- **Tests:** unit suite passes. `lead-conversion`, `lead-reinit-custtype-group`, `dedupe-blacklisted`, `dedupe-compact`: 9 combinations, 0 failures. `verdict-user-menu`: only the known user-menu position failure. Lead Conversion on 16 device sizes: 0 failures. Not checked: Safari.
+
 ## Open items
 
 Moved to [`docs/gaps.md`](docs/gaps.md) §7 (2026-11-27): features SF-01…03, questions OQ-01…24, and other actions. Completed items that were struck through here (Inbox / Customer 360 screens, Group Exposure, Link Analysis, later stage screens, Basic Details demo data, light / dark / RTL check) are recorded in sections 22–26 and were not carried over.

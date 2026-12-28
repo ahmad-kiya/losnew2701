@@ -1,11 +1,11 @@
 /* Lead Creation: ID Number follows the region pack's format for the chosen ID Type
- * (India: Aadhaar = 12 digits). Letters are dropped while typing, max 12, and Search
+ * (India: Aadhaar = 12 digits). Letters are dropped while typing, max 12, and Save
  * shows "Aadhaar must be 12 digits" until all 12 digits are entered. New and existing lead.
  * Run: node tests/screens.mjs tests/scenarios/lead-aadhaar-format.mjs */
 const setType = (v) => `(jQuery("#lcIdType").val("${v}").trigger("change"), true)`;
 const type = (v) => `(() => { const el = document.getElementById("lcIdNumber"); el.value = "${v}";
     el.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`;
-const search = `(document.getElementById("lcSearch").click(), true)`;
+const save = `(document.getElementById("lcSave").click(), true)`;
 const field = `document.getElementById("lcIdNumber").closest(".los-field")`;
 const hasError = `${field}.classList.contains("los-field--error")`;
 const errText = `${field}.querySelector(".los-field__error").textContent`;
@@ -17,9 +17,9 @@ const steps = (label, go) => [
       if (el.maxLength !== 12) return "maxlength " + el.maxLength;
       if (el.inputMode !== "numeric") return "inputmode " + el.inputMode;
       return true; })()` },
-  { label: label + ": short Aadhaar blocks Search", do: search,
+  { label: label + ": short Aadhaar blocks Save", do: save,
     expect: `${hasError} && /12/.test(${errText}) || "no format error: " + ${errText}` },
-  { label: label + ": 12 digits clears the error", do: type("234567890123") + " && " + search,
+  { label: label + ": 12 digits clears the error", do: type("234567890123") + " && " + save,
     expect: `!${hasError} || "still in error: " + ${errText}` },
   { label: label + ": switching to Passport lifts the 12 limit", do: setType("PASSPORT") + " && " + type("N0417733"),
     expect: `document.getElementById("lcIdNumber").maxLength === 30 && document.getElementById("lcIdNumber").value === "N0417733"` }

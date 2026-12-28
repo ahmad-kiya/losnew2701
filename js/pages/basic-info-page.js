@@ -214,7 +214,7 @@
     }
     set("biTitle", corporate ? "" : l.title);
     set("biFirstName", corporate ? "" : l.firstName);
-    set("biMiddleName", "");
+    set("biMiddleName", corporate ? "" : l.middleName);
     set("biThirdName", "");
     set("biFamilyName", corporate ? "" : l.surname);
     set("biDob", corporate ? "" : l.dob);
@@ -232,7 +232,9 @@
     set("biDoj", emp.joining);
 
     // Identification: the ID captured on the lead
-    $("#biIdType").html('<option value="' + esc(l.idType) + '" data-i18n="lead.idType.' + esc(l.idType) + '">' + esc(t("lead.idType." + l.idType)) + "</option>");
+    $("#biIdType").html(l.idType
+      ? '<option value="' + esc(l.idType) + '" data-i18n="lead.idType.' + esc(l.idType) + '">' + esc(t("lead.idType." + l.idType)) + "</option>"
+      : '<option value=""></option>');
     set("biIdNumber", l.idNumber);
     // Issue / expiry from Identification Details (SF-33)
     var leadId = (p.ids || []).filter(function (r) { return r.type === l.idType; })[0] || {};

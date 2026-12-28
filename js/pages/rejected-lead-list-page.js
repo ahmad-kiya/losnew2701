@@ -25,7 +25,7 @@
     { key: "mobileFull", titleKey: "ll.col.mobile" },
     { key: "productName", titleKey: "lead.product" },
     { key: "subProductName", titleKey: "lead.subProduct" },
-    { key: "source", titleKey: "ll.col.source", format: function (v) { return t("lead.source." + v); } },
+    { key: "source", titleKey: "ll.col.source", format: function (v) { return v ? t("lead.source." + v) : ""; } },
     { key: "createdBy", titleKey: "ll.col.createdBy" },
     { key: "createdOn", titleKey: "ll.col.createdOn", format: fmtDate, sortValue: function (r) { return r.createdOn; } },
     { key: "rejectedOn", titleKey: "rl.col.rejectedOn", format: fmtDate, sortValue: function (r) { return r.rejectedOn; } },

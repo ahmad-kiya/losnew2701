@@ -1,28 +1,25 @@
 /* Dedupe verdict banner (SF: out of the panel, larger) and the user menu (P3 accent list).
- * - Lead Creation: the dedupe result is a .los-verdict in the page flow (no .los-panel, no Hide toggle):
- *   clear → success tone + New Lead; blacklisted / active lead → danger tone with reasons; headline ≥ 18px.
+ * - Lead Conversion: the search result is a .los-verdict:
+ *   clear → success tone; blacklisted / active lead → danger tone with reasons; headline ≥ 15px.
  *   match → review tone in the theme colour (same as the Populate button).
  * - Header: the user menu opens 8px below the header, white initials, surface background, no Soon badge; shows the identity block and two groups; every item's icon sits in one column;
  *   the Dark mode switch is on the same row as its icon and label; accent top border is the primary colour.
  * Run: node tests/screens.mjs tests/scenarios/verdict-user-menu.mjs [--quick] */
 const sleep = (ms) => `await new Promise((r) => setTimeout(r, ${ms}))`;
-const search = (idType, idNo, mobile) => `(async () => {
-  jQuery("#lcIdType").val(${JSON.stringify(idType)}).trigger("change");
-  jQuery("#lcIdNumber").val(${JSON.stringify(idNo)}).trigger("input");
-  jQuery("#lcMobile").val(${JSON.stringify(mobile)}).trigger("input");
-  document.getElementById("lcSearch").click();
-  ${sleep(700)};
-  const yes = document.getElementById("lcMatchYes");
-  if (yes && yes.offsetParent) { yes.click(); ${sleep(500)}; }
-  return true; })()`;
+// Opens Lead Conversion on a new lead holding these numbers with the Dedupe Check done
+const search = (idType, idNo, mobile) => `(() => {
+  LOS_LEAD.store.reset();
+  const l = LOS_LEAD.store.save({ category: "individual", appType: "new", customerType: "main", firstName: "Test", surname: "Lead", product: "BF",
+    idType: ${JSON.stringify(idType)}, idNumber: ${JSON.stringify(idNo)}, mobileCc: "+91", mobile: ${JSON.stringify(mobile)} });
+  LOS_LEAD.store.save({ id: l.id, dedupe: LOS_LEAD.dedupeStamp(l) });
+  location.href = "lead-conversion.html?lead=" + l.id; return true; })()`;
+const result = `/lead-conversion/.test(location.pathname) && document.readyState === "complete" && !!document.querySelector("#cvVerdict .los-verdict")`;
 const verdict = (tone) => `(() => {
-  const v = document.querySelector("#lcDedupePanel .los-verdict");
+  const v = document.querySelector("#cvVerdict .los-verdict");
   if (!v) return "no verdict banner";
-  if (v.closest(".los-panel")) return "verdict still inside a panel";
-  if (document.getElementById("lcDedupeBody")) return "old collapsible body still on the page";
   if (!v.classList.contains("los-verdict--${tone}")) return "tone: " + v.className;
   const title = v.querySelector(".los-verdict__title");
-  if (!title || parseFloat(getComputedStyle(title).fontSize) < 18) return "headline not large";
+  if (!title || parseFloat(getComputedStyle(title).fontSize) < 15) return "headline not large";
   const badge = getComputedStyle(v.querySelector(".los-verdict__badge .los-icon"), "::before").content;
   if (badge === "none" || badge === '""') return "badge glyph missing";
   return true; })()`;
@@ -30,32 +27,28 @@ const verdict = (tone) => `(() => {
 export default {
   name: "Verdict banner + user menu",
   steps: [
-    { label: "dedupe clear: success verdict with New Lead, no records", go: "views/lead-creation.html",
-      do: search("PASSPORT", "ZX9081726", "9990001"),
+    { label: "dedupe clear: success verdict, no records", go: "views/lead-list.html",
+      do: search("PASSPORT", "ZX9081726", "9990001"), wait: result,
       expect: `(() => {
         const r = ${verdict("success")}; if (r !== true) return r;
-        if (!document.querySelector(".los-verdict__action #lcCreateLead")) return "New Lead missing";
         if (document.querySelector(".los-verdict__reasons")) return "reasons shown for a clear result";
-        if (!document.getElementById("lcDedupeRecords").hidden) return "records shown for a clear result";
+        if (!document.getElementById("cvRecords").hidden) return "records shown for a clear result";
         return true; })()` },
-    { label: "dedupe hard alert: danger verdict with reasons and a records count", go: "views/lead-creation.html",
-      do: search("PAN", "DEKPP1078G", "2424376078"),
+    { label: "dedupe hard alert: danger verdict with reasons", go: "views/lead-list.html",
+      do: search("PAN", "DEKPP1078G", "2424376078"), wait: result,
       expect: `(() => {
         const r = ${verdict("danger")}; if (r !== true) return r;
         const reasons = document.querySelectorAll(".los-verdict__reason");
         if (reasons.length < 2) return "reasons: " + reasons.length;
         if (!document.querySelector(".los-verdict__reason--danger")) return "no hard-alert reason";
-        if (parseFloat(getComputedStyle(reasons[0]).fontSize) < 14) return "reason text too small";
-        const n = document.getElementById("lcDedupeCount").textContent.trim();
-        if (!n || n === "0") return "records count empty";
-        if (document.getElementById("lcDedupeRecords").hidden) return "records hidden";
+        if (parseFloat(getComputedStyle(reasons[0]).fontSize) < 12) return "reason text too small";
+        if (document.getElementById("cvRecords").hidden) return "records hidden";
         return true; })()` },
-    { label: "dedupe match: review verdict in the theme colour with Populate", go: "views/lead-creation.html",
-      do: search("PAN", "DEKPP1078G", "1234567"),
+    { label: "rejected lead: review verdict in the theme colour with Populate", go: "views/lead-list.html",
+      do: search("PAN", "WAPPK9216R", "1234567"), wait: result,
       expect: `(() => {
         const r = ${verdict("warning")}; if (r !== true) return r;
-        if (!document.querySelector(".los-verdict__action #lcPopulate")) return "Populate missing";
-        const v = document.querySelector(".los-verdict"), btn = document.getElementById("lcPopulate");
+        const v = document.querySelector(".los-verdict"), btn = document.getElementById("cvPopulate");
         if (getComputedStyle(v.querySelector(".los-verdict__badge")).backgroundColor !== getComputedStyle(btn).backgroundColor) return "badge not the Populate button colour";
         if (getComputedStyle(v).borderInlineStartColor !== getComputedStyle(btn).backgroundColor) return "border not the theme colour";
         return true; })()` },

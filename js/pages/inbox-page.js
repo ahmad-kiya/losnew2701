@@ -74,7 +74,7 @@
     { key: "nameUpper", titleKey: "ll.col.name" },
     { key: "mobileFull", titleKey: "ll.col.mobile" },
     { key: "branchName", titleKey: "lead.branch" },
-    { key: "idType", titleKey: "lead.idType", format: function (v) { return t("lead.idType." + v); } },
+    { key: "idType", titleKey: "lead.idType", format: function (v) { return v ? t("lead.idType." + v) : ""; } },
     { key: "idNumber", titleKey: "inbox.col.id" },
     { key: "productName", titleKey: "lead.product" },
     { key: "subProductName", titleKey: "lead.subProduct" },

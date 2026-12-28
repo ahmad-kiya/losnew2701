@@ -3,7 +3,7 @@
  * -----------------------------------------------------------------------------
  * Active leads (LOS, online channel, social media) in the shared datatable.
  * Clicking a lead opens it on Lead Creation with its values filled in.
- * Bulk decisioning: Convert To App and Reject Lead (mandatory reason; "Other"
+ * Convert opens Lead Conversion for the one selected lead. Bulk: Reject Lead (mandatory reason; "Other"
  * needs a free-text reason). Data: js/pages/lead-data.js (LOS_LEAD.store).
  * Read-only grid (SF-64): a lead is changed on Lead Creation, not in the list.
  * ========================================================================== */
@@ -29,14 +29,14 @@
     { key: "subProductName", titleKey: "lead.subProduct" },
     { key: "schemeName", titleKey: "lead.scheme" },
     { key: "source", titleKey: "ll.col.source",
-      format: function (v) { return t("lead.source." + v); },
+      format: function (v) { return v ? t("lead.source." + v) : ""; },
       // Online leads carry an "Online Channel" flag
       render: function (v, row) {
-        return esc(t("lead.source." + v)) + (row.online ? ' <span class="los-status los-status--plain los-status--info">' + esc(t("ll.onlineFlag")) + "</span>" : "");
+        return esc(v ? t("lead.source." + v) : "") + (row.online ? ' <span class="los-status los-status--plain los-status--info">' + esc(t("ll.onlineFlag")) + "</span>" : "");
       } },
     { key: "leadType", titleKey: "lead.leadType",
-      format: function (v) { return t("lead.type." + v); },
-      render: function (v) { return '<span class="los-status los-status--plain los-status--' + TYPE_VARIANT[v] + '">' + esc(t("lead.type." + v)) + "</span>"; } },
+      format: function (v) { return v ? t("lead.type." + v) : ""; },
+      render: function (v) { return !v ? "" : '<span class="los-status los-status--plain los-status--' + TYPE_VARIANT[v] + '">' + esc(t("lead.type." + v)) + "</span>"; } },
     { key: "createdBy", titleKey: "ll.col.createdBy" },
     { key: "createdOn", titleKey: "ll.col.createdOn", format: fmtDate, sortValue: function (r) { return r.createdOn; } }
   ];
@@ -84,34 +84,18 @@
       }
     });
     var dt = $table.data("losDatatable");
-    var $actions = $("#llConvert, #llReject");
 
     $table.on("los:dt:select", function (e, selected) {
-      $actions.prop("disabled", !selected.length);
+      $("#llReject").prop("disabled", !selected.length);
+      $("#llConvert").prop("disabled", selected.length !== 1);
     });
 
     function selectedIds() { return dt.getSelected().map(function (r) { return r.id; }); }
     function withCount(key) { return t(key).replace("{n}", dt.getSelected().length); }
 
-    /* ---- Convert To App (bulk) */
-    $("#llConvertModal").on("show.bs.modal", function () { $("#llConvertMsg").text(withCount("ll.convertMsg")); });
-    $("#llConvertConfirm").on("click", function () {
-      var done = LD.store.convert(selectedIds());
-      var note = {
-        type: "success", title: t("lead.convertTitle"), delay: 6000,
-        message: done.map(function (d) {
-          return t("lead.converted").replace("{lead}", d.lead.id).replace("{app}", d.appId).replace("{officer}", d.officer);
-        }).join(" ")
-      };
-      // One lead → open the new application's Overview (as Lead Creation does);
-      // several → stay on the list
-      if (done.length === 1) {
-        LOS.flash(note);
-        window.location.href = "app-overview.html?app=" + encodeURIComponent(done[0].appId);
-        return;
-      }
-      dt.setData(load());
-      LOS.toast(note);
+    /* ---- Convert: one lead at a time, on Lead Conversion (its numbers need an OTP, SF-139) */
+    $("#llConvert").on("click", function () {
+      window.location.href = "lead-conversion.html?lead=" + encodeURIComponent(selectedIds()[0]);
     });
 
     /* ---- Reject Lead (bulk) */

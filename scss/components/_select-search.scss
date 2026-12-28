@@ -173,6 +173,8 @@
 [dir="rtl"] {
   .los-field--error .los-combo__toggle { background-position: left 2.1rem center; }
   .los-combo__filter { background-position: right .55rem center; padding: 0 2rem 0 .6rem; }
+  // .los-icon is always LTR, so its logical inset does not flip
+  .los-combo__chevron { right: auto; left: .55rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

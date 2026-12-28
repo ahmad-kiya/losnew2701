@@ -7,6 +7,8 @@
  *   LOS_ID.types(category)                 ID type codes offered (region pack)
  *   LOS_ID.clean(type, value)              number as typed → allowed characters
  *   LOS_ID.formatError / helpKey / maxLength / digitsOnly(type …)  number format rules
+ *   LOS_ID.mask(type, value)               number for display: all but the last 4 hidden
+ *                                          (types with mask in the region pack: Aadhaar)
  *   LOS_ID.needsExpiry(type)               false for IDs that never expire
  *   LOS_ID.validity(expiry, today)         days from today to expiry (− = expired)
  *   LOS_ID.status(rec, today)              valid | expiring | expired | noExpiry
@@ -40,13 +42,14 @@
       corporate: ["PAN", "CIN", "GSTIN"],
       format: {
         PAN: { upper: true, max: 10, pattern: /^[A-Z]{5}[0-9]{4}[A-Z]$/ },
-        AADHAAR: { digits: true, max: 12, pattern: /^[0-9]{12}$/ },
+        AADHAAR: { digits: true, max: 12, pattern: /^[0-9]{12}$/, mask: true },
         CIN: { upper: true, max: 21, pattern: /^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/ },
         GSTIN: { upper: true, max: 15, pattern: /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$/ },
         VOTER: { upper: true, max: 10 }
       },
       noExpiry: ["PAN", "AADHAAR", "VOTER", "CIN", "GSTIN"],
-      required: [{ type: "PAN", reasonKey: "id.reason.all" }]
+      required: [{ type: "PAN", reasonKey: "id.reason.all" }],
+      leadType: "AADHAAR"   // preselected on Lead Conversion for an individual without an ID
     }
   };
   var ACTIVE_REGION = (window.LOS_REGION && window.LOS_REGION.code()) || "in";   // SF-127
@@ -95,6 +98,13 @@
   function maxLength(type) { var f = region().format[type]; return f && f.max ? f.max : 30; }
   /** true when the number is digits only (numeric keypad on phones) */
   function digitsOnly(type) { var f = region().format[type]; return !!(f && f.digits); }
+
+  /** Number for display: types marked `mask` show only the last 4, in groups of 4 */
+  function mask(type, value) {
+    var f = region().format[type], s = String(value === null || value === undefined ? "" : value);
+    if (!f || !f.mask || s.length <= 4) return s;
+    return (s.slice(0, -4).replace(/./g, "X") + s.slice(-4)).replace(/(.{4})(?=.)/g, "$1 ");
+  }
 
   function needsExpiry(type) { return region().noExpiry.indexOf(type) < 0; }
 
@@ -230,9 +240,12 @@
     clear: function () { var s = ss(); if (s) s.removeItem(STORE_KEY); }
   };
 
+  function leadType() { return region().leadType || ""; }
+
   window.LOS_ID = {
+    leadType: leadType,
     ALERT_DAYS: ALERT_DAYS,
-    types: types, clean: clean, formatError: formatError, helpKey: helpKey, maxLength: maxLength, digitsOnly: digitsOnly, needsExpiry: needsExpiry,
+    types: types, clean: clean, formatError: formatError, helpKey: helpKey, maxLength: maxLength, digitsOnly: digitsOnly, mask: mask, needsExpiry: needsExpiry,
     validity: validity, status: status, alerts: alerts,
     required: required, missing: missing, check: check,
     seed: seed, blank: blank, store: store, today: todayIso
